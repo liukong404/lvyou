@@ -10,6 +10,7 @@ export const GUIDE_REQUEST_TIMEOUTS = {
   search: 25_000,
   resolve: 25_000,
   build: 240_000,
+  library: 25_000,
   asset: 30_000,
 } as const;
 
@@ -95,7 +96,8 @@ export interface GuideResolvedLink {
 
 export type GuideBuildNoteRef =
   | { url: string }
-  | { noteId: string; xsecToken?: string; xsecSource?: string };
+  | { noteId: string; xsecToken?: string; xsecSource?: string }
+  | { noteId: string; library: true; batchId: string };
 
 export interface GuideBuildRequest {
   cityAdminCode?: string;
@@ -156,6 +158,50 @@ export interface GuideRevisionResult {
   pack: TripPack;
   issues: ValidationIssue[];
   warnings: string[];
+}
+
+export interface GuideLibraryNote {
+  batchId: string;
+  noteId: string;
+  title: string;
+  author: string;
+  category: string[];
+  tags: string[];
+  stats: GuideStats;
+  publishedAt: string | null;
+  url: string;
+  origin: 'formal' | 'manual';
+  summary: string | null;
+}
+
+export interface GuideLibraryBatch {
+  batchId: string;
+  city: { name: string; adminCode: string } | null;
+  collectedAt: string | null;
+  counts: { total: number; route: number; spot: number; food: number; planning: number };
+  notes: GuideLibraryNote[];
+}
+
+export interface GuideLibraryCatalog {
+  batches: GuideLibraryBatch[];
+  totalNotes: number;
+  warnings: string[];
+}
+
+export interface GuideLibraryImportResult {
+  batchId: string;
+  noteId: string;
+  title: string;
+  origin: 'formal' | 'manual';
+  status: 'added' | 'already-formal' | 'already-manual' | 'restored';
+  rawFile: string;
+}
+
+export interface GuideLibraryHideResult {
+  batchId: string;
+  noteId: string;
+  hidden: boolean;
+  origin: 'formal' | 'manual';
 }
 
 export interface GuideRequestOptions {
@@ -616,6 +662,156 @@ export async function buildGuidePack(
     timeoutMs: options.timeoutMs ?? GUIDE_REQUEST_TIMEOUTS.build,
   });
   return parseBuildResult(data);
+}
+
+function numberOrZero(value: unknown): number {
+  return typeof value === 'number' && Number.isFinite(value) ? value : 0;
+}
+
+function parseGuideLibraryNote(value: unknown): GuideLibraryNote | null {
+  if (!isRecord(value) || typeof value.noteId !== 'string' || typeof value.title !== 'string') return null;
+  if (typeof value.batchId !== 'string' || !value.batchId) return null;
+  const stats = isRecord(value.stats) ? value.stats : {};
+  return {
+    batchId: value.batchId,
+    noteId: value.noteId,
+    title: value.title,
+    author: typeof value.author === 'string' ? value.author : '',
+    category: Array.isArray(value.category)
+      ? value.category.filter((item): item is string => typeof item === 'string')
+      : [],
+    tags: Array.isArray(value.tags) ? value.tags.filter((item): item is string => typeof item === 'string') : [],
+    stats: {
+      liked: numberOrZero(stats.liked),
+      collected: numberOrZero(stats.collected),
+      commented: numberOrZero(stats.commented),
+      shared: numberOrZero(stats.shared),
+    },
+    publishedAt: typeof value.publishedAt === 'string' ? value.publishedAt : null,
+    url: typeof value.url === 'string' ? value.url : '',
+    origin: value.origin === 'manual' ? 'manual' : 'formal',
+    summary: typeof value.summary === 'string' ? value.summary : null,
+  };
+}
+
+/** 读取网关本地素材库（正式素材 + 手动收藏，已过滤下架项）。 */
+export async function getGuideLibrary(
+  config: GuideGatewayConfig,
+  options: GuideRequestOptions = {},
+): Promise<GuideLibraryCatalog> {
+  const data = await requestGuideJson<unknown>(config, '/v1/library', {
+    timeoutMs: options.timeoutMs ?? GUIDE_REQUEST_TIMEOUTS.library,
+  });
+  if (!isRecord(data) || !Array.isArray(data.batches)) throw invalidResponse('本地素材库');
+  const batches: GuideLibraryBatch[] = data.batches.flatMap((batch) => {
+    if (!isRecord(batch) || typeof batch.batchId !== 'string') return [];
+    const counts = isRecord(batch.counts) ? batch.counts : {};
+    const city =
+      isRecord(batch.city) && typeof batch.city.name === 'string' && typeof batch.city.adminCode === 'string'
+        ? { name: batch.city.name, adminCode: batch.city.adminCode }
+        : null;
+    return [
+      {
+        batchId: batch.batchId,
+        city,
+        collectedAt: typeof batch.collectedAt === 'string' ? batch.collectedAt : null,
+        counts: {
+          total: numberOrZero(counts.total),
+          route: numberOrZero(counts.route),
+          spot: numberOrZero(counts.spot),
+          food: numberOrZero(counts.food),
+          planning: numberOrZero(counts.planning),
+        },
+        notes: Array.isArray(batch.notes)
+          ? batch.notes.flatMap((note) => {
+              const parsed = parseGuideLibraryNote(note);
+              return parsed ? [parsed] : [];
+            })
+          : [],
+      },
+    ];
+  });
+  return {
+    batches,
+    totalNotes:
+      typeof data.totalNotes === 'number' ? data.totalNotes : batches.reduce((total, batch) => total + batch.notes.length, 0),
+    warnings: Array.isArray(data.warnings)
+      ? data.warnings.filter((item): item is string => typeof item === 'string')
+      : [],
+  };
+}
+
+/** 把一条小红书分享链接加入网关本地素材库；按 noteId 去重，原始数据不会覆盖。 */
+export async function importGuideLibraryLink(
+  config: GuideGatewayConfig,
+  input: { url: string; category?: string; batchId?: string },
+  options: GuideRequestOptions = {},
+): Promise<GuideLibraryImportResult> {
+  const url = input.url.trim();
+  if (!url) throw new GuideGatewayError('BAD_REQUEST', '请粘贴小红书分享文案或链接。');
+  const data = await requestGuideJson<unknown>(config, '/v1/library/import', {
+    method: 'POST',
+    body: {
+      url,
+      ...(input.category ? { category: input.category } : {}),
+      ...(input.batchId ? { batchId: input.batchId } : {}),
+    },
+    timeoutMs: options.timeoutMs ?? GUIDE_REQUEST_TIMEOUTS.library,
+  });
+  const result = isRecord(data) && isRecord(data.result) ? data.result : null;
+  if (
+    !result ||
+    typeof result.batchId !== 'string' ||
+    typeof result.noteId !== 'string' ||
+    typeof result.title !== 'string' ||
+    (result.status !== 'added' &&
+      result.status !== 'already-formal' &&
+      result.status !== 'already-manual' &&
+      result.status !== 'restored')
+  ) {
+    throw invalidResponse('素材库导入结果');
+  }
+  return {
+    batchId: result.batchId,
+    noteId: result.noteId,
+    title: result.title,
+    origin: result.origin === 'formal' ? 'formal' : 'manual',
+    status: result.status,
+    rawFile: typeof result.rawFile === 'string' ? result.rawFile : '',
+  };
+}
+
+/** 下架/恢复素材库条目：只隐藏列表，不删除原文、正式笔记或原始抓取。 */
+export async function setGuideLibraryHidden(
+  config: GuideGatewayConfig,
+  input: { batchId: string; noteId: string; hidden: boolean; reason?: string },
+  options: GuideRequestOptions = {},
+): Promise<GuideLibraryHideResult> {
+  const data = await requestGuideJson<unknown>(config, '/v1/library/hide', {
+    method: 'POST',
+    body: {
+      batchId: input.batchId,
+      noteId: input.noteId,
+      hidden: input.hidden,
+      ...(input.reason ? { reason: input.reason } : {}),
+    },
+    timeoutMs: options.timeoutMs ?? GUIDE_REQUEST_TIMEOUTS.library,
+  });
+  const result = isRecord(data) && isRecord(data.result) ? data.result : null;
+  if (
+    !result ||
+    typeof result.batchId !== 'string' ||
+    typeof result.noteId !== 'string' ||
+    typeof result.hidden !== 'boolean'
+  ) {
+    throw invalidResponse('素材库下架结果');
+  }
+  return {
+    batchId: result.batchId,
+    noteId: result.noteId,
+    hidden: result.hidden,
+    origin: result.origin === 'manual' ? 'manual' : 'formal',
+  };
 }
 
 function parseSelectedNote(value: unknown): GuideAgentSelectedNote | null {

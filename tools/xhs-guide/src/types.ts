@@ -73,6 +73,8 @@ export interface GuideConfig {
   host: string;
   port: number;
   dataDir: string;
+  /** 本地素材库根目录（research/xhs-notes）；null 表示未配置/不存在。 */
+  libraryDir: string | null;
   token: string | null;
   envCookie: string | null;
   llm: GuideLlmConfig | null;
@@ -89,4 +91,8 @@ export interface NoteRef {
   url?: string;
   xsecToken?: string;
   xsecSource?: string;
+  /** 为 true 时从本地素材库读取，不访问小红书。 */
+  library?: boolean;
+  /** 本地素材库批次；未提供时仅在唯一批次中查找。 */
+  batchId?: string;
 }

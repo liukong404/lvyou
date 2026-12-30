@@ -1,3 +1,5 @@
+import { existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import os from 'node:os';
 import path from 'node:path';
 import type { GuideConfig, GuideLlmConfig } from './types.js';
@@ -19,10 +21,17 @@ function text(value: string | undefined): string | null {
   return trimmed ? trimmed : null;
 }
 
+function defaultLibraryDir(): string | null {
+  const candidate = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../research/xhs-notes');
+  return existsSync(candidate) ? candidate : null;
+}
+
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): GuideConfig {
   const host = text(env.XHS_GUIDE_HOST) ?? '127.0.0.1';
   const port = positiveInt(env.XHS_GUIDE_PORT, 38_765, 'XHS_GUIDE_PORT', 65_535);
   const dataDir = path.resolve(text(env.XHS_GUIDE_DATA_DIR) ?? path.join(os.homedir(), '.lvyou', 'xhs-guide'));
+  const libraryEnv = text(env.XHS_LIBRARY_DIR);
+  const libraryDir = libraryEnv ? path.resolve(libraryEnv) : defaultLibraryDir();
   const baseUrl = text(env.XHS_LLM_BASE_URL)?.replace(/\/+$/, '') ?? null;
   const apiKey = text(env.XHS_LLM_API_KEY);
   const model = text(env.XHS_LLM_MODEL);
@@ -35,6 +44,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): GuideConfig {
     host,
     port,
     dataDir,
+    libraryDir,
     token: text(env.XHS_GUIDE_TOKEN),
     envCookie: text(env.XHS_COOKIE),
     llm,

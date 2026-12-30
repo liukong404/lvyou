@@ -20,6 +20,11 @@ describe('loadConfig', () => {
     expect(config.imageProxyTtlMs).toBe(600_000);
   });
 
+  it('XHS_LIBRARY_DIR 指向本地素材库根目录', () => {
+    const config = loadConfig({ XHS_LIBRARY_DIR: 'library-dir-for-test' });
+    expect(config.libraryDir).toBe(path.resolve('library-dir-for-test'));
+  });
+
   it('读取并规范化显式配置', () => {
     const apiKey = 'sk-test-only-not-a-real-key';
     const config = loadConfig({

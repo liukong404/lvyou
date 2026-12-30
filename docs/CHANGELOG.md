@@ -2,6 +2,30 @@
 
 > 记录实现里程碑与文档变更；日期为 Asia/Shanghai（2026-12-30 / 2026-12-31）。
 
+## 2026-12-31（续 7）— T28 本地素材库接入：勾选、手动收藏与下架
+
+### Added
+
+- **网关本地素材库（T27）**
+  - 新增 `tools/xhs-guide/src/library.ts`：读取 `research/xhs-notes/<batch>/manifest.json` 的正式素材与 `notes/` 摘要，用 `candidates/raw/<noteId>.json` 中的原始 `XhsNote` 生成素材；过滤未入选候选与已下架条目。
+  - 新增手动收藏与下架：手动收藏写入批次 `manual.json`（原始抓取不存在时写入 `candidates/raw/<noteId>.json`，已存在不覆盖），按 noteId 去重；下架写入 `hidden.json`，只隐藏列表与勾选，不删除 raw、正式 `notes/`、`manifest.json` 或筛选记录。
+  - 新增 `XHS_LIBRARY_DIR`（默认仓库 `research/xhs-notes`）；HTTP 新增 `GET /v1/library`、`POST /v1/library/import`、`POST /v1/library/hide`；`/v1/packs/build` 与 `/v1/notes/detail` 的笔记引用支持 `{ noteId, library: true, batchId }`，直接读取本地素材，不访问小红书。
+- **手机端本地素材库（T28）**
+  - 做攻略工作台新增“本地素材库”卡片：读取批次正式/手动素材，按篇勾选参与本次生成、移除已选素材、按类别手动收藏新的分享链接、下架不需要的素材（确认提示保留原文）。
+  - 生成请求合并搜索笔记、本地素材、已校验链接三类来源；本地素材仍须人工勾选，生成结果仍只是草稿，保存前继续经过 Trip Pack 校验与覆盖 diff 确认。
+
+### Verified（2026-12-31）
+
+- `xhs-guide`：12 个测试文件 **157** 例通过（新增素材库 9 例、配置 1 例）。
+- `@lvyou/mobile`：6 例测试通过；`xhs-guide` 与 `@lvyou/mobile` typecheck 通过。
+- 手机 H5 构建、网关构建、`uni build -p app` App 资源构建通过；真实批次读取验证：34 篇正式素材、分类 10/10/10/4、0 warning。
+- 以上只验证离线逻辑、编译与素材库读取；真实链接抓取/模型生成未在本轮验证，不能写成端到端验收通过。
+
+### Not yet / 下一步
+
+- 离线检索/语义筛选、Android 真机登录与明文 HTTP、真实 Cookie 搜索、有模型生成/修改质量、自动检索取消/重试与完整多轮对话历史仍待补齐；APK 仍需本机安装 HBuilderX/Android 工具链后打包。
+- T27/T28 保持“进行中”；素材库手动收藏标注为“手动收藏”，不冒充通过质量门槛的正式素材。
+
 ## 2026-12-31（续 6）— 重庆小红书素材批次归档（用户采集）
 
 ### Added

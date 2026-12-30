@@ -10,6 +10,13 @@ import type { XhsApiClient } from './client.js';
 import { GuideError, isGuideError } from './errors.js';
 import type { GeocodeProvider } from './geocode.js';
 import { downloadImage } from './images.js';
+import {
+  importLibraryNote,
+  listLibrary,
+  readLibraryNote,
+  setLibraryNoteHidden,
+} from './library.js';
+import type { LibraryCatalog, LibraryHideResult, LibraryImportResult } from './library.js';
 import type { LlmClient } from './llm.js';
 import { withLlmRetry } from './llm.js';
 import { fetchPublicNote, resolveNoteUrl } from './link.js';
@@ -133,6 +140,12 @@ export class GuideService {
   }
 
   async getNote(ref: NoteRef): Promise<XhsNote> {
+    if (ref.library) {
+      const root = this.requireLibraryDir();
+      const noteId = ref.noteId?.trim() ?? '';
+      if (!noteId) throw new GuideError('BAD_REQUEST', '本地素材引用需要 noteId');
+      return readLibraryNote(root, ref.batchId, noteId);
+    }
     const link = await this.resolveRef(ref);
     const cookie = this.deps.session.getCookie();
     if (cookie && cookieHasSession(cookie)) {
@@ -188,6 +201,57 @@ export class GuideService {
       throw new GuideError('NETWORK', '笔记图片下载失败', { cause: lastError });
     }
     return { note, images };
+  }
+
+  /** 读取本地素材库目录（正式素材 + 手动收藏，自动过滤已下架）。 */
+  async libraryCatalog(): Promise<LibraryCatalog> {
+    return listLibrary(this.requireLibraryDir());
+  }
+
+  /**
+   * 用户手动粘贴小红书链接加入本地素材库。按 noteId 去重：
+   * 已存在正式/手动条目时直接返回既有状态；原始抓取文件一旦存在不覆盖。
+   */
+  async importLibraryLink(input: {
+    url: string;
+    category?: string[] | string;
+    batchId?: string;
+  }): Promise<LibraryImportResult> {
+    const root = this.requireLibraryDir();
+    const url = input.url.trim();
+    if (!url) throw new GuideError('BAD_REQUEST', '请粘贴小红书分享文案或链接');
+    const link = await this.resolveLink(url);
+    const note = await this.getNote({
+      noteId: link.noteId,
+      xsecToken: link.xsecToken,
+      xsecSource: link.xsecSource,
+      url: link.url,
+    });
+    return importLibraryNote(root, note, {
+      ...(input.batchId ? { batchId: input.batchId } : {}),
+      ...(input.category !== undefined ? { category: input.category } : {}),
+    });
+  }
+
+  /** 下架/恢复素材库条目：只改 hidden 清单，不删除 notes、manifest 或原始抓取。 */
+  async setLibraryNoteHidden(
+    batchId: string,
+    noteId: string,
+    hidden: boolean,
+    reason?: string,
+  ): Promise<LibraryHideResult> {
+    return setLibraryNoteHidden(this.requireLibraryDir(), batchId, noteId, hidden, reason);
+  }
+
+  private requireLibraryDir(): string {
+    const root = this.deps.config.libraryDir;
+    if (!root) {
+      throw new GuideError(
+        'NOT_FOUND',
+        '网关未配置本地素材库。请设置 XHS_LIBRARY_DIR 指向 research/xhs-notes 后重启网关。',
+      );
+    }
+    return root;
   }
 
   async buildPack(request: BuildPackRequest): Promise<BuildPackResult> {

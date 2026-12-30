@@ -30,7 +30,9 @@ import {
   clearGuideSession,
   fetchGuideAsset,
   getGuideHealth,
+  getGuideLibrary,
   getGuideSession,
+  importGuideLibraryLink,
   imageBytesToDataUrl,
   isGuideGatewayError,
   loadGuideConfig,
@@ -40,6 +42,7 @@ import {
   resolveGuideNote,
   saveGuideConfig,
   searchGuideNotes,
+  setGuideLibraryHidden,
   setGuideSessionCookie,
   verifyGuideSession,
 } from '../../services/guide-gateway';
@@ -51,6 +54,8 @@ import type {
   GuideBuildResult,
   GuideGatewayConfig,
   GuideHealth,
+  GuideLibraryCatalog,
+  GuideLibraryNote,
   GuideNote,
   GuideRevisionResult,
   GuideSession,
@@ -110,6 +115,7 @@ async function connectGateway(config: GuideGatewayConfig): Promise<void> {
       sessionError.value = messageOf(sessionFailure);
       console.warn('[lvyou] 读取小红书登录态失败', sessionFailure);
     }
+    void loadLibrary();
   } catch (error) {
     connected.value = false;
     health.value = null;
@@ -700,20 +706,183 @@ function linkStatusIcon(status: LinkStatus): IconName {
   return 'link';
 }
 
+/* ------------------------------ 本地素材库 ------------------------------ */
+
+type LibraryCategoryValue = '' | 'route' | 'spot' | 'food' | 'planning';
+
+const libraryCategoryOptions: Array<{ value: Exclude<LibraryCategoryValue, ''>; label: string }> = [
+  { value: 'route', label: '路线' },
+  { value: 'spot', label: '景点' },
+  { value: 'food', label: '美食' },
+  { value: 'planning', label: '规划' },
+];
+const libraryCatalog = ref<GuideLibraryCatalog | null>(null);
+const libraryLoading = ref(false);
+const libraryError = ref('');
+const libraryImportInput = ref('');
+const libraryImportCategory = ref<LibraryCategoryValue>('');
+const libraryImporting = ref(false);
+const libraryImportError = ref('');
+const libraryImportNotice = ref('');
+const libraryActionNoteKey = ref('');
+const selectedLibraryMap = ref<Record<string, GuideLibraryNote>>({});
+const selectedLibraryNotes = computed(() => Object.values(selectedLibraryMap.value));
+
+function libraryNoteKey(note: Pick<GuideLibraryNote, 'batchId' | 'noteId'>): string {
+  return `${note.batchId}:${note.noteId}`;
+}
+
+function libraryCategoryLabel(category: string): string {
+  return libraryCategoryOptions.find((option) => option.value === category)?.label ?? '未分类';
+}
+
+function libraryNoteMeta(note: GuideLibraryNote): string {
+  const categories = note.category.map(libraryCategoryLabel).join(' / ') || '未分类';
+  return `${note.author || '作者未知'} · ${categories} · ${note.origin === 'manual' ? '手动收藏' : '正式素材'}`;
+}
+
+function libraryNoteMetaShort(note: GuideLibraryNote): string {
+  const categories = note.category.map(libraryCategoryLabel).join(' / ') || '未分类';
+  return `${categories} · ${note.origin === 'manual' ? '手动收藏' : '正式素材'}`;
+}
+
+function isLibraryNoteSelected(note: GuideLibraryNote): boolean {
+  return Boolean(selectedLibraryMap.value[libraryNoteKey(note)]);
+}
+
+function toggleLibraryNote(note: GuideLibraryNote): void {
+  const key = libraryNoteKey(note);
+  const next = { ...selectedLibraryMap.value };
+  if (next[key]) delete next[key];
+  else next[key] = note;
+  selectedLibraryMap.value = next;
+}
+
+function findLibraryNote(batchId: string, noteId: string): GuideLibraryNote | null {
+  for (const batch of libraryCatalog.value?.batches ?? []) {
+    if (batch.batchId !== batchId) continue;
+    const note = batch.notes.find((item) => item.noteId === noteId);
+    if (note) return note;
+  }
+  return null;
+}
+
+async function loadLibrary(): Promise<void> {
+  if (!connected.value || libraryLoading.value) return;
+  libraryLoading.value = true;
+  libraryError.value = '';
+  try {
+    const catalog = await getGuideLibrary(activeConfig.value);
+    libraryCatalog.value = catalog;
+    const available = new Set(
+      catalog.batches.flatMap((batch) => batch.notes.map((note) => libraryNoteKey(note))),
+    );
+    const next: Record<string, GuideLibraryNote> = {};
+    for (const [key, note] of Object.entries(selectedLibraryMap.value)) {
+      if (available.has(key)) next[key] = note;
+    }
+    selectedLibraryMap.value = next;
+  } catch (error) {
+    libraryError.value = messageOf(error);
+    console.warn('[lvyou] 读取本地素材库失败', error);
+  } finally {
+    libraryLoading.value = false;
+  }
+}
+
+async function importLibraryItem(): Promise<void> {
+  if (libraryImporting.value) return;
+  if (!connected.value) {
+    libraryImportError.value = '请先连接攻略服务，再加入素材库。';
+    return;
+  }
+  const url = libraryImportInput.value.trim();
+  if (!url) {
+    libraryImportError.value = '请粘贴小红书分享文案或链接。';
+    return;
+  }
+  libraryImporting.value = true;
+  libraryImportError.value = '';
+  libraryImportNotice.value = '';
+  try {
+    const result = await importGuideLibraryLink(activeConfig.value, {
+      url,
+      ...(libraryImportCategory.value ? { category: libraryImportCategory.value } : {}),
+    });
+    libraryImportInput.value = '';
+    await loadLibrary();
+    const imported = findLibraryNote(result.batchId, result.noteId);
+    if (imported && !isLibraryNoteSelected(imported)) toggleLibraryNote(imported);
+    libraryImportNotice.value =
+      result.status === 'added'
+        ? `已加入素材库并选中：${result.title}`
+        : result.status === 'restored'
+          ? `已恢复素材库条目并选中：${result.title}`
+          : result.status === 'already-formal'
+            ? `这篇已在正式素材库中，已选中：${result.title}`
+            : `这篇已收藏过，已选中：${result.title}`;
+    uni.showToast({ title: '素材已可在本次攻略中使用', icon: 'none' });
+  } catch (error) {
+    libraryImportError.value = messageOf(error);
+    console.warn('[lvyou] 手动加入素材库失败', error);
+  } finally {
+    libraryImporting.value = false;
+  }
+}
+
+function confirmHideLibraryNote(note: GuideLibraryNote): void {
+  if (libraryActionNoteKey.value) return;
+  uni.showModal({
+    title: '下架这篇素材？',
+    content: `将不再显示在素材库列表，也不参与勾选。原始抓取、正式笔记和筛选记录都会保留，重新导入同一链接可恢复。\n\n${note.title}`,
+    confirmText: '下架',
+    success: (response) => {
+      if (response.confirm) void hideLibraryNote(note);
+    },
+  });
+}
+
+async function hideLibraryNote(note: GuideLibraryNote): Promise<void> {
+  const key = libraryNoteKey(note);
+  if (libraryActionNoteKey.value) return;
+  libraryActionNoteKey.value = key;
+  libraryError.value = '';
+  try {
+    await setGuideLibraryHidden(activeConfig.value, {
+      batchId: note.batchId,
+      noteId: note.noteId,
+      hidden: true,
+    });
+    if (selectedLibraryMap.value[key]) toggleLibraryNote(note);
+    if (libraryImportNotice.value.includes(note.title)) libraryImportNotice.value = '';
+    await loadLibrary();
+    uni.showToast({ title: '已从素材库下架，原文仍保留', icon: 'none' });
+  } catch (error) {
+    libraryError.value = messageOf(error);
+    console.warn('[lvyou] 下架素材库条目失败', error);
+  } finally {
+    libraryActionNoteKey.value = '';
+  }
+}
+
 /* ------------------------------ 生成草稿 ------------------------------ */
 
 const draft = ref<GuideBuildResult | null>(null);
 const generating = ref(false);
 const generateError = ref('');
 
-const materialCount = computed(() => selectedNotes.value.length + resolvedLinks.value.length);
+const materialCount = computed(
+  () => selectedNotes.value.length + selectedLibraryNotes.value.length + resolvedLinks.value.length,
+);
 const generateBlockers = computed<string[]>(() => {
   const blockers: string[] = [];
   if (!connected.value) blockers.push('请先连接攻略服务。');
   if (!selectedCity.value) blockers.push('请选择目的地城市。');
   if (!startDate.value || !endDate.value) blockers.push('请选择出发和返回日期。');
   else if (dateError.value) blockers.push(dateError.value);
-  if (materialCount.value === 0) blockers.push('请至少选择一篇搜索笔记或一条已校验链接。');
+  if (materialCount.value === 0) {
+    blockers.push('请至少选择一篇搜索笔记、本地素材或一条已校验链接。');
+  }
   return blockers;
 });
 
@@ -744,6 +913,11 @@ async function generateDraft(): Promise<void> {
         noteId: note.noteId,
         xsecToken: note.xsecToken,
         xsecSource: note.xsecSource,
+      })),
+      ...selectedLibraryNotes.value.map((note) => ({
+        noteId: note.noteId,
+        library: true as const,
+        batchId: note.batchId,
       })),
       ...resolvedLinks.value.map((entry) => ({ url: entry.url })),
     ];
@@ -1937,6 +2111,163 @@ onMounted(() => {
           </view>
         </view>
 
+        <!-- 5b. 本地素材库 -->
+        <view class="card step-card">
+          <view class="card-head">
+            <view class="step-icon"><AppIcon name="book-open" :size="18" /></view>
+            <view class="head-copy">
+              <text class="card-title">本地素材库</text>
+              <text class="card-desc">勾选已收录素材，或收藏新的链接</text>
+            </view>
+            <view v-if="libraryCatalog" class="count-badge">{{ libraryCatalog.totalNotes }} 篇</view>
+          </view>
+
+          <view v-if="!connected" class="info-box">
+            <AppIcon name="info" :size="16" />
+            <text>连接攻略服务后，可读取并管理本地素材库。</text>
+          </view>
+          <template v-else>
+            <view class="button-row">
+              <button
+                class="secondary-button grow focus-ring"
+                :disabled="libraryLoading"
+                @click="loadLibrary"
+              >
+                <AppIcon
+                  :name="libraryLoading ? 'loader-circle' : 'refresh-cw'"
+                  :size="16"
+                  :class="{ spin: libraryLoading }"
+                />
+                <text>{{ libraryLoading ? '正在读取素材库…' : libraryCatalog ? '刷新素材库' : '读取素材库' }}</text>
+              </button>
+            </view>
+            <view v-if="libraryError" class="error-box">
+              <AppIcon name="circle-alert" :size="17" />
+              <text>{{ libraryError }}</text>
+            </view>
+            <view v-for="(warning, warningIndex) in libraryCatalog?.warnings ?? []" :key="warningIndex" class="warn-box">
+              <AppIcon name="triangle-alert" :size="16" />
+              <text>{{ warning }}</text>
+            </view>
+
+            <view v-if="libraryCatalog && libraryCatalog.batches.length === 0" class="state-wrap">
+              <StateView
+                kind="empty"
+                title="素材库里还没有可用内容"
+                description="可以在下方粘贴一条小红书链接加入素材库，或确认网关已把素材库指向 research/xhs-notes。"
+              />
+            </view>
+
+            <template v-if="libraryCatalog && libraryCatalog.batches.length > 0">
+              <view v-for="batch in libraryCatalog.batches" :key="batch.batchId" class="library-batch">
+                <view class="library-batch-head">
+                  <view class="library-batch-copy">
+                    <text class="library-batch-title">{{ batch.city?.name ?? batch.batchId }}</text>
+                    <text class="library-batch-meta">
+                      {{ batch.batchId }} · {{ batch.notes.length }} 篇{{ batch.collectedAt ? ` · 采集于 ${batch.collectedAt}` : '' }}
+                    </text>
+                  </view>
+                  <text class="library-batch-count tabular">
+                    {{ batch.counts.route }} 路线 · {{ batch.counts.food }} 美食 · {{ batch.counts.spot }} 景点 · {{ batch.counts.planning }} 规划
+                  </text>
+                </view>
+                <view class="selected-list">
+                  <view
+                    v-for="note in batch.notes"
+                    :key="libraryNoteKey(note)"
+                    class="selected-item library-item"
+                  >
+                    <view class="selected-icon"><AppIcon name="book-open" :size="16" /></view>
+                    <button
+                      class="library-select-button focus-ring"
+                      role="checkbox"
+                      :aria-checked="isLibraryNoteSelected(note) ? 'true' : 'false'"
+                      :aria-label="`${isLibraryNoteSelected(note) ? '取消选择' : '选择'}本地素材：${note.title}`"
+                      @click="toggleLibraryNote(note)"
+                    >
+                      <view class="selected-copy">
+                        <text class="selected-title">{{ note.title }}</text>
+                        <text class="selected-meta">{{ libraryNoteMeta(note) }}</text>
+                        <text v-if="note.summary" class="library-summary">{{ note.summary }}</text>
+                      </view>
+                      <view class="library-check" :class="{ checked: isLibraryNoteSelected(note) }">
+                        <AppIcon
+                          v-if="isLibraryNoteSelected(note)"
+                          name="check"
+                          :size="14"
+                          :stroke-width="2.4"
+                        />
+                      </view>
+                    </button>
+                    <button
+                      class="icon-button danger focus-ring"
+                      :aria-label="`下架素材：${note.title}`"
+                      :disabled="libraryActionNoteKey === libraryNoteKey(note)"
+                      @click="confirmHideLibraryNote(note)"
+                    >
+                      <AppIcon
+                        :name="libraryActionNoteKey === libraryNoteKey(note) ? 'loader-circle' : 'trash-2'"
+                        :size="16"
+                        :class="{ spin: libraryActionNoteKey === libraryNoteKey(note) }"
+                      />
+                    </button>
+                  </view>
+                </view>
+              </view>
+            </template>
+
+            <view class="library-import">
+              <view class="field">
+                <text class="field-label">手动收藏新的链接</text>
+                <textarea
+                  v-model="libraryImportInput"
+                  class="field-textarea link-textarea"
+                  :maxlength="1200"
+                  :disabled="!connected || libraryImporting"
+                  placeholder="粘贴小红书分享文案或链接"
+                  @input="libraryImportError = ''; libraryImportNotice = ''"
+                />
+              </view>
+              <view class="sort-row">
+                <button
+                  v-for="option in libraryCategoryOptions"
+                  :key="option.value"
+                  class="sort-chip focus-ring"
+                  :class="{ active: libraryImportCategory === option.value }"
+                  :disabled="!connected || libraryImporting"
+                  :aria-pressed="libraryImportCategory === option.value ? 'true' : 'false'"
+                  @click="libraryImportCategory = libraryImportCategory === option.value ? '' : option.value"
+                >
+                  <text>{{ option.label }}</text>
+                </button>
+              </view>
+              <view v-if="libraryImportError" class="error-box">
+                <AppIcon name="circle-alert" :size="17" />
+                <text>{{ libraryImportError }}</text>
+              </view>
+              <view v-else-if="libraryImportNotice" class="success-box">
+                <AppIcon name="check-circle" :size="17" />
+                <text>{{ libraryImportNotice }}</text>
+              </view>
+              <text class="field-hint">
+                分类可选。加入时按 noteId 去重，已抓到的原文不会覆盖；只写入素材库的原始池和手动收藏清单，不改正式素材的质量门槛。
+              </text>
+              <button
+                class="secondary-button wide focus-ring"
+                :disabled="!connected || libraryImporting || !libraryImportInput.trim()"
+                @click="importLibraryItem"
+              >
+                <AppIcon
+                  :name="libraryImporting ? 'loader-circle' : 'bookmark'"
+                  :size="17"
+                  :class="{ spin: libraryImporting }"
+                />
+                <text>{{ libraryImporting ? '正在加入素材库…' : '加入素材库' }}</text>
+              </button>
+            </view>
+          </template>
+        </view>
+
         <!-- 6. 已选素材与生成 -->
         <view class="card step-card generate-card">
           <view class="card-head">
@@ -1954,6 +2285,7 @@ onMounted(() => {
             </view>
             <view class="material-breakdown">
               <text>搜索笔记 {{ selectedNotes.length }} 篇</text>
+              <text>本地素材 {{ selectedLibraryNotes.length }} 篇</text>
               <text>已校验链接 {{ resolvedLinks.length }} 条</text>
             </view>
           </view>
@@ -1966,6 +2298,18 @@ onMounted(() => {
                 <text class="selected-meta">{{ noteAuthorName(note) }} · 搜索笔记</text>
               </view>
               <button class="icon-button focus-ring" aria-label="移除所选笔记" @click="toggleNote(note)">
+                <AppIcon name="x" :size="17" />
+              </button>
+            </view>
+          </view>
+          <view v-if="selectedLibraryNotes.length > 0" class="selected-list">
+            <view v-for="note in selectedLibraryNotes" :key="libraryNoteKey(note)" class="selected-item">
+              <view class="selected-icon"><AppIcon name="book-open" :size="16" /></view>
+              <view class="selected-copy">
+                <text class="selected-title">{{ note.title }}</text>
+                <text class="selected-meta">{{ libraryNoteMetaShort(note) }}</text>
+              </view>
+              <button class="icon-button focus-ring" aria-label="移除本地素材" @click="toggleLibraryNote(note)">
                 <AppIcon name="x" :size="17" />
               </button>
             </view>
@@ -1987,7 +2331,7 @@ onMounted(() => {
             <StateView
               kind="empty"
               title="还没有选择素材"
-              description="在上方搜索并勾选笔记，或粘贴链接并读取校验。至少准备一篇素材后才能生成攻略。"
+              description="在上方搜索并勾选笔记、从本地素材库选几篇，或粘贴链接并读取校验。至少准备一篇素材后才能生成攻略。"
             />
           </view>
 
@@ -4029,6 +4373,91 @@ onMounted(() => {
   flex-direction: column;
   gap: var(--space-2);
   padding: var(--space-4) 0 var(--space-2);
+  border-top: 1px solid var(--border);
+}
+.library-batch {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.library-batch-head {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--space-2);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+}
+.library-batch-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.library-batch-title {
+  color: var(--text-1);
+  font-size: var(--text-caption);
+  line-height: var(--leading-caption);
+  font-weight: 600;
+}
+.library-batch-meta,
+.library-batch-count {
+  color: var(--text-3);
+  font-size: var(--text-micro);
+  line-height: var(--leading-micro);
+  overflow-wrap: anywhere;
+}
+.library-item {
+  align-items: flex-start;
+}
+.library-select-button {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-1) 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-1);
+  text-align: left;
+}
+.library-select-button .selected-copy {
+  text-align: left;
+}
+.library-check {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  margin-top: 2px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.library-check.checked {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--bg);
+}
+.library-summary {
+  color: var(--text-2);
+  font-size: var(--text-micro);
+  line-height: var(--leading-micro);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  word-break: break-word;
+}
+.library-import {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-top: var(--space-3);
   border-top: 1px solid var(--border);
 }
 </style>

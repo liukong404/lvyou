@@ -7,6 +7,19 @@ export { AmapGeocoder } from './geocode.js';
 export type { GeocodePoint, GeocodeProvider } from './geocode.js';
 export { fetchPublicNote, parsePublicNoteHtml, resolveNoteUrl, extractFirstUrl, extractInitialState } from './link.js';
 export { OpenAiCompatibleClient } from './llm.js';
+export {
+  importLibraryNote,
+  listLibrary,
+  readLibraryNote,
+  setLibraryNoteHidden,
+} from './library.js';
+export type {
+  LibraryBatch,
+  LibraryCatalog,
+  LibraryHideResult,
+  LibraryImportResult,
+  LibraryNoteSummary,
+} from './library.js';
 export { MemoryCache, SerialRateLimiter } from './limiter.js';
 export { parseCount, parseNoteCard, parseSearchItems, parseFeedItems } from './parse.js';
 export { assembleTripPack, materialPlan, resolveDates, shanghaiDate } from './pack.js';

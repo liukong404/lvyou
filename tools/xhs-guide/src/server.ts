@@ -155,6 +155,8 @@ function parseNoteRefs(value: unknown): NoteRef[] {
       ...(typeof raw.noteId === 'string' ? { noteId: raw.noteId } : {}),
       ...(typeof raw.xsecToken === 'string' ? { xsecToken: raw.xsecToken } : {}),
       ...(typeof raw.xsecSource === 'string' ? { xsecSource: raw.xsecSource } : {}),
+      ...(typeof raw.library === 'boolean' ? { library: raw.library } : {}),
+      ...(typeof raw.batchId === 'string' ? { batchId: raw.batchId } : {}),
     };
     if (!ref.url && !ref.noteId) throw new GuideError('BAD_REQUEST', '笔记引用需要 url 或 noteId');
     return ref;
@@ -279,8 +281,49 @@ export function createGatewayServer(options: GatewayServerOptions): Server {
         ...(typeof body.noteId === 'string' ? { noteId: body.noteId } : {}),
         ...(typeof body.xsecToken === 'string' ? { xsecToken: body.xsecToken } : {}),
         ...(typeof body.xsecSource === 'string' ? { xsecSource: body.xsecSource } : {}),
+        ...(typeof body.library === 'boolean' ? { library: body.library } : {}),
+        ...(typeof body.batchId === 'string' ? { batchId: body.batchId } : {}),
       });
       json(res, 200, { note: decorateNote(note, origin) });
+      return;
+    }
+    if (method === 'GET' && requestUrl.pathname === '/v1/library') {
+      const catalog = await service.libraryCatalog();
+      json(res, 200, catalog);
+      return;
+    }
+    if (method === 'POST' && requestUrl.pathname === '/v1/library/import') {
+      const body = await readJson(req);
+      const url = stringField(body, 'url') ?? stringField(body, 'link') ?? '';
+      const categoryValue = body.category;
+      let category: string[] | string | undefined;
+      if (typeof categoryValue === 'string') category = categoryValue;
+      else if (Array.isArray(categoryValue)) {
+        if (categoryValue.some((item) => typeof item !== 'string')) {
+          throw new GuideError('BAD_REQUEST', 'category 必须是字符串或字符串数组');
+        }
+        category = categoryValue as string[];
+      } else if (categoryValue !== undefined && categoryValue !== null) {
+        throw new GuideError('BAD_REQUEST', 'category 必须是字符串或字符串数组');
+      }
+      const batchId = stringField(body, 'batchId');
+      const result = await service.importLibraryLink({
+        url,
+        ...(category !== undefined ? { category } : {}),
+        ...(batchId ? { batchId } : {}),
+      });
+      json(res, 200, { ok: true, result });
+      return;
+    }
+    if (method === 'POST' && requestUrl.pathname === '/v1/library/hide') {
+      const body = await readJson(req);
+      const batchId = stringField(body, 'batchId') ?? '';
+      const noteId = stringField(body, 'noteId') ?? '';
+      const hidden = body.hidden === undefined ? true : body.hidden;
+      if (typeof hidden !== 'boolean') throw new GuideError('BAD_REQUEST', 'hidden 必须是布尔值');
+      const reason = stringField(body, 'reason');
+      const result = await service.setLibraryNoteHidden(batchId, noteId, hidden, reason);
+      json(res, 200, { ok: true, result });
       return;
     }
     if (method === 'POST' && requestUrl.pathname === '/v1/packs/build') {

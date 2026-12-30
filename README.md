@@ -2,7 +2,7 @@
 
 一个会用很多年的手机旅行记录 App，也是手机上的 AI 做攻略入口：在 Android App 里说出目的地、日期和偏好，AI 自动检索、筛选、读取小红书笔记，生成可执行的路线/景点/美食/规划；用户参考、决定、补充、编辑并保存。每次旅行 = 一条 Trip（城市 + 日期 + 四页路书）；旅行完成即点亮该城市，长期积累成中国足迹地图。**Android App 是唯一主力产品**；PC 端整理、H5、CLI/MCP/HTTP 只是可选附属能力，不是主线。完整产品与设计约定见 `AGENTS.md` 与 `docs/`。
 
-**当前状态（2026-12-31）**：T04（Trip Pack v1 契约 + 校验器 + 测试）、T03（重庆元旦 3 天 2 夜小红书来源示例）、T05（337 个城市字典）已完成；M1 的 H5 本地闭环已可运行：足迹首页/城市列表搜索/城市详情/按天行程/离线 POI 示意/美食卡片/指南备忘/导入导出/点亮重算。首页中国足迹地图已接入天地图官方省级数据（审图号 GS（2024）0650号，34 省 + 8 组境界线），H5 全国/省下钻、返回、城市 Sheet、点亮计数已实测；SQLite/plus.io、Android 真机与 48dp/150% 字号、ESLint/CI、小米 15 验收仍待补齐。做攻略（T27/T28，P0 提前）：`tools/xhs-guide` 个人网关已实现 Node 签名 Worker、Cookie/会话、搜索/笔记详情/链接解析/图片下载、AI/素材 Trip Pack 草稿、自动检索规划、AI 修改提案、HTTP 含 `/v1/agent/plan` 与 `/v1/agent/revise`、CLI/MCP；T28 手机工作台已实现草稿编辑、AI 提案/diff 与覆盖前差异确认，Android 内登录与读取 Cookie、真实 Cookie/模型链路和真机验收仍待验证。M3 通用 Agent 最后实施，与个人攻略网关分开。
+**当前状态（2026-12-31）**：T04（Trip Pack v1 契约 + 校验器 + 测试）、T03（重庆元旦 3 天 2 夜小红书来源示例）、T05（337 个城市字典）已完成；M1 的 H5 本地闭环已可运行：足迹首页/城市列表搜索/城市详情/按天行程/离线 POI 示意/美食卡片/指南备忘/导入导出/点亮重算。首页中国足迹地图已接入天地图官方省级数据（审图号 GS（2024）0650号，34 省 + 8 组境界线），H5 全国/省下钻、返回、城市 Sheet、点亮计数已实测；SQLite/plus.io、Android 真机与 48dp/150% 字号、ESLint/CI、小米 15 验收仍待补齐。做攻略（T27/T28，P0 提前）：`tools/xhs-guide` 个人网关已实现 Node 签名 Worker、Cookie/会话、搜索/笔记详情/链接解析/图片下载、AI/素材 Trip Pack 草稿、自动检索规划、AI 修改提案、本地素材库读取/手动收藏/下架、HTTP 含 `/v1/agent/plan`、`/v1/agent/revise`、`/v1/library*`、CLI/MCP；T28 手机工作台已实现草稿编辑、AI 提案/diff、覆盖前差异确认与本地素材库卡片（勾选/手动收藏/下架），Android 内登录与读取 Cookie、真实 Cookie/模型链路和真机验收仍待验证。M3 通用 Agent 最后实施，与个人攻略网关分开。
 
 ## 文档入口
 
@@ -31,7 +31,7 @@ tools/pack-validator/     校验器 CLI（validate-pack <目录|zip|pack.json> [
   test/                   35 个集成测试用例
 tools/city-data/          城市字典生成脚本（AreaCity 2025.251231.260403 版 → city-data.ts）
 tools/xhs-guide/          个人攻略网关（Node 签名 Worker、Cookie/会话、搜索/详情/图片、AI Trip Pack 草稿、HTTP/CLI/MCP）
-research/xhs-notes/       小红书攻略素材库（用户另开会话按规范采集；实采批次以目录为准）
+research/xhs-notes/       小红书攻略素材库（正式 manifest + 原始抓取池 + 手动收藏/下架视图；App 工作台读取）
 pack/chongqing-2027-01-01/ 重庆元旦 3 天 2 夜示例（pack.json + 4 张来源图 + .lvpack）
 ```
 
@@ -68,12 +68,13 @@ pnpm.cmd --filter xhs-guide start
 - `XHS_COOKIE`：小红书登录态；也可通过 App 会话或网关的 `session set` 命令写入网关。
 - `XHS_LLM_BASE_URL`、`XHS_LLM_API_KEY`、`XHS_LLM_MODEL`：OpenAI 兼容模型；未配置时只能生成素材草稿，自动做攻略不可用。
 - `XHS_GUIDE_HOST`、`XHS_GUIDE_PORT`（默认 `38765`）、`XHS_GUIDE_TOKEN`：网关监听地址、端口与访问 Token；启动终端会打印地址与 Token。
+- `XHS_LIBRARY_DIR`：本地素材库根目录，默认仓库内 `research/xhs-notes`；网关读取批次正式素材与 `manual.json` 手动收藏，下架写入 `hidden.json`，不删除原始抓取、正式笔记或 manifest。
 
 手机端地址与 Token：网关默认只监听本机。让手机访问时，把 `XHS_GUIDE_HOST` 改为手机可达的监听地址，在 App 内“做攻略”页面的网关设置中填写 `http://<电脑局域网 IP>:38765` 与启动时打印的 Token；跨公网使用请自行放在 HTTPS 反向代理之后。具体以 App 内“做攻略”页面与网关启动输出为准（移动端工作台正在接入）。
 
 登录与兜底：Android 内登录与读取 Cookie 正在接入（真机待验证）；当前可先用 `XHS_COOKIE` 或网关的 `session set` 命令提供登录态。H5 只作开发走查/备用，可在网关侧配置 Cookie。手动粘贴笔记链接是补充入口，配合链接免登录解析可作兜底，但不是主路径前置条件。
 
-本地素材库：用户另开会话按[小红书攻略素材采集规范](docs/小红书攻略素材采集规范.md)采集真实笔记到 `research/xhs-notes/`，后续导入为离线素材；采集由用户执行，不是开发任务（导入与离线检索尚未实现/验证）。已有首批实采批次 [2026-12-31-chongqing-01](research/xhs-notes/2026-12-31-chongqing-01/README.md)：正式素材 34 篇，原始抓取池 66 篇完整保留，逐篇筛选 include 34 / candidate 8 / exclude 24；原始数据不进入正式 manifest，但一篇未删。
+本地素材库：用户另开会话按[小红书攻略素材采集规范](docs/小红书攻略素材采集规范.md)采集真实笔记到 `research/xhs-notes/`，采集由用户执行，不是开发任务。已有首批实采批次 [2026-12-31-chongqing-01](research/xhs-notes/2026-12-31-chongqing-01/README.md)：正式素材 34 篇，原始抓取池 66 篇完整保留，逐篇筛选 include 34 / candidate 8 / exclude 24；原始数据不进入正式 manifest，但一篇未删。已接入做攻略工作台：网关读取批次正式素材与手动收藏，手机端“本地素材库”卡片可勾选参与生成、粘贴分享链接收藏、下架不需要的素材（只隐藏，保留 raw/正式笔记/manifest）；离线检索与语义筛选尚未实现/验证。
 
 ## 校验 Trip Pack
 
