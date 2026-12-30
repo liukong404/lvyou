@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "batchId": "",
+  "city": { "name": "", "adminCode": null },
+  "collectedAt": "",
+  "collector": "",
+  "counts": { "total": 0, "route": 0, "spot": 0, "food": 0, "planning": 0 },
+  "notes": [],
+  "gaps": [],
+  "notesOnCollection": []
+}

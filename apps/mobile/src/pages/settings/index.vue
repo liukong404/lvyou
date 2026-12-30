@@ -24,6 +24,10 @@ function openNativeFilePicker(): void {
   document.getElementById('pack-file-input')?.click();
 }
 
+function openGuideWorkbench(): void {
+  uni.navigateTo({ url: '/pages/guide-workbench/index' });
+}
+
 function rawTripId(input: unknown): string | null {
   if (typeof input !== 'object' || input === null) return null;
   const trip = (input as { trip?: unknown }).trip;
@@ -152,6 +156,26 @@ function clearAll(): void {
       <view class="page-pad page-stack">
         <view class="settings-card card">
           <view class="card-title-row">
+            <view class="title-icon guide-entry-icon"><AppIcon name="route" :size="19" /></view>
+            <view>
+              <text class="card-title">做攻略</text>
+              <text class="card-subtitle">AI 自动查小红书，或手动挑选笔记，生成路线后保存到本机</text>
+            </view>
+          </view>
+          <view class="action-list">
+            <button class="row-action primary-soft focus-ring" @click="openGuideWorkbench">
+              <view class="row-icon"><AppIcon name="sparkles" :size="19" /></view>
+              <view class="row-copy">
+                <text class="row-title">打开攻略工作台</text>
+                <text class="row-subtitle">目的地、日期与一句要求即可开始</text>
+              </view>
+              <AppIcon name="chevron-right" :size="18" />
+            </button>
+          </view>
+        </view>
+
+        <view class="settings-card card">
+          <view class="card-title-row">
             <view class="title-icon"><AppIcon name="database" :size="19" /></view>
             <view>
               <text class="card-title">数据与备份</text>
@@ -230,6 +254,7 @@ function clearAll(): void {
 .settings-card { padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-3); }
 .card-title-row { display: flex; align-items: center; gap: var(--space-3); }
 .title-icon { width: 42px; height: 42px; flex: none; border-radius: var(--radius-md); background: var(--surface-2); display: flex; align-items: center; justify-content: center; color: var(--primary); }
+.guide-entry-icon { background: var(--accent-weak); color: var(--accent); }
 .card-title { display: block; font-size: var(--text-headline); line-height: var(--leading-headline); font-weight: 600; }
 .card-subtitle { display: block; color: var(--text-3); font-size: var(--text-caption); line-height: var(--leading-caption); margin-top: 2px; }
 .native-file-input { display: none; }

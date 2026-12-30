@@ -90,6 +90,10 @@ function openSettings(): void {
   uni.navigateTo({ url: '/pages/settings/index' });
 }
 
+function openGuideWorkbench(): void {
+  uni.navigateTo({ url: '/pages/guide-workbench/index' });
+}
+
 function openTrip(): void {
   if (!nextTrip.value) return;
   store.setCurrentTrip(nextTrip.value.pack.trip.id);
@@ -303,6 +307,10 @@ onBackPress(() => {
     <view class="mobile-frame">
       <AppBar title="足迹" subtitle="把一起走过的地方，慢慢点亮">
         <template #actions>
+          <button class="guide-entry focus-ring" aria-label="做攻略" @click="openGuideWorkbench">
+            <AppIcon name="route" :size="17" />
+            <text>做攻略</text>
+          </button>
           <button class="bar-button focus-ring" aria-label="设置" @click="openSettings">
             <AppIcon name="settings" :size="21" />
           </button>
@@ -607,6 +615,24 @@ onBackPress(() => {
 </template>
 
 <style scoped>
+.guide-entry {
+  min-height: 48px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--primary);
+  color: var(--bg);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  font-size: var(--text-caption);
+  line-height: var(--leading-caption);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.guide-entry:active {
+  background: var(--primary-pressed);
+}
 .bar-button {
   width: 48px;
   height: 48px;

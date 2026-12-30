@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "noteId": "",
+  "url": "",
+  "city": { "name": "", "adminCode": null },
+  "title": "",
+  "author": "",
+  "publishedAt": null,
+  "capturedAt": "",
+  "category": [],
+  "tags": [],
+  "stats": { "liked": null, "collected": null, "commented": null, "capturedAt": "" },
+  "summary": "",
+  "content": "",
+  "route": null,
+  "spots": [],
+  "foods": [],
+  "planning": [],
+  "warnings": [],
+  "quotes": [],
+  "images": []
+}

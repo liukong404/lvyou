@@ -2,6 +2,44 @@
 
 > 记录实现里程碑与文档变更；日期为 Asia/Shanghai（2026-12-30 / 2026-12-31）。
 
+## 2026-12-31（续 3）— T27 小红书攻略网关落地；T28 手机工作台/登录页首版；移动优先与 AI 自动做攻略（ADR-0009）
+
+### Added
+
+- **`tools/xhs-guide/` 个人攻略网关（T27，🔄 进行中）**
+  - Node 签名 Worker：按 ADR-0008 复用作者 TripStar 项目的 `xhs_xs_xsc_56` 与 xray 资产（`vendor/`，附 `NOTICE.md`），签名脚本只在 Worker 内运行，不进入 App/WebView。
+  - Cookie 规范化与登录态会话存储（环境变量或本机私有 `session.json`）；网关 Token 自动生成本机私有文件；Cookie/Token 不写日志。
+  - 小红书搜索（综合 / 最新 / 最多点赞）、笔记详情、公开链接免登录解析、图片下载（域名白名单、HTTPS、文件头与 10MB 限制、手工控制重定向）。
+  - Trip Pack 草稿：OpenAI 兼容模型输出中间 `GuidePlan` 后统一组装、校验与保存；未配置模型时生成真实“素材草稿”而不伪造路线；可选高德地理编码（`XHS_AMAP_KEY`，未配置时不编造坐标）。
+  - 自动做攻略主路径：`POST /v1/agent/plan`（及 CLI `auto`、MCP `lvyou_auto_plan`）根据城市/日期/自然语言指令生成有限检索词，组合最新/最热结果、按相关性与类型均衡选笔记（最多 10 篇），再规划与校验；不配置模型或未登录时明确报错。
+  - HTTP API（本地鉴权、CORS、签名图片代理与草稿资源、仅本机默认监听）；CLI（`serve`、`session`、`search`、`note`、`images`、`build`、`auto`、`draft`、`mcp`）；MCP stdio 工具 `xhs_search`、`xhs_note`、`xhs_images`、`xhs_resolve_link`、`xhs_session_status`、`lvyou_build_pack`、`lvyou_auto_plan`。
+- **移动端攻略工作台（T28，🔄 进行中）**
+  - `apps/mobile/src/services/guide-gateway.ts`：攻略服务配置、超时/错误归一化、健康检查、会话、搜索、链接解析、自动规划、草稿生成、素材下载与 data URL 转换。
+  - `apps/mobile/src/pages/guide-workbench/index.vue`：手机端“做攻略”主入口；顶部 AI 自然语言指令 → 自动检索/规划；同时保留手动关键词/排序/多选/链接补充；规划条件（城市字典选择、日期、标题、偏好）；草稿按天路线/美食/指南/来源/warnings 预览；来源图片下载成功后经本地校验 `applyImport` 保存，已有同一行程先确认覆盖，失败不落盘。
+  - `apps/mobile/src/pages/xhs-login/index.vue` + `services/xhs-login.ts`：Android App 内打开小红书网页登录页；读取系统 `CookieManager` 的 `a1` + `web_session` 并提交给网关，不写本机存储（真机待验证）。H5 保留网关 Cookie 方式。
+  - 首页 AppBar 与设置页增加“做攻略”入口；AppIcon 补充 `sparkles`、`wifi`、`server`、`log-out` 等 Lucide 图标。
+- **文档与素材协作**
+  - `docs/ADR-0009-移动优先与AI自动做攻略.md`：Android App 唯一主力、自然语言指令→AI 自动检索/规划→手机确认；PC 无独立工作台，CLI/MCP/HTTP 只是网关附属；本地素材库由用户采集；追加“手机始终有网，不把离线可用作为做攻略验收条件”。
+  - `docs/功能需求文档.md` 升级 v1.4（新增 FR-19/FR-20 与 §2.3 验收标准）；`AGENTS.md` v1.5；README 增加手机端“做攻略”与网关启动说明。
+  - `docs/小红书攻略素材采集规范.md` 与 `research/xhs-notes/_templates/`：给用户另开采集会话使用的真实笔记素材规范（路线/景点/美食/规划、JSON 模板与批次 manifest）。
+
+### Verified（2026-12-31）
+
+- `pnpm -r run typecheck` 通过（core、mobile、pack-validator、xhs-guide）。
+- `pnpm -r run test` 通过：core 7 文件 97 用例、pack-validator 3 文件 38 用例、xhs-guide 9 文件 113 用例，共 **248** 个用例；含签名 Worker 冒烟、客户端缓存/错误映射、链接解析、图片校验、草稿/校验与 AI 修复路径。
+- `pnpm --filter @lvyou/mobile build` 通过（H5 产物重新生成）。
+- 真实免登录实测：公开笔记链接解析得到标题、作者、4612 赞/4553 收藏/76 评论、16 张图；真实下载 2 张 WebP 图片；用该笔记生成素材 `.lvpack` 经 `pack-validator` 校验通过（0 error）。
+- HTTP 冒烟：`/health`、无 Token 401、带 Token `/v1/health`、链接解析、笔记详情、`/v1/packs/build`、签名图片代理（WebP 187032 bytes）均通过。
+
+### Not yet / 下一步
+
+- **真实 Cookie 链路未实测**：搜索（综合/最新/最多点赞）、登录态校验、图文详情 API、`/v1/agent/plan` 的真实检索/模型生成质量；本机没有可用的用户 Cookie 与模型 Key。
+- **自动检索与高德地理编码无独立单测**；`/v1/agent/plan` 的选择质量、失败分类与耗时需实站验证。
+- **Android 真机未验证**：`web-view` 登录页与 CookieManager 读取、网关明文 HTTP 访问（可能需要 HTTPS 或允许 cleartext）、局域网连接、renderjs 等；工作台 H5 只完成了构建，未做本轮浏览器走查。
+- **T28 剩余**：草稿中对单个地点/美食的勾选、增删与排序编辑、Agent 对话与 diff、图片/分享面板入口；Android 原生文件选择等原有待办不变。
+- 自动生成的地点坐标为“未配置高德时保持待补充”；不要把 `unknown` 坐标当地图真实位置；真实寻路仍需后续接入与核对。
+- 已保存行程可离线查看的旧能力未改动；做攻略本身按用户最新要求作为在线能力，不追加离线缓存。
+
 ## 2026-12-31（续 2）— H5 地图返回栈/48dp/禁用态修复；小红书登录与“做攻略”方案定稿（ADR-0008）
 
 ### Added

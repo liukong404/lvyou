@@ -28,6 +28,9 @@ Thumbs.db
 .tmp/
 tmp/
 
+# user-run Xiaohongshu collection session scratch files (may contain local gateway tokens)
+research/xhs-notes/_work/
+
 TripStar-main/
 TREK-main/
 TripStar-main.zip

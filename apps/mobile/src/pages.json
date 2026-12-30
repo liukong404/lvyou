@@ -43,6 +43,20 @@
       }
     },
     {
+      "path": "pages/guide-workbench/index",
+      "style": {
+        "navigationBarTitleText": "做攻略",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/xhs-login/index",
+      "style": {
+        "navigationBarTitleText": "登录小红书",
+        "navigationStyle": "default"
+      }
+    },
+    {
       "path": "pages/settings/index",
       "style": {
         "navigationBarTitleText": "设置",

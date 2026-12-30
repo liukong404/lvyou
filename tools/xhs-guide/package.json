@@ -1,0 +1,32 @@
+{
+  "name": "xhs-guide",
+  "version": "0.1.0",
+  "private": true,
+  "description": "lvyou 小红书个人攻略网关：搜索、笔记解析、图片下载与 Trip Pack 草稿（CLI / HTTP / MCP）",
+  "type": "module",
+  "bin": {
+    "xhs-guide": "./dist/cli.js",
+    "xhs-guide-mcp": "./dist/mcp-cli.js"
+  },
+  "files": [
+    "dist",
+    "vendor"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.test.json",
+    "test": "vitest run",
+    "start": "node ./dist/cli.js serve",
+    "mcp": "node ./dist/mcp-cli.js"
+  },
+  "dependencies": {
+    "@lvyou/core": "workspace:*",
+    "fflate": "^0.8.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "5.9.3",
+    "vitest": "^4.1.12"
+  }
+}
