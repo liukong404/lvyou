@@ -1,8 +1,8 @@
-﻿# lvyou
+# lvyou
 
 一个会用很多年的旅行记录 App：每次旅行 = 一条 Trip（城市 + 日期 + 四页路书）；旅行完成即点亮该城市，长期积累成中国足迹地图。目标载体为 **Android App（小米 15）**，本地优先、离线可读。完整产品与设计约定见 `AGENTS.md` 与 `docs/`。
 
-**当前状态（2026-12-30）**：M0 进行中。T04（Trip Pack v1 契约 + 校验器 + 测试）已完成；T03 重庆样板 pack 阻塞于素材（工作区没有 4 张原始攻略图，不编造内容）；中国足迹地图方案已定（ADR-0007，新增 T25，未开工）；M1（App 端）尚未开工。
+**当前状态（2026-12-31）**：T04（Trip Pack v1 契约 + 校验器 + 测试）、T03（重庆元旦 3 天 2 夜小红书来源示例）、T05（337 个城市字典）已完成；M1 的 H5 本地闭环已可运行：足迹首页/城市列表搜索/城市详情/按天行程/离线 POI 示意/美食卡片/指南备忘/导入导出/点亮重算。首页中国足迹地图已接入天地图官方省级数据（审图号 GS（2024）0650号，34 省 + 8 组境界线），H5 全国/省下钻、返回、城市 Sheet、点亮计数已实测；SQLite/plus.io、Android 真机与 48dp/150% 字号、ESLint/CI、小米 15 验收仍待补齐。M3 Agent 最后实施。
 
 ## 文档入口
 
@@ -20,23 +20,29 @@
 ## 工程结构
 
 ```
-packages/core/            @lvyou/core —— Trip Pack v1 的 zod schema、领域校验、容量常量（纯 TS）
-  src/{schema,validate,limits,types,index}.ts
-  test/                   48 个单测用例
+apps/mobile/              uni-app Vue3 应用（H5 预览可运行；Android 打包留到最后）
+  src/{pages,components,stores,data,design,services,utils}
+packages/core/            @lvyou/core —— Trip Pack v1、城市字典、地图索引/坐标/投影、容量常量（纯 TS）
+  src/{schema,validate,limits,types,index,city-*,map-*,geo,projection}.ts
+  test/                   97 个单测用例（含 T05 城市字典与投影）
 tools/pack-validator/     校验器 CLI（validate-pack <目录|zip|pack.json> [--json]）
   src/{cli,run-cli,validate-pack,load-directory,load-zip,report,types,index}.ts
   test/                   35 个集成测试用例
+tools/city-data/          城市字典生成脚本（AreaCity 2025.251231.260403 版 → city-data.ts）
+pack/chongqing-2027-01-01/ 重庆元旦 3 天 2 夜示例（pack.json + 4 张来源图 + .lvpack）
 ```
 
-规划中的 `apps/mobile`（uni-app）、`packages/map-data`（T25：中国地图矢量数据与 `map-manifest`）与 `pack/`（样例 Trip Pack）尚未创建；`TREK-main/`、`TripStar-main/` 仅为参考源码（GPL/AGPL，不引入代码）。
+`packages/map-data` 已包含官方省级 GeoJSON、境界线、清单与构建脚本；`TREK-main/`、`TripStar-main/` 仅为参考源码（GPL/AGPL，不引入代码）。
 
 ## 快速开始
 
 要求：Node >= 22.12（已验证 24.22.3）、pnpm 11。
 
 ```bash
+nvm install 24.22.3 && nvm use 24.22.3   # 与 .nvmrc 一致
 pnpm install
-pnpm build         # core 与 CLI 的 tsc 构建（dist/）
+pnpm dev           # H5 开发预览：http://127.0.0.1:5173/
+pnpm build         # core/CLI 构建 + mobile H5 发行构建
 pnpm typecheck     # 源码 + 测试的类型检查
 pnpm test          # 全部 Vitest 用例
 ```

@@ -1,6 +1,97 @@
 # CHANGELOG — lvyou
 
-> 记录实现里程碑与文档变更；日期为 2026-12-30（Asia/Shanghai）。
+> 记录实现里程碑与文档变更；日期为 Asia/Shanghai（2026-12-30 / 2026-12-31）。
+
+## 2026-12-31（续 2）— H5 地图返回栈/48dp/禁用态修复；小红书登录与“做攻略”方案定稿（ADR-0008）
+
+### Added
+
+- `docs/ADR-0008-小红书登录与做攻略链路.md`：记录“做攻略”成为 P0 目的后的方案——Node 个人网关/CLI/MCP 统一承载小红书登录态、签名、抓取（最新/最多点赞）、图片下载与 Trip Pack 草稿；Android 在 App 内 WebView 登录小红书网页版并由原生层读取 Cookie，H5 走网关 Cookie；跳转小红书 App 登录无法带回登录态，只做分享链接流入；链接免登录解析作兜底。
+- `AGENTS.md` v1.4：新增 **T27**（小红书攻略核心：网关 + CLI/MCP/HTTP + 草稿校验）与 **T28**（App 小红书登录 + 攻略工作台 + Agent 对话），列入下一阶段 P0；决策日志记录修订旧“不自研爬虫/不引入 TripStar 代码”决策（用户作为作者授权参考/复用其 TripStar 项目的小红书能力）。
+
+### Fixed / Changed
+
+- `apps/mobile/src/pages/footprints/index.vue`：地图返回栈（H5 用 `history.pushState` + `popstate`，APP-PLUS 用 `onBackPress`）——系统返回先关闭 Sheet（保留省视图与选中城市），再返回回到全国；“返回全国”按钮同步清理本页历史项；从城市详情返回保留省视图与选中态；关闭 Sheet 不再清除选中；省视图点省份面空白处取消选中。
+- 足迹首页“返回全国”“关于地图”按钮命中区由 44px 提升到 48px。
+- 禁用态样式修正：uni-app H5/App 渲染为 `uni-button[disabled]`，原 `:disabled` 选择器不生效导致“看美食 0”仍是青绿色；补齐 `[disabled]` 选择器并降低 `base.css` 禁用覆盖权重，同步修正行程/地图/指南/设置页的禁用按钮样式。
+- `ChinaFootprintMap.vue`：页面切换（reLaunch/navigateTo）期间容器脱离文档/尺寸归零时跳过 `setOption`/`resize`，并对 resize 异常保护，消除切换 Tab 时 ECharts geo 的未捕获异常。
+
+### Verified（2026-12-31，headless Edge + CDP，430×932 移动视口，dev server）
+
+- 省视图：点四川下钻显示“已点亮 0 / 共 21 城市”，点西藏显示“0 / 共 7 城市”；省视图城市 Sheet 打开、空态引导、禁用按钮“看景点 0 / 看美食 0”均为灰底灰字（48px 高）。
+- 返回栈：省 → Sheet → 系统返回：Sheet 关闭、停留省视图、选中城市 marker 保持放大；再返回回到全国；点 `x` 关闭 Sheet 后选中态保留、下一次返回直接回全国；从城市详情返回后仍在全国/省视图且选中态保留。
+- 命中区：返回全国、关于地图按钮实测 86×48 / 79×48；城市与省份 marker 透明命中区 48px（zrender 实测半径 24）。
+- 代码质量：`pnpm --filter @lvyou/mobile typecheck` 通过；`pnpm -r run test` 通过（core 7 文件 97 用例 + pack-validator 3 文件 38 用例）。
+
+### Research（小红书，2026-12-31 实测，用于 ADR-0008）
+
+- TripStar 后端 `xhs_service.py`/`sign_util.py`：Python `requests` 直连 `edith.xiaohongshu.com`（`/api/sns/web/v1/search/notes` 支持最新/最多点赞、`/api/sns/web/v1/feed` 取详情），Cookie 提供登录态，PyExecJS 调 Node 执行 `xhs_xs_xsc_56.js` 生成签名；TripStar 设置页只支持粘贴 `XHS_COOKIE`，无 App 内登录。
+- 签名 JS 在 Node 中加载成功并产出 x-s（380 字符）；放进 Chromium 页面报 `location.href` 无效，真实页面报 `global is not defined`，补 `global` 后报 Window 原型不可改 → 不可原样塞进 WebView。
+- 页面源 fetch `edith.xiaohongshu.com` 失败（CORS）；桌面 UA 请求已有笔记链接（无登录）返回 200，HTML 含标题/正文/点赞·收藏·评论/首图及 `__INITIAL_STATE__`（`noteDetailMap`、`imageList`）；手机 UA 被跳转安全页。
+- 本机 TripStar 目录无已配置的小红书 Cookie；本次未进行真实搜索/详情 API 调用（无 Cookie）。
+
+### Not yet / 下一会话
+
+- **T27 未开工**：`tools/xhs-guide`（Node 网关 + CLI/MCP + 链接解析 + 有 Cookie 时的搜索/详情/图片 + Trip Pack 草稿/校验）是下一步第一优先。
+- **T28 未开工**：App 小红书登录（Android WebView + 原生 Cookie，真机才能验证）、攻略工作台、Agent 对话。
+- 150% 字号、暗色完整走查、运行时无网络请求审计、Android renderjs/地图真机门槛、SQLite/plus.io、ESLint/CI 仍未完成；开发服务器已停止。
+
+## 2026-12-31（续）— T25 官方地图底图接入，首页地图点亮
+
+### Added
+
+- `packages/map-data/`：从[国家地理信息公共服务平台（天地图）行政区划可视化](https://cloudcenter.tianditu.gov.cn/administrativeDivision)官方接口取得省级数据（数据更新 2026 年 10 月，页面显示审图号 **GS（2024）0650号**，页面注明“仅供地图可视化使用”）。拆分为 `china-provinces.geojson`（34 个省级区域，含台湾、香港、澳门、海南及南海诸岛）与 `china-boundary-lines.geojson`（8 组境界线），不简化、不裁剪、不改写坐标；`map-manifest.json` 通过 `validateMapManifest`；`scripts/build-map-data.mjs` 可重复下载/解码/生成；核心 CRS 为 CGCS2000（EPSG:4490，约等于 WGS84）。
+- `apps/mobile/src/components/ChinaFootprintMap.vue`：ECharts geo + scatter + lines，按 ADR-0007 渲染全国/省两级；全国已点亮（青绿实心）与计划中（琥珀空心）城市、省级点亮计数、离线边界线；省份点击下钻、城市点击 Sheet（调用方处理）、边界/领域坐标分离（城市 GCJ-02 → WGS84 后绘制）；暗色主题 token 回退与 ResizeObserver。
+- 首页地图从“地图底图待接入”禁用占位替换为真实中国地图；地图卡常显审图号与官方来源，新增“关于地图”Sheet、省视图返回条、加载/错误降级、城市 Sheet（看景点/看美食/城市主页/无内容引导）。
+- `apps/mobile/src/manifest.json` 显式关闭 `uniStatistics`（uni-app 默认会开启公有统计并可能上报）；本地优先 App 不启用统计。
+- `tools/pack-validator/test/map-data.test.ts` 校验清单、官方审图号、34 省 + 8 境界线、台港澳琼存在、sha256。
+
+### Verified
+
+- `vue-tsc --noEmit` 通过；`uni build -p h5` 通过。
+- 校验器测试 3 文件 38 用例通过（含地图数据清单）。
+- headless Edge 在 430px 宽、暗色主题实际截图：全国官方中国地图渲染、重庆“计划中”空心标记、来源/审图号常显；点击重庆标记弹出城市 Sheet（行程 1 / 景点 14 / 美食 7，看景点/看美食/城市主页按钮）。
+- 430px 暗色下实测：点西藏下钻到“省视图 · 已点亮 0 / 共 7 城市”，点阿里打开城市 Sheet（0 行程/0 景点/0 美食，新建/导入引导）；点“返回全国”恢复全国视图；完成重庆行程后城市标记变为青绿实心、省级计数徽章“1”出现、城市列表同步“已点亮”。
+- 430px 浅色主题实测：官方地图、已点亮/省级计数、审图号与图例渲染正常；页面加载网络审计 109 个请求均指向本地开发服务器，外部请求 0。
+- 最后验证：`pnpm build`（core + validator + mobile H5）通过；`pnpm typecheck` 通过；core 97 + validator 38 测试全部通过。
+
+### 尚未验证 / 下一步
+
+- 150% 字号、48dp 命中的完整边界检查与真机走查仍需继续实测。
+- ChinaFootprintMap 目前是 H5 ECharts 实现；Android app-vue 的 renderjs 集成、首帧/帧率/内存/包体门槛与 MapLibre 备选结论未完成（T25 不标完成）。
+- SQLite/plus.io、Android 文件选择、ESLint/CI、小米 15 真机验收仍待做。
+
+## 2026-12-31 — T03/T05 完成，M1 H5 本地闭环可运行
+
+### Added
+
+- **T03 重庆元旦 3 天 2 夜示例**：用已登录的小红书网页版收集公开笔记（四天三晚路线、轻松版四天、美食分区清单），按用户指定的 2027-01-01 至 2027-01-03 重组；`pack/chongqing-2027-01-01/pack.json` 与 `.lvpack`，23 个 POI、3 天、7 条美食、8 节指南、5 个来源、4 张来源图。价格等 AI 汇总字段标注“未独立核实”，坐标在指南中明确标注为离线示意近似值。校验 0 error / 0 warning。
+- **T05 城市字典**：`packages/core/src/city-data.ts`、`city-types.ts`、`city-registry.ts`；收录 337 个内地地级及以上行政区（含四个直辖市，排除省直辖县级、港澳台与国外占位），坐标 GCJ-02；来源 AreaCity-JsSpider-StatsGov 2025.251231.260403（MIT）。`tools/city-data/build-city-registry.mjs` 负责生成，`city-registry` 提供 `hasCityAdminCode`、查询、搜索、省份分组。
+- **M1 可运行 H5 工程**：`apps/mobile`（uni-app Vue3 + TS + Pinia）。页面：足迹、按天行程、行程地图、美食、指南、城市详情、设置；组件：AppIcon（Lucide）、AppBar、AppTabBar、AppSheet、StateView、SpotCard、FoodCard。设计 tokens 含地图语义 token 与深色模式。
+- **本地数据与现场记录**：Pinia store 持久化 trips/checkins/guideChecks/notes/firstLitAt；完成/恢复/删除行程时重算点亮；支持打卡、上下移排序、指南勾选、备忘、新建/编辑/开始/完成/恢复/删除、城市搜索与城市详情景点/美食双列卡片。
+- **行程地图**：GCJ-02 → 离线 SVG 示意图，按天配线、分类筛选、marker 48dp 级热区、地点 Sheet、外部高德导航深链；缺失坐标地点清单展示。
+- **导入导出**：H5 支持 `.lvpack`/`.zip`/`pack.json` 导入，复用 `validateTripPack`、`PACK_LIMITS` 与图片路径规则；相同 trip.id 可选覆盖（保留本地状态、revision+1）或另存；当前行程可打包带回 4 类图片并下载 `.lvpack`。
+- **核心领域**：`projection.ts`（Web 墨卡托、缺失坐标 unplaced）、`geo.ts`（GCJ-02→WGS84 迭代）、`map-index.ts`（省级聚合、点亮/计划）、`map-manifest.ts`（清单契约）；新增单测。
+
+### Changed
+
+- `pack-validator` CLI 默认注入 `hasCityAdminCode`，合法包不再出现 `CITY_CHECK_SKIPPED`，错误城市代码报 `CITY_UNKNOWN`。
+- README、AGENTS 任务状态、项目总览与 PRD 里程碑进展；T03/T05 归档到 AGENTS §5。
+- pnpm 11 的构建脚本批准改为 `pnpm-workspace.yaml` 的 `allowBuilds`（esbuild/core-js/vue-demi）；Node 开发环境统一到 24.22.3 + pnpm 11.7.0（本机 nvm 官方源安装，原 npmmirror 配置已恢复）。
+
+### Verified
+
+- 环境：Node v24.22.3、pnpm 11.7.0；`pnpm install`、`vue-tsc --noEmit`、uni-app H5 构建通过。
+- 单测：core 7 文件 97 用例通过；pack-validator 2 文件 35 用例通过。
+- 示例包：目录与 `.lvpack` 均通过，0 error / 0 warning。
+- 浏览器走查：首页、行程完成→重庆点亮→统计更新→本地持久化；地图 SVG 投影、美食卡片、指南备忘、城市详情在 H5 实际渲染。
+
+### Known limitations / 下一步
+
+- 中国足迹地图本体未接入：T25 的合规底图/审图号/许可/CRS 尚未核验，首页保持“地图底图待接入”禁用态并降级到城市列表，不使用来源不明轮廓或假审图号。
+- 当前数据层是 H5 本地存储，不是 SQLite/plus.io；迁移、事务和 Android 文件选择待 T08/T14。
+- 行程重排目前是上/下移按钮，不是拖拽；行程地图尚未接缩放拖动；ESLint/CI、设计走查清单、Maestro/小米 15 真机验收待补。
+- 示例坐标是用户授权整理内容的离线示意近似坐标；不用于导航。小红书来源图仅作个人留档，不参与公开分发。
 
 ## 2026-12-30 — ADR-0007：中国足迹地图方案（文档 v1.3；方案定稿，未开工）
 

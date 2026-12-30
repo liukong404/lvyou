@@ -3,5 +3,18 @@ packages:
   - packages/*
   - tools/*
 
+allowBuilds:
+  core-js: true
+  core-js-pure: true
+  esbuild: true
+  vue-demi: true
+
 # Windows 上 pnpm 的 junction 无法被 Node/Vitest 正确 realpath，统一使用扁平 node_modules。
 nodeLinker: hoisted
+
+# 允许执行构建脚本的依赖（pnpm 11 从 workspace 配置读取）。
+onlyBuiltDependencies:
+  - core-js
+  - core-js-pure
+  - esbuild
+  - vue-demi

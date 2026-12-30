@@ -1,6 +1,6 @@
 # AGENTS.md — 任务与 Agent 协作文档（文档驱动开发）
 
-> 项目：lvyou（城市攻略 / 旅行记录手机 App）｜ 载体：**Android App（目标机小米 15）** ｜ 版本：**v1.3（2026-12-30：中国足迹地图方案 ADR-0007，新增 T25）**
+> 项目：lvyou（城市攻略 / 旅行记录手机 App）｜ 载体：**Android App（目标机小米 15）** ｜ 版本：**v1.4（2026-12-31：小红书登录与“做攻略”链路 ADR-0008，新增 T27/T28，做攻略升为 P0）**
 > 本文件是**任务与协作的唯一事实源**；必读顺序：`本文件 → docs/功能需求文档.md（v1.3）→ docs/ADR-0001…0007 → docs/设计规范.md（v1.3）→ docs/架构设计.md（v1.3）→ docs/路书整理Agent规范.md（v1.2）→ docs/调研报告-手机载体路线.md`
 
 ---
@@ -46,20 +46,22 @@
 
 | # | 阶段 | 任务 | 对应 FR | Agent | 状态 |
 |---|---|---|---|---|---|
-| T03 | M0 | 重庆样板 Trip Pack：4 张攻略图 → `pack.json` + `images/`（含 trip/city/坐标/交通/来源） | FR-08 | compiler | ⬜ 阻塞：4 张原始攻略图不在工作区，不得凭空编造；参考图仅作内容来源，视觉不复刻 |
-| T05 | M1 | 城市字典：中国内地地级及以上城市（adminCode/名称/省份/中心坐标），来源与校验脚本 | FR-02 | architect | ⬜ |
-| T06 | M1 | 设计系统：tokens（含地图语义 token）、`AppIcon`（Lucide）、基础组件、`StateView`（加载/空/错误/离线）、地图 marker/Sheet 视觉规范 | NFR-08 | designer + app-dev | ⬜ |
-| T07 | M1 | uni-app 工程骨架：Vue3+TS+Pinia、pnpm workspace、5 Tab、ESLint/vue-tsc/Vitest/CI | NFR-09 | app-dev | ⬜ |
-| T08 | M1 | 数据层：SQLite schema + migrations + repositories（cities/trips/checkins/notes/settings/wheel_options）+ 文件存储 | FR-02/03/10 | app-dev | ⬜ |
-| T09 | M1 | 城市足迹首页：**离线中国矢量地图（全国/省两级下钻、已点亮/计划中/未点亮 marker、省级聚合计数、城市 Sheet 直达景点/美食）** + 统计 + 城市列表/搜索 + 空/错/离线降级；依赖 T05/T06/T25 | FR-01 | app-dev + designer | ⬜ |
-| T10 | M1 | 城市详情 + 行程管理：新建/编辑/开始/完成/删除；点亮规则与重算；历年行程 | FR-02/03 | app-dev | ⬜ |
-| T11 | M1 | 行程地图页：离线示意图（投影/筛选/缩放拖动/marker 详情/外部导航） | FR-04 | app-dev | ⬜ |
-| T12 | M1 | 按天行程页：Day 时间轴、拖拽重排持久化、打卡状态 | FR-05 | app-dev | ⬜ |
-| T13 | M1 | 美食页 + 指南/备忘页 + 现场记录（备忘/临时笔记/打卡持久化） | FR-06/07/10 | app-dev | ⬜ |
-| T14 | M1 | Trip Pack 导入/导出：校验、预览摘要、覆盖/新建、原子性、zip 安全 | FR-09 | app-dev | ⬜ |
+| T03 | M0 | 重庆样板 Trip Pack：4 张攻略图 → `pack.json` + `images/`（含 trip/city/坐标/交通/来源） | FR-08 | compiler | ✅ 完成（2026-12-31，归档 §5）：用户授权查看小红书网页版后，产出元旦 3 天 2 夜重庆示例 |
+| T05 | M1 | 城市字典：中国内地地级及以上城市（adminCode/名称/省份/中心坐标），来源与校验脚本 | FR-02 | architect | ✅ 完成（2026-12-31，归档 §5）：337 个行政区，CLI 已注入 `cityExists` |
+| T06 | M1 | 设计系统：tokens（含地图语义 token）、`AppIcon`（Lucide）、基础组件、`StateView`（加载/空/错误/离线）、地图 marker/Sheet 视觉规范 | NFR-08 | designer + app-dev | 🔄 进行中：tokens、AppIcon、AppBar、AppTabBar、StateView、Sheet、Spot/Food 卡片已完成；设计走查与真机适配待做 |
+| T07 | M1 | uni-app 工程骨架：Vue3+TS+Pinia、pnpm workspace、5 Tab、ESLint/vue-tsc/Vitest/CI | NFR-09 | app-dev | 🔄 进行中：`apps/mobile` H5 dev/build、vue-tsc 通过；ESLint/CI 尚未补齐 |
+| T08 | M1 | 数据层：SQLite schema + migrations + repositories（cities/trips/checkins/notes/settings/wheel_options）+ 文件存储 | FR-02/03/10 | app-dev | 🔄 进行中：H5 本地持久层（trips/checkins/notes/guideChecks/images）已可用；SQLite、迁移与 plus.io 文件存储未做 |
+| T09 | M1 | 城市足迹首页：**离线中国矢量地图（全国/省两级下钻、已点亮/计划中/未点亮 marker、省级聚合计数、城市 Sheet 直达景点/美食）** + 统计 + 城市列表/搜索 + 空/错/离线降级；依赖 T05/T06/T25 | FR-01 | app-dev + designer | 🔄 进行中：H5 全国/省下钻、返回全国、省视图城市 Sheet、完成重庆行程后的点亮与省级计数徽章均已实测；剩余：150% 字号/48dp/真机/Android 集成与设计走查 |
+| T10 | M1 | 城市详情 + 行程管理：新建/编辑/开始/完成/删除；点亮规则与重算；历年行程 | FR-02/03 | app-dev | 🔄 进行中：城市详情、新建/编辑/开始/完成/恢复/删除、点亮重算已实现；待真机与设计走查 |
+| T11 | M1 | 行程地图页：离线示意图（投影/筛选/缩放拖动/marker 详情/外部导航） | FR-04 | app-dev | 🔄 进行中：SVG 离线路网示意、筛选、marker Sheet、外部导航已实现；缩放拖动/真机待做 |
+| T12 | M1 | 按天行程页：Day 时间轴、拖拽重排持久化、打卡状态 | FR-05 | app-dev | 🔄 进行中：Day 时间轴、打卡、上/下移重排与持久化已实现；拖拽交互与真机待做 |
+| T13 | M1 | 美食页 + 指南/备忘页 + 现场记录（备忘/临时笔记/打卡持久化） | FR-06/07/10 | app-dev | 🔄 进行中：美食卡片、Accordion、清单勾选、备忘本地持久化已实现；真机待做 |
+| T14 | M1 | Trip Pack 导入/导出：校验、预览摘要、覆盖/新建、原子性、zip 安全 | FR-09 | app-dev | 🔄 进行中：H5 导入 .lvpack/.zip/JSON、覆盖/另存、导出 .lvpack 已实现；Android 文件选择、事务落盘与真机待做 |
 | T15 | M1 | 小米 15 真机验收：离线/性能/兼容/设计走查/异常路径；**地图专项**（飞行模式、两级返回、48dp 命中、审图号常显、无网络请求）；M1 出口评审 | NFR-01~10 | qa | ⬜ |
-| T22 | M1 | 城市景点/美食卡片流：跨行程聚合去重、双列瀑布流、筛选/搜索、卡片详情、封面占位 | FR-17 | app-dev + designer | ⬜ |
-| T25 | M1 | **中国足迹地图数据与渲染基线**：合规底图来源/许可/审图号/CRS 核验；省级矢量 + `map-manifest` + 构建脚本；小米 15 上 ECharts renderjs spike（首帧/帧率/48dp/内存/暗色/字体缩放/包体硬门槛；不达标切 MapLibre GL JS，数据不可用退回官方栅格）；回写 ADR-0007 结论 | FR-01 | architect + app-dev | ⬜ |
+| T22 | M1 | 城市景点/美食卡片流：跨行程聚合去重、双列瀑布流、筛选/搜索、卡片详情、封面占位 | FR-17 | app-dev + designer | 🔄 进行中：城市详情景点/美食双列卡片、跨行程去重、来源与次数、详情 Sheet 已实现；设计走查与真机待做 |
+| T25 | M1 | **中国足迹地图数据与渲染基线**：合规底图来源/许可/审图号/CRS 核验；省级矢量 + `map-manifest` + 构建脚本；小米 15 上 ECharts renderjs spike（首帧/帧率/48dp/内存/暗色/字体缩放/包体硬门槛；不达标切 MapLibre GL JS，数据不可用退回官方栅格）；回写 ADR-0007 结论 | FR-01 | architect + app-dev | 🔄 进行中：已接入**天地图行政区划可视化**官方数据（34 省级区域 + 8 组境界线，审图号 `GS（2024）0650号`，CGCS2000，数据更新 2026-10）；`map-manifest` 已校验；H5 ECharts 已实测省下钻/返回/城市 Sheet/点亮计数；Android renderjs、48dp、150% 字号、性能/包体硬门槛与最终 go/no-go 未完成；ADR-0007 §8 已记录阶段结论 |
+| T27 | M1.5（P0 提前） | **小红书攻略核心**：Node 个人网关 + 签名客户端（用户授权复用 TripStar 的签名 JS）+ 链接免登录解析 / 关键词搜索（综合·最新·最多点赞）+ 笔记详情/图片下载 + Trip Pack 草稿生成/校验 + CLI/MCP/HTTP | FR-19 | app-dev | ⬜ 方案已定（ADR-0008）；上下文耗尽，下一会话首先开工 |
+| T28 | M1.5（P0 提前） | **App 小红书登录与“做攻略”**：Android App 内 WebView 登录 + 原生 Cookie 提取/本地保存/退出登录；H5 网关 Cookie 粘贴；攻略工作台（链接/关键词 → 笔记卡片 → 生成 Trip Pack 草稿 → 预览确认）+ Agent 对话（提案 + diff） | FR-19/FR-20 | app-dev + designer | ⬜ 方案已定（ADR-0008）；依赖 T27 |
 | T16 | M2 | 全量备份与恢复（`.lvbackup`、版本迁移、损坏保护） | FR-11 | app-dev | ⬜ |
 | T17 | M2 | 长图分享（4 页专业排版，无 emoji） | FR-12 | app-dev | ⬜ |
 | T18 | M2 | 统计与回顾（足迹/年度/城市统计） | FR-13 | app-dev | ⬜ |
@@ -68,7 +70,7 @@
 | T20 | M3（最后） | App Agent 接入页：设置（endpoint/token/开关）、会话、发文本/图片/链接、提案 diff 预览与确认写入 | FR-14 | app-dev | ⬜ |
 | T21 | M3（最后） | Agent 降级与错误处理：超时/未配置/离线禁用入口，本地功能不受影响 | NFR-07 | app-dev + qa | ⬜ |
 
-**执行顺序**：M0 T04 ✅（2026-12-30）→ T03（待 4 张原始攻略图素材）→ M1 T05/T06/T07/T25 并行 → T08 → T09（依赖 T05/T06/T25）→ T10 → T11/T12/T13 → T14 → T22（卡片流）→ T15（M1 出口）→ M2 T16/T17/T18/T23（转盘）→ M3 T19/T20/T21。
+**执行顺序**：M0 T04 ✅、T03 ✅（2026-12-31，重庆元旦 3 天 2 夜示例）→ M1 T05 ✅ → T06/T07/T25 并行（🔄）→ T08/T09/T10/T11/T12/T13/T14/T22（H5 本地闭环已先行，逐步补齐 SQLite/合规地图/真机）→ T15（M1 出口）→ **T27/T28（做攻略：小红书登录 + 网关/CLI/MCP + App 工作台，P0 提前）** → M2 T16/T17/T18/T23（转盘）→ M3 T19/T20/T21。
 
 ## 4. 决策日志
 
@@ -92,11 +94,14 @@
 | 2026-12-30 | 工程约定：pnpm `nodeLinker: hoisted`（Windows junction 兼容）、Vitest `pool: threads`；校验器 zip 用 yauzl `strictFileNames`、不落盘、全条目 CRC 校验 | 本机实测 Node/Vitest 无法 realpath pnpm junction、默认 forks 池在受限环境 spawn EPERM；安全校验必须 fail-closed |
 | 2026-12-30 | **参考攻略图只作内容来源，不复刻视觉**（同步设计规范 §1.4） | 用户反馈参考图不好看；视觉按设计规范/ADR-0004 自有设计执行，避免"像 demo / 仿小红书" |
 | 2026-12-30 | **中国足迹地图 = 离线矢量底图（合规省级边界 + 城市点位）+ 全国→省→市两级下钻**（ADR-0007）：全国仅显示已点亮 + 计划中城市与省级聚合计数；省视图显示全部地级及以上城市（已点亮/计划中/未点亮）；点省下钻，点城市弹 Sheet 直达「景点 / 美食 / 城市主页」；不做区县、全国 POI、街道底图、导航/轨迹；M1 用 ECharts 6 geo 经 renderjs 渲染，不接在线瓦片/不要 key，高德仅外部导航与未来可选在线层；合规数据（审图号/许可/CRS）为 T25 go/no-go 门槛，备选 MapLibre GL JS / 官方栅格 | 首页必须离线可用且由我们掌控设计与数据；在线 SDK 让核心体验绑定 key/网络/费用（高德离线仅 3D 且 11.0+ 需商务）；省/市两级足以承担"找城市→进内容"的索引职责，单个 POI 留在行程地图；数据合规是最大风险，先立 T25 再动工 |
+| 2026-12-31 | **“做攻略”升为 P0（ADR-0008，修订旧“不自研爬虫/不引入 TripStar 代码”决策）**：Node 个人网关统一承担小红书登录态、签名、抓取（最新/最多点赞）、图片、Trip Pack 草稿与校验，并暴露 HTTP/CLI/MCP；Android 在 App 内 WebView 登录小红书网页版、原生读取 Cookie，H5 走网关 Cookie；链接免登录解析作兜底；跳转小红书 App 登录不能取回登录态，只做分享链接流入 | 用户明确产品主目的是“从小红书找最新/最热路线与美食做成攻略”，并支持对话/CLI/MCP，授权复用作者此前 TripStar 项目的小红书能力；实测签名 JS 只能在 Node 类环境运行、浏览器直连被 CORS 拦，故签名放网关、App 保持轻量 |
 
 ## 5. 归档区（完成的任务移入此处）
 
 - T01 调研归档 ✅（2026-12-30）：`docs/调研报告-手机载体路线.md`、`docs/功能需求文档.md`、本文件。
 - T02 小红书对策调研 ✅（2026-12-30）：MediaCrawler 72k★ / ReaJason-xhs 2.3k★(MIT) / Evil0ctal 22k★；作为后置参考（PRD §6）。
+- **T03 重庆样板 Trip Pack ✅（2026-12-31）**：用户授权后通过已登录的小红书网页版收集真实笔记（四天三晚路线、轻松版四天、美食分区清单），重组为 **2027-01-01 至 2027-01-03、3 天 2 夜**；`pack/chongqing-2027-01-01/pack.json` 与 `.lvpack` 含 23 个 POI、3 天行程、7 条美食、8 节指南、5 个来源、4 张来源图片；校验 0 error / 0 warning。坐标是明确标注的离线示意近似坐标，不作为导航事实；AI 汇总的价格等标注“未独立核实”；参考图只作来源留档，视觉按设计规范。归档到 `docs/CHANGELOG.md`。
+- **T05 城市字典 ✅（2026-12-31）**：`packages/core/src/city-data.ts` 收录 **337 个内地地级及以上行政区**（含 4 个直辖市，排除省直辖县级、港澳台与国外占位）；字段 `adminCode/name/fullName/province/center`，来源 AreaCity-JsSpider-StatsGov 2025.251231.260403（MIT，坐标 GCJ-02）；`tools/city-data/build-city-registry.mjs` 可重复生成；`city-registry` 提供代码查询/搜索/省级分组；`pack-validator` CLI 已注入 `cityExists`。核心测试 97 个 + 校验器测试 35 个通过。
 - **T04 Trip Pack v1 契约与校验器 ✅（2026-12-30）**：
   - `packages/core`：`schema.ts`（zod 严格契约）、`validate.ts`（`validateTripPack`，可注入城市字典/图片清单）、`limits.ts`（`PACK_LIMITS`）、类型与导出；`test/` 48 个用例。
   - `tools/pack-validator`：`validate-pack <包目录|zip|pack.json> [--json]`，领域校验 + 目录/zip 安全（yauzl `strictFileNames`、拒绝符号链接/重名/越界路径、不落盘、CRC 校验、体积/文件数限制）；`test/` 35 个用例；退出码 0/1/2。

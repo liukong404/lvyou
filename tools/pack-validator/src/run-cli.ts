@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { hasCityAdminCode } from '@lvyou/core';
 import { formatReport } from './report.js';
 import { validatePackPath } from './validate-pack.js';
 
@@ -72,7 +73,7 @@ export async function runCli(argv: readonly string[], io: CliIo): Promise<number
     return 2;
   }
 
-  const report = await validatePackPath(target);
+  const report = await validatePackPath(target, { cityExists: hasCityAdminCode });
   if (json) {
     io.stdout(`${JSON.stringify(report, null, 2)}\n`);
   } else {

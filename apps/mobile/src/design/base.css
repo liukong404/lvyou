@@ -1,0 +1,111 @@
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--text-1);
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+input::placeholder,
+textarea::placeholder,
+.uni-input-placeholder,
+.search-placeholder,
+.memo-placeholder {
+  color: var(--text-3);
+  opacity: 1;
+}
+
+/* uni-app H5 把 button 渲染为 uni-button，需覆盖其默认的白底与边框。 */
+uni-app uni-button {
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  font-size: inherit;
+  line-height: inherit;
+  border-radius: 0;
+  overflow: visible;
+}
+
+uni-app uni-button::after {
+  border: none !important;
+}
+
+/* uni-app H5/App 把按钮渲染为 uni-button，禁用态是 [disabled] 属性而非 :disabled 伪类；
+   这里降低选择器权重，让页面自己的 [disabled] 样式（如 .sheet-main[disabled]）可以覆盖。 */
+uni-button[disabled]:not(.primary-button) {
+  background-color: transparent;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.page-shell {
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text-1);
+}
+
+.mobile-frame {
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+  padding-bottom: calc(var(--tabbar-height) + 20px + env(safe-area-inset-bottom));
+}
+
+.page-pad {
+  padding-left: var(--space-4);
+  padding-right: var(--space-4);
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+
+.muted {
+  color: var(--text-2);
+}
+
+.assistive {
+  color: var(--text-3);
+  font-size: var(--text-caption);
+  line-height: var(--leading-caption);
+}
+
+.focus-ring:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,84 @@
+:root {
+  --bg: #f7f4ee;
+  --surface: #ffffff;
+  --surface-2: #f1ede5;
+  --border: #e4ded2;
+  --text-1: #1c1b18;
+  --text-2: #5f5b52;
+  --text-3: #8a857a;
+  --primary: #b5432a;
+  --primary-pressed: #96341f;
+  --primary-weak: #f6e4de;
+  --accent: #2e6b62;
+  --accent-weak: #e1eeeb;
+  --success: #2f7d5b;
+  --warning: #b7791f;
+  --error: #c0362c;
+  --info: #2b6cb0;
+  --overlay: rgba(28, 27, 24, 0.45);
+
+  --map-bg: var(--bg);
+  --map-land: var(--surface-2);
+  --map-land-lit: var(--accent-weak);
+  --map-border: var(--border);
+  --map-selected: var(--primary-weak);
+  --map-label: var(--text-2);
+  --map-label-strong: var(--text-1);
+  --map-lit: var(--accent);
+  --map-planned: var(--warning);
+  --map-unlit: var(--text-3);
+  --map-province-badge-bg: var(--accent-weak);
+  --map-province-badge-text: var(--accent);
+
+  --font-sans: "MiSans", "HarmonyOS Sans SC", "Noto Sans SC", system-ui, sans-serif;
+  --text-display: 28px;
+  --text-title: 22px;
+  --text-headline: 17px;
+  --text-body: 15px;
+  --text-caption: 13px;
+  --text-micro: 11px;
+  --leading-display: 36px;
+  --leading-title: 30px;
+  --leading-headline: 24px;
+  --leading-body: 24px;
+  --leading-caption: 20px;
+  --leading-micro: 16px;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-pill: 999px;
+  --shadow-soft: 0 1px 3px rgba(0, 0, 0, 0.06);
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --dur-fast: 120ms;
+  --dur-base: 180ms;
+  --dur-slow: 260ms;
+  --appbar-height: 56px;
+  --tabbar-height: 64px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #141312;
+    --surface: #1e1c1a;
+    --surface-2: #2a2723;
+    --border: #39352f;
+    --text-1: #f2eee7;
+    --text-2: #bdb7ab;
+    --text-3: #8c867a;
+    --primary: #e0705a;
+    --primary-weak: #3a241f;
+    --accent: #6fb7a8;
+    --accent-weak: #1e302c;
+    --overlay: rgba(0, 0, 0, 0.58);
+  }
+}

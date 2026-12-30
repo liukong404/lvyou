@@ -84,3 +84,18 @@ export type {
   MapManifestIssue,
   MapManifestValidationResult,
 } from './map-manifest.js';
+
+export {
+  CITY_DICTIONARY,
+  CITY_DICTIONARY_META,
+  getCityByAdminCode,
+  hasCityAdminCode,
+  listCities,
+  listCitiesByProvince,
+  listProvinces,
+  searchCities,
+} from './city-registry.js';
+export type { CityDictionaryEntry, CityDictionaryMeta } from './city-types.js';
+
+export { projectPoints } from './projection.js';
+export type { ProjectedPoint, ProjectionPoint, ProjectionResult } from './projection.js';

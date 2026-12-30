@@ -1,0 +1,60 @@
+{
+  "pages": [
+    {
+      "path": "pages/footprints/index",
+      "style": {
+        "navigationBarTitleText": "足迹",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/trips/index",
+      "style": {
+        "navigationBarTitleText": "行程",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/map/index",
+      "style": {
+        "navigationBarTitleText": "行程地图",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/food/index",
+      "style": {
+        "navigationBarTitleText": "美食",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/guide/index",
+      "style": {
+        "navigationBarTitleText": "指南",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/city-detail/index",
+      "style": {
+        "navigationBarTitleText": "城市",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/settings/index",
+      "style": {
+        "navigationBarTitleText": "设置",
+        "navigationStyle": "custom"
+      }
+    }
+  ],
+  "globalStyle": {
+    "navigationBarTextStyle": "black",
+    "navigationBarTitleText": "lvyou",
+    "navigationBarBackgroundColor": "#F7F4EE",
+    "backgroundColor": "#F7F4EE",
+    "navigationStyle": "custom"
+  }
+}

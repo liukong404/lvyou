@@ -1,0 +1,12 @@
+{
+  "sourceName": "国家地理信息公共服务平台（天地图）· 行政区划可视化",
+  "sourceUrl": "https://cloudcenter.tianditu.gov.cn/administrativeDivision",
+  "reviewNumber": "GS（2024）0650号",
+  "sourceVersion": "2026年10月更新（2026-12-31 抓取）",
+  "license": "官方页面注明：该数据仅供地图可视化使用；对外分发前需另行合规复核。",
+  "crs": "CGCS2000（EPSG:4490，约等于 WGS84）",
+  "simplified": false,
+  "simplificationBasis": null,
+  "sha256": "3b8efa4492580f4ea17a56155dd9bfe787f03a52b49555d65d90f2977fd794d9",
+  "generatedAt": "2026-12-31"
+}

@@ -1,0 +1,630 @@
+{
+  "schemaVersion": 1,
+  "revision": 1,
+  "trip": {
+    "id": "6f1c2d4e-7a8b-4c9d-8e0f-1a2b3c4d5e6f",
+    "title": "重庆元旦3天2夜 · 情侣朋友版",
+    "startDate": "2027-01-01",
+    "endDate": "2027-01-03",
+    "status": "planning"
+  },
+  "city": {
+    "adminCode": "500000",
+    "name": "重庆",
+    "province": "重庆市",
+    "center": [106.551787, 29.56268]
+  },
+  "pois": [
+    {
+      "id": "p-jiefangbei",
+      "name": "解放碑",
+      "cat": "spot",
+      "district": "渝中区",
+      "geo": "gcj02",
+      "lng": 106.5773,
+      "lat": 29.5572,
+      "ticket": null,
+      "hours": null,
+      "intro": "重庆地标与行程集合点。来源四天三晚路线以解放碑为 Day1 起点，并建议住宿选在解放碑。",
+      "tips": null,
+      "photo": null,
+      "tags": ["地标", "夜景", "集合点"],
+      "sourceId": "xhs-4day"
+    },
+    {
+      "id": "p-shanchegbudao",
+      "name": "山城步道",
+      "cat": "spot",
+      "district": "渝中区",
+      "geo": "gcj02",
+      "lng": 106.56,
+      "lat": 29.5535,
+      "ticket": null,
+      "hours": null,
+      "intro": "来源四天路线 Day4 安排山城步道一路下坡到十八梯；本包把这段合并到 Day1 傍晚前。",
+      "tips": "来源笔记建议打车定位“佳实养老院”，走一路下坡；实际定位以导航为准。",
+      "photo": null,
+      "tags": ["步行", "山城"],
+      "sourceId": "xhs-4day"
+    },
+    {
+      "id": "p-shibati",
+      "name": "十八梯",
+      "cat": "spot",
+      "district": "渝中区",
+      "geo": "gcj02",
+      "lng": 106.572,
+      "lat": 29.553,
+      "ticket": null,
+      "hours": null,
+      "intro": "来源四天路线 Day4：从山城步道一路下坡到十八梯；本包将其与山城步道连走。",
+      "tips": "来源笔记建议打车定位“十八梯传统风貌区”。",
+      "photo": null,
+      "tags": ["老街", "步行"],
+      "sourceId": "xhs-4day"
+    },
+    {
+      "id": "p-chunhong",
+      "name": "春红火锅（解放碑店）",
+      "cat": "food",
+      "district": "渝中区",
+      "geo": "unknown",
+      "lng": null,
+      "lat": null,
+      "ticket": null,
+      "hours": null,
+      "intro": "来源四天三晚笔记在 Day1 和 Day4 都推荐春红火锅，作者标注五星。",
+      "tips": "人均与营业时间未在来源记录；元旦可能排队，去之前先确认营业。",
+      "photo": null,
+      "tags": ["火锅", "解放碑"],
+      "sourceId": "xhs-4day"
+    },
+    {
+      "id": "p-hongyadong",
+      "name": "洪崖洞",
+      "cat": "spot",
+      "district": "渝中区",
+      "geo": "gcj02",
+      "lng": 106.579,
+      "lat": 29.563,
+      "ticket": null,
+      "hours": "亮灯约 18:00-23:00（来源笔记；节假日以现场为准）",
+      "intro": "来源四天路线 Day1 的夜景第一站。",
+      "tips": "来源笔记记录亮灯时间 18:00-23:00；节假日请以现场或官方公告为准。",
+      "photo": null,
+      "tags": ["夜景", "地标"],
+      "sourceId": "xhs-4day"
+    },
+    {
+      "id": "p-qiansimen",
+      "name": "千厮门大桥",
+      "cat": "spot",
+      "district": "渝中区",
+      "geo": "gcj02",
+      "lng": 106.5837,
+      "lat": 29.5635,
+      "ticket": null,
+      "hours": "亮灯约 19:30-21:30（来源笔记）",
+      "intro": "来源四天路线 Day1：洪崖洞之后上千厮门大桥看夜景。",
+      "tips": "来源笔记提醒桥上有人拉拍照，涉及付费前谨慎确认。",
+      "photo": null,
+      "tags": ["夜景", "桥", "拍照"],
+      "sourceId": "xhs-4day"
+    },
+    {
+      "id": "p-dajuyuan",
+      "name": "大剧院江滩公园",
+      "cat": "spot",
+      "district": "江北区",
+      "geo": "gcj02",
+      "lng": 106.5861,
+      "lat": 29.5682,
+      "ticket": null,
+      "hours": null,
+      "intro": "来源四天路线 Day1 的夜景终点，在江对岸看洪崖洞和千厮门大桥。",
+      "tips": null,
+      "photo": null,
+      "tags": ["夜景", "拍照", "江边"],
+      "sourceId": "xhs-4day"
+    },
+    {
+      "id": "p-liziba",
+      "name": "李子坝",
+      "cat": "spot",
+      "district": "渝中区",
+      "geo": "gcj02",
+      "lng": 106.5328,
+      "lat": 29.5507,
+      "ticket": null,
+      "hours": null,
+      "intro": "来源四天路线 Day3：李子坝看轻轨穿楼。",
+      "tips": "来源笔记提到导航“北滨壹号活鱼馆”看轻轨；该地点名称按原文保留，出发前请自行核对。",
+      "photo": null,
+      "tags": ["轻轨", "打卡"],
+      "sourceId": "xhs-4day"
+    },
+    {
+      "id": "p-elingpark",
+      "name": "鹅岭公园",
+      "cat": "spot",
+      "district": "渝中区",
+      "geo": "gcj02",
+      "lng": 106.5408,
+      "lat": 29.5516,
+      "ticket": null,
+      "hours": null,
+      "intro": "来源四天路线 Day3 的第一站，顺序为鹅岭公园到鹅岭二厂。",
+      "tips": null,
+      "photo": null,
+      "tags": ["公园", "步行"],
+      "sourceId": "xhs-4day"
+    },
+    {
+      "id": "p-eling2chang",
+      "name": "鹅岭二厂",
+      "cat": "spot",
+      "district": "渝中区",
+      "geo": "gcj02",
+      "lng": 106.5384,
+      "lat": 29.5514,
+      "ticket": null,
+      "hours": null,
+      "intro": "来源四天路线 Day3：作者说二厂有很多小店，物品精美，值得淘好物。",
+      "tips": null,
+      "photo": null,
+      "tags": ["文创", "小店"],
+      "sourceId": "xhs-4day"
+    },
+    {
+      "id": "p-beicang",
+      "name": "北仓文创园",
+      "cat": "spot",
+      "district": "江北区",
+      "geo": "gcj02",
+      "lng": 106.5371,
+      "lat": 29.5755,
+      "ticket": null,
+      "hours": null,
+      "intro": "来源四天路线 Day3：鹅岭二厂之后安排北仓文创园。",
+      "tips": null,
+      "photo": null,
+      "tags": ["文创", "街区"],
+      "sourceId": "xhs-4day"
+    },
+    {
+      "id": "p-guanyinqiao",
+      "name": "观音桥",
+      "cat": "spot",
+      "district": "江北区",
+      "geo": "gcj02",
+      "lng": 106.5312,
+      "lat": 29.58,
+      "ticket": null,
+      "hours": null,
+      "intro": "来源四天路线 Day3：北仓之后到观音桥和观音桥好吃街。",
+      "tips": null,
+      "photo": null,
+      "tags": ["商圈", "夜景"],
+      "sourceId": "xhs-4day"
+    },
+    {
+      "id": "p-yuanyuan",
+      "name": "圆圆火锅（观音桥店）",
+      "cat": "food",
+      "district": "江北区",
+      "geo": "unknown",
+      "lng": null,
+      "lat": null,
+      "ticket": null,
+      "hours": null,
+      "intro": "小红书搜索页 AI 汇总：黄桷树下吃土碗卤菜，人均60元；未独立核实。",
+      "tips": "价格来自搜索页 AI 汇总（2026-12-30 查看），可能变动；元旦去之前确认营业与排队。",
+      "photo": null,
+      "tags": ["火锅", "观音桥"],
+      "sourceId": "xhs-search-ai"
+    },
+    {
+      "id": "p-luohansi",
+      "name": "罗汉寺",
+      "cat": "spot",
+      "district": "渝中区",
+      "geo": "gcj02",
+      "lng": 106.5797,
+      "lat": 29.5573,
+      "ticket": null,
+      "hours": null,
+      "intro": "来源四天路线 Day2 安排早起逛罗汉寺；本包放到 Day3 早上，方便接两江小渡。",
+      "tips": null,
+      "photo": null,
+      "tags": ["古寺", "人文"],
+      "sourceId": "xhs-4day"
+    },
+    {
+      "id": "p-liangjiangdu",
+      "name": "两江小渡",
+      "cat": "transit",
+      "district": null,
+      "geo": "unknown",
+      "lng": null,
+      "lat": null,
+      "ticket": "¥15/人单程（来源笔记）",
+      "hours": null,
+      "intro": "来源四天路线 Day2：两江小渡15元/人单程，上船后可升舱到三层平台拍照。",
+      "tips": "来源未注明上船码头和升舱费用；班次、票价与运营以码头当日公告为准。",
+      "photo": null,
+      "tags": ["轮渡", "两江"],
+      "sourceId": "xhs-4day"
+    },
+    {
+      "id": "p-danzishi",
+      "name": "弹子石码头",
+      "cat": "transit",
+      "district": "南岸区",
+      "geo": "gcj02",
+      "lng": 106.591,
+      "lat": 29.5615,
+      "ticket": null,
+      "hours": null,
+      "intro": "来源四天路线 Day2：两江小渡到弹子石码头后，前往龙门浩老街、下浩里。",
+      "tips": null,
+      "photo": null,
+      "tags": ["码头", "轮渡"],
+      "sourceId": "xhs-4day"
+    },
+    {
+      "id": "p-longmenhao",
+      "name": "龙门浩老街",
+      "cat": "spot",
+      "district": "南岸区",
+      "geo": "gcj02",
+      "lng": 106.595,
+      "lat": 29.5582,
+      "ticket": null,
+      "hours": null,
+      "intro": "来源四天路线 Day2 下午：弹子石码头 → 龙门浩老街 → 下浩里。",
+      "tips": null,
+      "photo": null,
+      "tags": ["老街", "步行", "拍照"],
+      "sourceId": "xhs-4day"
+    },
+    {
+      "id": "p-xiahaoli",
+      "name": "下浩里",
+      "cat": "spot",
+      "district": "南岸区",
+      "geo": "gcj02",
+      "lng": 106.5925,
+      "lat": 29.557,
+      "ticket": null,
+      "hours": null,
+      "intro": "来源四天路线 Day2：龙门浩老街之后到下浩里。",
+      "tips": null,
+      "photo": null,
+      "tags": ["老街", "步行"],
+      "sourceId": "xhs-4day"
+    },
+    {
+      "id": "p-yuanma",
+      "name": "袁妈红豆汤",
+      "cat": "food",
+      "district": null,
+      "geo": "unknown",
+      "lng": null,
+      "lat": null,
+      "ticket": null,
+      "hours": null,
+      "intro": "来源四天路线 Day2：下浩里一带的甜品安排。",
+      "tips": "来源未记录具体地址、价格与营业时间。",
+      "photo": null,
+      "tags": ["甜品", "南岸"],
+      "sourceId": "xhs-4day"
+    },
+    {
+      "id": "p-haoyoulai",
+      "name": "好又来酸辣粉",
+      "cat": "food",
+      "district": "渝中区",
+      "geo": "unknown",
+      "lng": null,
+      "lat": null,
+      "ticket": null,
+      "hours": null,
+      "intro": "来源美食分区图把好又来酸辣粉列在解放碑附近。",
+      "tips": null,
+      "photo": null,
+      "tags": ["小吃", "解放碑"],
+      "sourceId": "xhs-food"
+    },
+    {
+      "id": "p-linjiangmen",
+      "name": "临江门糯米团",
+      "cat": "food",
+      "district": "渝中区",
+      "geo": "unknown",
+      "lng": null,
+      "lat": null,
+      "ticket": null,
+      "hours": null,
+      "intro": "来源美食分区图把临江门糯米团列在解放碑附近。",
+      "tips": null,
+      "photo": null,
+      "tags": ["小吃", "解放碑"],
+      "sourceId": "xhs-food"
+    },
+    {
+      "id": "p-zhuermian",
+      "name": "朱儿面庄",
+      "cat": "food",
+      "district": "江北区",
+      "geo": "unknown",
+      "lng": null,
+      "lat": null,
+      "ticket": null,
+      "hours": null,
+      "intro": "来源美食分区图把朱儿面庄列在观音桥附近；搜索页 AI 汇总也将其列入小面推荐（未独立核实）。",
+      "tips": null,
+      "photo": null,
+      "tags": ["小面", "观音桥"],
+      "sourceId": "xhs-food"
+    },
+    {
+      "id": "p-guanyinqiao-food",
+      "name": "观音桥好吃街",
+      "cat": "food",
+      "district": "江北区",
+      "geo": "unknown",
+      "lng": null,
+      "lat": null,
+      "ticket": null,
+      "hours": null,
+      "intro": "来源四天路线 Day3 将观音桥好吃街列为吃喝点。",
+      "tips": "来源未记录具体店铺、价格与营业时间。",
+      "photo": null,
+      "tags": ["小吃街", "观音桥"],
+      "sourceId": "xhs-4day"
+    }
+  ],
+  "days": [
+    {
+      "index": 1,
+      "items": [
+        { "poiId": "p-jiefangbei", "time": null, "transit": null },
+        { "poiId": "p-shanchegbudao", "time": null, "transit": null },
+        { "poiId": "p-shibati", "time": null, "transit": null },
+        { "poiId": "p-chunhong", "time": null, "transit": null },
+        { "poiId": "p-hongyadong", "time": "18:00", "transit": null },
+        { "poiId": "p-qiansimen", "time": "19:30", "transit": null },
+        { "poiId": "p-dajuyuan", "time": null, "transit": null }
+      ]
+    },
+    {
+      "index": 2,
+      "items": [
+        { "poiId": "p-liziba", "time": null, "transit": null },
+        { "poiId": "p-elingpark", "time": null, "transit": null },
+        { "poiId": "p-eling2chang", "time": null, "transit": null },
+        { "poiId": "p-beicang", "time": null, "transit": null },
+        { "poiId": "p-guanyinqiao", "time": null, "transit": null },
+        { "poiId": "p-guanyinqiao-food", "time": null, "transit": null },
+        { "poiId": "p-yuanyuan", "time": null, "transit": null }
+      ]
+    },
+    {
+      "index": 3,
+      "items": [
+        { "poiId": "p-luohansi", "time": null, "transit": null },
+        { "poiId": "p-liangjiangdu", "time": null, "transit": null },
+        { "poiId": "p-danzishi", "time": null, "transit": null },
+        { "poiId": "p-longmenhao", "time": null, "transit": null },
+        { "poiId": "p-xiahaoli", "time": null, "transit": null },
+        { "poiId": "p-yuanma", "time": null, "transit": null }
+      ]
+    }
+  ],
+  "foods": [
+    {
+      "poiId": "p-guanyinqiao-food",
+      "name": "观音桥好吃街",
+      "dishes": [],
+      "price": null,
+      "review": "来源四天路线 Day3 的吃喝安排；未记录具体店铺。",
+      "photo": null,
+      "sourceId": "xhs-4day"
+    },
+    {
+      "poiId": "p-yuanyuan",
+      "name": "圆圆火锅（观音桥店）",
+      "dishes": ["土碗卤菜"],
+      "price": "¥60",
+      "review": "小红书搜索页 AI 汇总称黄桷树下吃土碗卤菜、人均60元；未独立核实。",
+      "photo": null,
+      "sourceId": "xhs-search-ai"
+    },
+    {
+      "poiId": "p-chunhong",
+      "name": "春红火锅（解放碑店）",
+      "dishes": [],
+      "price": null,
+      "review": "来源四天三晚笔记 Day1/Day4 都推荐，作者标注五星；未给具体菜品和人均。",
+      "photo": null,
+      "sourceId": "xhs-4day"
+    },
+    {
+      "poiId": "p-yuanma",
+      "name": "袁妈红豆汤",
+      "dishes": [],
+      "price": null,
+      "review": "来源四天路线 Day2 路线中的甜品点。",
+      "photo": null,
+      "sourceId": "xhs-4day"
+    },
+    {
+      "poiId": "p-haoyoulai",
+      "name": "好又来酸辣粉",
+      "dishes": [],
+      "price": null,
+      "review": "来源美食分区图将其列在解放碑附近。",
+      "photo": null,
+      "sourceId": "xhs-food"
+    },
+    {
+      "poiId": "p-linjiangmen",
+      "name": "临江门糯米团",
+      "dishes": [],
+      "price": null,
+      "review": "来源美食分区图将其列在解放碑附近。",
+      "photo": null,
+      "sourceId": "xhs-food"
+    },
+    {
+      "poiId": "p-zhuermian",
+      "name": "朱儿面庄",
+      "dishes": [],
+      "price": null,
+      "review": "来源美食分区图将其列在观音桥附近；未记录菜品与人均。",
+      "photo": null,
+      "sourceId": "xhs-food"
+    }
+  ],
+  "guide": [
+    {
+      "section": "这趟怎么玩",
+      "blocks": [
+        {
+          "type": "text",
+          "content": "2027 元旦 3 天 2 夜，适合情侣或好朋友。路线由多篇小红书重庆四天三晚攻略重组：删去动物园、三峡博物馆/人民大礼堂等耗时点，保留渝中夜景、李子坝—鹅岭—观音桥、罗汉寺—两江小渡—南岸三条主线。"
+        }
+      ]
+    },
+    {
+      "section": "Day1 渝中夜景线",
+      "blocks": [
+        {
+          "type": "list",
+          "content": [
+            "解放碑集合 → 山城步道 → 十八梯 → 春红火锅 → 洪崖洞 → 千厮门大桥 → 大剧院江滩公园",
+            "来源笔记记录：洪崖洞亮灯约 18:00-23:00，千厮门大桥亮灯约 19:30-21:30；节假日以现场为准。",
+            "来源笔记建议住宿选解放碑，去哪都近、楼下吃喝方便。"
+          ]
+        }
+      ]
+    },
+    {
+      "section": "Day2 轻轨文创线",
+      "blocks": [
+        {
+          "type": "list",
+          "content": [
+            "李子坝 → 鹅岭公园 → 鹅岭二厂 → 北仓文创园 → 观音桥 → 观音桥好吃街 → 圆圆火锅",
+            "圆圆火锅人均60元、土碗卤菜来自小红书搜索页 AI 汇总，未独立核实。",
+            "如果体力有限，优先保留李子坝、鹅岭二厂、观音桥。"
+          ]
+        }
+      ]
+    },
+    {
+      "section": "Day3 轮渡南岸线",
+      "blocks": [
+        {
+          "type": "list",
+          "content": [
+            "罗汉寺 → 两江小渡 → 弹子石码头 → 龙门浩老街 → 下浩里 → 袁妈红豆汤",
+            "两江小渡来源笔记记录为15元/人单程，可升舱上三层平台拍照；来源未注明上船码头。",
+            "按返程时间删减：时间紧可只保留罗汉寺、两江小渡、龙门浩老街。"
+          ]
+        }
+      ]
+    },
+    {
+      "section": "元旦出行提醒",
+      "blocks": [
+        {
+          "type": "list",
+          "content": [
+            "来源笔记提到周六晚8:30有无人机表演，可去长嘉汇购物公园4楼观景台看；元旦档期是否演出未核实，不纳入确定行程。",
+            "本行程是攻略整理，门票、开放时间、轮渡班次、火锅营业时间请在出发前用官方渠道确认。",
+            "山城步道和十八梯下坡多，穿舒适鞋；节假日拍照点可能需要排队。"
+          ]
+        }
+      ]
+    },
+    {
+      "section": "地图与坐标说明",
+      "blocks": [
+        {
+          "type": "text",
+          "content": "本包 POI 坐标是人工整理的离线示意图近似坐标（GCJ-02，约数百米精度），只用于绘制点位相对位置，不作为导航依据；无法定位的火锅店、轮渡和部分小吃保持 geo=unknown，在行程里仍可查看。"
+        }
+      ]
+    },
+    {
+      "section": "来源与整理边界",
+      "blocks": [
+        {
+          "type": "text",
+          "content": "内容来自用户授权查看的小红书公开笔记；只做个人行程整理，不搬运原文、不冒充作者、不造假点赞或评分；图片是来源页面截图裁剪，仅作个人留档。"
+        }
+      ]
+    },
+    {
+      "section": "备选与弹性",
+      "blocks": [
+        {
+          "type": "list",
+          "content": [
+            "来源轻松四天版还提到重庆动物园、三峡博物馆、鹅岭公园等；三天两夜不强行塞入动物园与博物馆，留给下次。",
+            "搜索页 AI 汇总还提到春红火锅（解放碑店）等，未在本行程逐项核验。",
+            "如果 Day1 到达较晚，可把山城步道与十八梯移到 Day3 或直接删去，先保证洪崖洞和千厮门大桥夜景。"
+          ]
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "xhs-4day",
+      "type": "link",
+      "ref": "小红书《重庆4天3晚人攻略完整版》（作者：诺帆）https://www.xiaohongshu.com/explore/6980723e00000000220398e4",
+      "author": "诺帆",
+      "capturedAt": "2026-12-30",
+      "files": ["images/xhs-chongqing-night.jpg"]
+    },
+    {
+      "id": "xhs-relaxed",
+      "type": "link",
+      "ref": "小红书《重庆四天三晚旅游，不当特种兵版》（作者：甜柚）https://www.xiaohongshu.com/explore/6afacae8000000001b01fadf",
+      "author": "甜柚",
+      "capturedAt": "2026-12-30",
+      "files": ["images/xhs-chongqing-poster.jpg"]
+    },
+    {
+      "id": "xhs-food",
+      "type": "link",
+      "ref": "小红书《和朋友们一致认为重庆很好吃的店！（已分区）》（作者：重庆美食侦探凉白开）https://www.xiaohongshu.com/explore/6a9800cd00000000260190b1",
+      "author": "重庆美食侦探凉白开",
+      "capturedAt": "2026-12-30",
+      "files": ["images/xhs-chongqing-food-map.jpg"]
+    },
+    {
+      "id": "xhs-search-ai",
+      "type": "text",
+      "ref": "小红书搜索页 AI 汇总（2026-12-30 查看：重庆美食攻略 火锅 小面）；圆圆火锅人均60元等信息未独立核实",
+      "author": null,
+      "capturedAt": "2026-12-30",
+      "files": ["images/xhs-chongqing-search.jpg"]
+    },
+    {
+      "id": "lvyou-note",
+      "type": "note",
+      "ref": "lvyou 整理说明：元旦3天2夜路线由上述来源重组；示意坐标和节假日提醒为本地整理，不是外部事实。",
+      "author": "lvyou 整理助手",
+      "capturedAt": "2026-12-30",
+      "files": []
+    }
+  ],
+  "meta": {
+    "generatedBy": "pc-ai",
+    "generatedAt": "2026-12-30",
+    "license": "self-use"
+  }
+}

@@ -9,6 +9,7 @@
   },
   "scripts": {
     "build": "pnpm -r run build",
+    "dev": "pnpm --filter @lvyou/mobile dev",
     "typecheck": "pnpm -r run typecheck",
     "test": "pnpm -r run test",
     "validate:pack": "pnpm --filter pack-validator validate"

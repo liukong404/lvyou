@@ -92,7 +92,7 @@ describe('runCli — 通过时的输出', () => {
     expect(out.stdout).toContain('城市：重庆（重庆市，500000）');
     expect(out.stdout).toContain('行程：重庆测试行程');
     expect(out.stdout).toContain('0 个错误');
-    expect(out.stdout).toContain('CITY_CHECK_SKIPPED');
+    expect(out.stdout).not.toContain('CITY_CHECK_SKIPPED');
     expect(out.stderr).toBe('');
   });
 
@@ -106,7 +106,7 @@ describe('runCli — 通过时的输出', () => {
     expect(report.ok).toBe(true);
     expect(report.kind).toBe('zip');
     expect(report.summary.city).toBe('重庆');
-    expect(report.issues.some((item) => item.code === 'CITY_CHECK_SKIPPED')).toBe(true);
+    expect(report.issues.some((item) => item.code === 'CITY_CHECK_SKIPPED')).toBe(false);
   });
 
   it('支持 --json 出现在路径之前', async () => {
