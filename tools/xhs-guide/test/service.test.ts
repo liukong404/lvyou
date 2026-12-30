@@ -230,3 +230,147 @@ describe('GuideService.buildPack — material 路径', () => {
     expect(clientGetNote).toHaveBeenCalledTimes(1);
   });
 });
+
+function revisionPack(): TripPack {
+  return {
+    schemaVersion: 1,
+    revision: 4,
+    trip: {
+      id: `trip-${TRIP_ULID}`,
+      title: '重庆一日',
+      startDate: '2027-01-01',
+      endDate: '2027-01-01',
+      status: 'completed',
+    },
+    city: {
+      adminCode: '500000',
+      name: '重庆',
+      province: '重庆市',
+      center: [106.5516, 29.563],
+    },
+    pois: [
+      {
+        id: 'p1',
+        name: '解放碑',
+        cat: 'spot',
+        district: '渝中区',
+        geo: 'unknown',
+        lng: null,
+        lat: null,
+        ticket: null,
+        hours: null,
+        intro: '原简介',
+        tips: null,
+        photo: 'images/original.png',
+        tags: [],
+        sourceId: 's1',
+      },
+    ],
+    days: [{ index: 1, items: [{ poiId: 'p1', time: '09:00', transit: null }] }],
+    foods: [],
+    guide: [{ section: '路线总览', blocks: [{ type: 'text', content: '第一天渝中。' }] }],
+    sources: [
+      {
+        id: 's1',
+        type: 'link',
+        ref: 'https://example.com/note',
+        author: '作者',
+        capturedAt: '2027-01-01',
+        files: ['images/original.png'],
+      },
+    ],
+    meta: { generatedBy: 'agent', generatedAt: '2027-01-01', license: 'personal-use' },
+  };
+}
+
+describe('GuideService.revisePack — AI 修改提案', () => {
+  it('只返回并校验收到的提案，不写草稿存储，且保留身份、状态、城市、revision 与图片关联', async () => {
+    const original = revisionPack();
+    const proposal = revisionPack();
+    proposal.trip.title = '重庆轻松半日';
+    proposal.trip.status = 'planning';
+    proposal.revision = 99;
+    proposal.city = {
+      adminCode: '110000',
+      name: '北京',
+      province: '北京市',
+      center: [116.4074, 39.9042],
+    };
+    proposal.meta = { generatedBy: 'app', generatedAt: '2027-02-01', license: 'self-use' };
+    proposal.pois[0]!.intro = '模型更新后的简介';
+    proposal.pois[0]!.photo = 'images/changed.png';
+    proposal.sources[0]!.files = ['images/changed.png'];
+    const completeJson = vi.fn(async (_prompt: string): Promise<unknown> => proposal);
+    const { service, saved } = makeService({ completeJson });
+
+    const result = await service.revisePack(original, '把标题改轻松一点，简介写得更短');
+
+    expect(completeJson).toHaveBeenCalledTimes(1);
+    expect(completeJson.mock.calls[0]?.[0]).toContain('把标题改轻松一点，简介写得更短');
+    expect(result.pack.trip).toMatchObject({
+      id: original.trip.id,
+      title: '重庆轻松半日',
+      status: 'completed',
+    });
+    expect(result.pack.city).toEqual(original.city);
+    expect(result.pack.revision).toBe(4);
+    expect(result.pack.meta).toEqual(original.meta);
+    expect(result.pack.pois[0]).toMatchObject({
+      intro: '模型更新后的简介',
+      photo: 'images/original.png',
+    });
+    expect(result.pack.sources[0]?.files).toEqual(['images/original.png']);
+    expect(result.warnings.join('')).toContain('只是提案');
+    expect(saved.pack).toBeNull();
+    expect(validateTripPack(result.pack, { cityExists: hasCityAdminCode }).ok).toBe(true);
+  });
+
+  it('首次返回结构不合法时触发一次修复并成功', async () => {
+    let callCount = 0;
+    const invalid = revisionPack();
+    invalid.days[0]!.items[0]!.poiId = 'missing-poi';
+    const valid = revisionPack();
+    valid.trip.title = '修复后的标题';
+    const completeJson = vi.fn(async (_prompt: string): Promise<unknown> => {
+      callCount += 1;
+      return callCount === 1 ? invalid : valid;
+    });
+    const { service, saved } = makeService({ completeJson });
+
+    const result = await service.revisePack(revisionPack(), '顺便改一下标题');
+
+    expect(completeJson).toHaveBeenCalledTimes(2);
+    expect(completeJson.mock.calls[1]?.[0]).toContain('DAY_POI_MISSING');
+    expect(result.pack.trip.title).toBe('修复后的标题');
+    expect(saved.pack).toBeNull();
+  });
+
+  it('修复后仍不合法时抛出 LLM_OUTPUT_INVALID，且不写入草稿', async () => {
+    const invalid = revisionPack();
+    invalid.days[0]!.items[0]!.poiId = 'missing-poi';
+    const completeJson = vi.fn(async (_prompt: string): Promise<unknown> => invalid);
+    const { service, saved } = makeService({ completeJson });
+
+    const error = await catchGuideErrorAsync(() => service.revisePack(revisionPack(), '改路线'));
+
+    expect(error.code).toBe('LLM_OUTPUT_INVALID');
+    expect(completeJson).toHaveBeenCalledTimes(2);
+    expect(saved.pack).toBeNull();
+  });
+
+  it('当前攻略不合法时拒绝交给模型，未配置模型或指令为空时明确报错', async () => {
+    const completeJson = vi.fn(async (_prompt: string): Promise<unknown> => revisionPack());
+    const { service } = makeService({ completeJson });
+    const invalid = revisionPack();
+    invalid.trip.title = '';
+
+    expect((await catchGuideErrorAsync(() => service.revisePack(invalid, '改标题'))).code).toBe('PACK_INVALID');
+    expect((await catchGuideErrorAsync(() => service.revisePack(revisionPack(), '  '))).code).toBe('BAD_REQUEST');
+    expect(completeJson).not.toHaveBeenCalled();
+
+    const noModel = makeService(null);
+    expect((await catchGuideErrorAsync(() => noModel.service.revisePack(revisionPack(), '改标题'))).code).toBe(
+      'LLM_NOT_CONFIGURED',
+    );
+  });
+});

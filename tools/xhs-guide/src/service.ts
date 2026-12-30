@@ -1,6 +1,8 @@
 import {
   getCityByAdminCode,
+  hasCityAdminCode,
   listCities,
+  validateTripPack,
 } from '@lvyou/core';
 import type { CityDictionaryEntry, TripPack, ValidationIssue } from '@lvyou/core';
 import { cookieHasSession } from './cookie.js';
@@ -12,7 +14,14 @@ import type { LlmClient } from './llm.js';
 import { withLlmRetry } from './llm.js';
 import { fetchPublicNote, resolveNoteUrl } from './link.js';
 import { resolveDates, shanghaiDate, assembleTripPack, materialPlan } from './pack.js';
-import { buildPlanPrompt, buildRepairPrompt, guidePlanSchema, summarizeZodErrors } from './plan.js';
+import {
+  buildPlanPrompt,
+  buildRepairPrompt,
+  buildRevisionPrompt,
+  buildRevisionRepairPrompt,
+  guidePlanSchema,
+  summarizeZodErrors,
+} from './plan.js';
 import type { GuidePlan } from './plan.js';
 import type { DraftStore, SessionStore } from './store.js';
 import type { GuideConfig, NoteRef, SessionStatus, XhsNote, XhsSearchResult, XhsSort } from './types.js';
@@ -60,6 +69,12 @@ export interface AutoPlanResult extends BuildPackResult {
     stats: XhsNote['stats'];
     url: string;
   }>;
+}
+
+export interface RevisePackResult {
+  pack: TripPack;
+  issues: ValidationIssue[];
+  warnings: string[];
 }
 
 export interface NoteImageFile {
@@ -442,6 +457,117 @@ export class GuideService {
         url: candidate.note.url,
       })),
     };
+  }
+
+  /**
+   * 对已有攻略生成 AI 修改提案。这里不保存草稿、不改本地数据；
+   * 手机端拿到提案后先展示 diff，用户确认后才应用到草稿。
+   */
+  async revisePack(input: unknown, instructionInput: string): Promise<RevisePackResult> {
+    if (!this.deps.llm) {
+      throw new GuideError('LLM_NOT_CONFIGURED', 'AI 修改攻略需要先在网关配置 AI 模型（XHS_LLM_*）');
+    }
+    const instruction = instructionInput.trim().slice(0, 1000);
+    if (!instruction) throw new GuideError('BAD_REQUEST', '请填写希望 AI 如何修改这份攻略');
+    const inputValidation = validateTripPack(input, { cityExists: hasCityAdminCode });
+    if (!inputValidation.ok || !inputValidation.pack) {
+      const messages = inputValidation.issues
+        .filter((issue) => issue.severity === 'error')
+        .map((issue) => `${issue.path}: ${issue.message}`)
+        .slice(0, 8);
+      throw new GuideError('PACK_INVALID', `当前攻略未通过 Trip Pack 校验，无法交给 AI 修改：${messages.join('；')}`);
+    }
+    const original = inputValidation.pack;
+    const prompt = buildRevisionPrompt(original, instruction);
+    const first = await this.completeRevisionJson(prompt, '模型服务调用失败');
+    const firstCheck = this.validateRevisionProposal(first, original);
+    if (firstCheck.pack) {
+      return {
+        pack: firstCheck.pack,
+        issues: firstCheck.issues,
+        warnings: ['AI 修改目前只是提案，尚未写入本机；请核对差异后再应用或保存。'],
+      };
+    }
+    let repaired: unknown;
+    try {
+      repaired = await withLlmRetry(() =>
+        this.deps.llm!.completeJson(
+          buildRevisionRepairPrompt(prompt, JSON.stringify(first), firstCheck.errors),
+        ),
+      );
+    } catch (error) {
+      if (isGuideError(error)) throw error;
+      throw new GuideError('LLM_OUTPUT_INVALID', '模型修正 Trip Pack JSON 失败', { cause: error });
+    }
+    const secondCheck = this.validateRevisionProposal(repaired, original);
+    if (!secondCheck.pack) {
+      throw new GuideError(
+        'LLM_OUTPUT_INVALID',
+        `模型两次返回的 Trip Pack 都不符合约定：${secondCheck.errors.join('；')}`,
+      );
+    }
+    return {
+      pack: secondCheck.pack,
+      issues: secondCheck.issues,
+      warnings: ['AI 修改目前只是提案，尚未写入本机；请核对差异后再应用或保存。'],
+    };
+  }
+
+  private async completeRevisionJson(prompt: string, failureMessage: string): Promise<unknown> {
+    try {
+      return await withLlmRetry(() => this.deps.llm!.completeJson(prompt));
+    } catch (error) {
+      if (isGuideError(error)) throw error;
+      throw new GuideError('LLM_OUTPUT_INVALID', failureMessage, { cause: error });
+    }
+  }
+
+  private validateRevisionProposal(
+    output: unknown,
+    original: TripPack,
+  ): { pack?: TripPack; issues: ValidationIssue[]; errors: string[] } {
+    const validation = validateTripPack(output, { cityExists: hasCityAdminCode });
+    const errors = validation.issues
+      .filter((issue) => issue.severity === 'error')
+      .map((issue) => `${issue.code} ${issue.path}: ${issue.message}`);
+    if (!validation.ok || !validation.pack) return { issues: validation.issues, errors };
+
+    const candidate = validation.pack;
+    candidate.schemaVersion = original.schemaVersion;
+    candidate.revision = original.revision;
+    candidate.trip.id = original.trip.id;
+    candidate.trip.status = original.trip.status;
+    candidate.city = original.city;
+    candidate.meta = original.meta;
+
+    const availableImages = new Set<string>();
+    for (const source of original.sources) for (const file of source.files) availableImages.add(file);
+    for (const poi of original.pois) if (poi.photo) availableImages.add(poi.photo);
+    for (const food of original.foods) if (food.photo) availableImages.add(food.photo);
+    const originalPois = new Map(original.pois.map((poi) => [poi.id, poi]));
+    const originalFoods = new Map(original.foods.map((food) => [food.poiId ?? '', food]));
+    const originalSources = new Map(original.sources.map((source) => [source.id, source]));
+    for (const source of candidate.sources) {
+      const before = originalSources.get(source.id);
+      source.files = before ? [...before.files] : source.files.filter((file) => availableImages.has(file));
+    }
+    for (const poi of candidate.pois) {
+      const before = originalPois.get(poi.id);
+      if (before) poi.photo = before.photo;
+      else if (poi.photo && !availableImages.has(poi.photo)) poi.photo = null;
+    }
+    for (const food of candidate.foods) {
+      const before = food.poiId ? originalFoods.get(food.poiId) : undefined;
+      if (before) food.photo = before.photo;
+      else if (food.photo && !availableImages.has(food.photo)) food.photo = null;
+    }
+
+    const checked = validateTripPack(candidate, { cityExists: hasCityAdminCode });
+    const finalErrors = checked.issues
+      .filter((issue) => issue.severity === 'error')
+      .map((issue) => `${issue.code} ${issue.path}: ${issue.message}`);
+    if (!checked.ok || !checked.pack) return { issues: checked.issues, errors: finalErrors };
+    return { pack: checked.pack, issues: checked.issues, errors: [] };
   }
 
   private async generatePlan(prompt: string): Promise<GuidePlan> {

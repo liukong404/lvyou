@@ -10,11 +10,17 @@ export { OpenAiCompatibleClient } from './llm.js';
 export { MemoryCache, SerialRateLimiter } from './limiter.js';
 export { parseCount, parseNoteCard, parseSearchItems, parseFeedItems } from './parse.js';
 export { assembleTripPack, materialPlan, resolveDates, shanghaiDate } from './pack.js';
-export { buildPlanPrompt, guidePlanSchema } from './plan.js';
+export { buildPlanPrompt, buildRevisionPrompt, guidePlanSchema } from './plan.js';
 export type { GuidePlan } from './plan.js';
 export { createGatewayServer, signResource, verifySignedResource } from './server.js';
 export { GuideService } from './service.js';
-export type { BuildPackRequest, BuildPackResult, AutoPlanRequest, AutoPlanResult } from './service.js';
+export type {
+  BuildPackRequest,
+  BuildPackResult,
+  AutoPlanRequest,
+  AutoPlanResult,
+  RevisePackResult,
+} from './service.js';
 export { WorkerSignatureProvider } from './signature.js';
 export { DraftStore, SessionStore, loadGatewayToken } from './store.js';
 export { loadConfig as readConfig } from './config.js';

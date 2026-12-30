@@ -147,6 +147,17 @@ export interface GuideAutoPlanResult extends GuideBuildResult {
   selectedNotes: GuideAgentSelectedNote[];
 }
 
+export interface GuideRevisionRequest {
+  pack: TripPack;
+  instruction: string;
+}
+
+export interface GuideRevisionResult {
+  pack: TripPack;
+  issues: ValidationIssue[];
+  warnings: string[];
+}
+
 export interface GuideRequestOptions {
   timeoutMs?: number;
 }
@@ -659,6 +670,45 @@ export async function autoPlanGuide(
           const parsed = parseSelectedNote(item);
           return parsed ? [parsed] : [];
         })
+      : [],
+  };
+}
+
+/**
+ * 让网关 AI 对当前攻略生成修改提案。返回值只是候选 Trip Pack，
+ * 调用方必须展示 diff 并得到用户确认后才能替换草稿或写入本地。
+ */
+export async function reviseGuidePack(
+  config: GuideGatewayConfig,
+  input: GuideRevisionRequest,
+  options: GuideRequestOptions = {},
+): Promise<GuideRevisionResult> {
+  const instruction = input.instruction.trim();
+  if (!instruction) {
+    throw new GuideGatewayError('BAD_REQUEST', '请填写希望 AI 如何修改这份攻略。');
+  }
+  const data = await requestGuideJson<unknown>(config, '/v1/agent/revise', {
+    method: 'POST',
+    body: { pack: input.pack, instruction },
+    timeoutMs: options.timeoutMs ?? GUIDE_REQUEST_TIMEOUTS.build,
+  });
+  if (
+    !isRecord(data) ||
+    !isRecord(data.pack) ||
+    !isRecord(data.pack.trip) ||
+    !Array.isArray(data.pack.pois) ||
+    !Array.isArray(data.pack.days) ||
+    !Array.isArray(data.pack.foods) ||
+    !Array.isArray(data.pack.guide) ||
+    !Array.isArray(data.pack.sources)
+  ) {
+    throw invalidResponse('AI 修改提案');
+  }
+  return {
+    pack: data.pack as unknown as TripPack,
+    issues: Array.isArray(data.issues) ? (data.issues as ValidationIssue[]) : [],
+    warnings: Array.isArray(data.warnings)
+      ? data.warnings.filter((item): item is string => typeof item === 'string')
       : [],
   };
 }

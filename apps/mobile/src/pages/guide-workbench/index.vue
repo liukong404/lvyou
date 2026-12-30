@@ -1,16 +1,28 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref } from 'vue';
 import {
+  diffTripPacks,
   getCityByAdminCode,
   hasCityAdminCode,
   searchCities,
   validateTripPack,
 } from '@lvyou/core';
-import type { CityDictionaryEntry, DayItem, Poi, Source, TripPack, ValidationIssue } from '@lvyou/core';
+import type {
+  CityDictionaryEntry,
+  DayItem,
+  Poi,
+  Source,
+  TripPack,
+  TripPackDiff,
+  ValidationIssue,
+} from '@lvyou/core';
 import AppBar from '../../components/AppBar.vue';
+import AppSheet from '../../components/AppSheet.vue';
+import GuideDraftEditor from '../../components/GuideDraftEditor.vue';
 import AppIcon from '../../components/AppIcon.vue';
 import type { IconName } from '../../components/AppIcon.vue';
 import StateView from '../../components/StateView.vue';
+import TripPackDiffList from '../../components/TripPackDiffList.vue';
 import {
   GuideGatewayError,
   autoPlanGuide,
@@ -23,6 +35,7 @@ import {
   isGuideGatewayError,
   loadGuideConfig,
   normalizeGuideEndpoint,
+  reviseGuidePack,
   resolveGuideResourceUrl,
   resolveGuideNote,
   saveGuideConfig,
@@ -39,6 +52,7 @@ import type {
   GuideGatewayConfig,
   GuideHealth,
   GuideNote,
+  GuideRevisionResult,
   GuideSession,
   GuideSort,
   GuideSearchResult,
@@ -703,12 +717,16 @@ const generateBlockers = computed<string[]>(() => {
   return blockers;
 });
 
-function scrollToDraft(): void {
+function scrollToElement(id: string): void {
   if (typeof document !== 'undefined') {
-    document.getElementById('guide-draft')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     return;
   }
   uni.pageScrollTo({ scrollTop: 999999, duration: 250 });
+}
+
+function scrollToDraft(): void {
+  scrollToElement('guide-draft');
 }
 
 async function generateDraft(): Promise<void> {
@@ -744,6 +762,7 @@ async function generateDraft(): Promise<void> {
     const result = await buildGuidePack(activeConfig.value, request);
     draft.value = result;
     autoResult.value = null;
+    resetDraftFollowUps();
     saveError.value = '';
     saveSuccess.value = false;
     await nextTick();
@@ -791,6 +810,12 @@ function categoryLabel(category: Poi['cat']): string {
   if (category === 'transit') return '交通';
   if (category === 'stay') return '住宿';
   return '其他';
+}
+
+function tripStatusLabel(status: TripPack['trip']['status']): string {
+  if (status === 'completed') return '已完成';
+  if (status === 'ongoing') return '进行中';
+  return '计划中';
 }
 
 function transitText(transit: DayItem['transit']): string {
@@ -841,7 +866,12 @@ const draftView = computed<DraftView | null>(() => {
       }),
     }));
   const warnings = [...new Set(result.warnings ?? [])];
-  const issues = result.issues ?? [];
+  const assetPaths = new Set((result.assets ?? []).map((asset) => asset.path));
+  const localValidation = validateTripPack(pack, {
+    cityExists: hasCityAdminCode,
+    imageExists: (path) => assetPaths.has(path),
+  });
+  const issues = localValidation.issues;
   return {
     mode: result.mode,
     pack,
@@ -852,6 +882,40 @@ const draftView = computed<DraftView | null>(() => {
     errorCount: issues.filter((issue) => issue.severity === 'error').length,
   };
 });
+
+/* ------------------------------ 草稿编辑与 AI 修改提案 ------------------------------ */
+
+const editorOpen = ref(false);
+const revisionInstruction = ref('');
+const revisionRunning = ref(false);
+const revisionError = ref('');
+const revisionProposal = ref<(GuideRevisionResult & { diff: TripPackDiff }) | null>(null);
+const overwritePreview = ref<{
+  diff: TripPackDiff;
+  beforeRevision: number;
+  afterRevision: number;
+  status: TripPack['trip']['status'];
+} | null>(null);
+
+function resetDraftFollowUps(): void {
+  revisionProposal.value = null;
+  revisionError.value = '';
+  overwritePreview.value = null;
+}
+
+function openDraftEditor(): void {
+  if (!draft.value) return;
+  editorOpen.value = true;
+}
+
+function onDraftEdited(pack: TripPack): void {
+  const current = draft.value;
+  if (!current) return;
+  draft.value = { ...current, pack };
+  resetDraftFollowUps();
+  saveError.value = '';
+  saveSuccess.value = false;
+}
 
 function sourceIcon(type: Source['type']): IconName {
   if (type === 'note') return 'notebook-pen';
@@ -935,6 +999,7 @@ async function runAutoPlan(): Promise<void> {
     const result = await autoPlanGuide(activeConfig.value, request);
     draft.value = result;
     autoResult.value = result;
+    resetDraftFollowUps();
     saveError.value = '';
     saveSuccess.value = false;
     await nextTick();
@@ -948,6 +1013,70 @@ async function runAutoPlan(): Promise<void> {
   }
 }
 
+/* ------------------------------ AI 修改提案 ------------------------------ */
+
+async function runRevision(): Promise<void> {
+  if (!draft.value || revisionRunning.value || generating.value || autoRunning.value) return;
+  if (!connected.value) {
+    revisionError.value = '请先连接攻略服务，再让 AI 修改这份攻略。';
+    return;
+  }
+  if (health.value && !health.value.llmConfigured) {
+    revisionError.value = '攻略服务尚未配置 AI 模型，无法生成修改提案。';
+    return;
+  }
+  const instruction = revisionInstruction.value.trim();
+  if (!instruction) {
+    revisionError.value = '请填写希望 AI 如何修改这份攻略。';
+    return;
+  }
+  revisionRunning.value = true;
+  revisionError.value = '';
+  revisionProposal.value = null;
+  try {
+    const result = await reviseGuidePack(activeConfig.value, {
+      pack: draft.value.pack,
+      instruction,
+    });
+    revisionProposal.value = {
+      ...result,
+      diff: diffTripPacks(draft.value.pack, result.pack),
+    };
+  } catch (error) {
+    revisionError.value = messageOf(error);
+    console.warn('[lvyou] AI 修改攻略失败', error);
+  } finally {
+    revisionRunning.value = false;
+  }
+}
+
+function discardRevision(): void {
+  if (revisionRunning.value) return;
+  revisionProposal.value = null;
+  revisionError.value = '';
+}
+
+async function applyRevision(): Promise<void> {
+  const proposal = revisionProposal.value;
+  const current = draft.value;
+  if (!proposal || !current || proposal.diff.changes.length === 0) return;
+  draft.value = {
+    ...current,
+    mode: 'ai',
+    pack: proposal.pack,
+    issues: proposal.issues,
+    warnings: [...new Set([...(current.warnings ?? []), ...proposal.warnings])],
+  };
+  revisionProposal.value = null;
+  revisionInstruction.value = '';
+  overwritePreview.value = null;
+  saveError.value = '';
+  saveSuccess.value = false;
+  uni.showToast({ title: '修改已应用到草稿，尚未写入本机', icon: 'none' });
+  await nextTick();
+  scrollToDraft();
+}
+
 /* ------------------------------ 保存到本机 ------------------------------ */
 
 const saving = ref(false);
@@ -955,20 +1084,12 @@ const saveStage = ref<'' | 'downloading' | 'saving'>('');
 const saveError = ref('');
 const saveSuccess = ref(false);
 
-function confirmOverwrite(): Promise<boolean> {
-  return new Promise((resolve) => {
-    uni.showModal({
-      title: '覆盖本机行程',
-      content: '本机已有同一行程。保存会覆盖它的路线与图片，并保留打卡、备忘等本地记录。',
-      confirmText: '覆盖保存',
-      cancelText: '取消',
-      success: (response) => resolve(Boolean(response.confirm)),
-      fail: () => resolve(false),
-    });
-  });
+function cancelOverwrite(): void {
+  overwritePreview.value = null;
+  saveError.value = '';
 }
 
-async function saveDraft(): Promise<void> {
+async function saveDraft(confirmed = false): Promise<void> {
   if (!draft.value || saving.value) return;
   const current = draft.value;
   const pack = current.pack;
@@ -997,11 +1118,35 @@ async function saveDraft(): Promise<void> {
     return;
   }
 
-  const existing = store.trips.some((trip) => trip.pack.trip.id === pack.trip.id);
-  if (existing) {
-    const confirmed = await confirmOverwrite();
-    if (!confirmed) return;
+  const existing = store.trips.find((trip) => trip.pack.trip.id === pack.trip.id);
+  if (existing && !confirmed) {
+    overwritePreview.value = {
+      diff: diffTripPacks(existing.pack, pack),
+      beforeRevision: existing.pack.revision,
+      afterRevision: Math.max(existing.pack.revision, pack.revision) + 1,
+      status: existing.pack.trip.status,
+    };
+    saveSuccess.value = false;
+    await nextTick();
+    scrollToElement('guide-save');
+    return;
   }
+  if (existing && confirmed) {
+    const latestDiff = diffTripPacks(existing.pack, pack);
+    if (!overwritePreview.value || JSON.stringify(latestDiff) !== JSON.stringify(overwritePreview.value.diff)) {
+      overwritePreview.value = {
+        diff: latestDiff,
+        beforeRevision: existing.pack.revision,
+        afterRevision: Math.max(existing.pack.revision, pack.revision) + 1,
+        status: existing.pack.trip.status,
+      };
+      saveError.value = '本机行程或草稿内容已变化，请重新核对修改对比后再确认。';
+      await nextTick();
+      scrollToElement('guide-save');
+      return;
+    }
+  }
+  overwritePreview.value = null;
 
   saving.value = true;
   saveStage.value = 'downloading';
@@ -1046,6 +1191,11 @@ async function saveDraft(): Promise<void> {
     saving.value = false;
     saveStage.value = '';
   }
+}
+
+async function confirmOverwriteSave(): Promise<void> {
+  if (!overwritePreview.value) return;
+  await saveDraft(true);
 }
 
 onMounted(() => {
@@ -1887,6 +2037,13 @@ onMounted(() => {
               <text>{{ draftView.mode === 'material' ? '仅素材' : 'AI 已生成' }}</text>
             </view>
           </view>
+          <view class="draft-toolbar">
+            <button class="secondary-button focus-ring" @click="openDraftEditor">
+              <AppIcon name="pencil" :size="16" />
+              <text>编辑草稿</text>
+            </button>
+            <text class="field-hint">可直接改地点、路线顺序、美食与时间。</text>
+          </view>
 
           <view v-if="draftView.mode === 'material'" class="material-alert">
             <view class="alert-icon"><AppIcon name="triangle-alert" :size="20" /></view>
@@ -2092,10 +2249,81 @@ onMounted(() => {
             </view>
           </view>
 
-          <view class="save-card card">
+          <view class="card revision-card">
+            <view class="revision-head">
+              <view class="revision-icon"><AppIcon name="sparkles" :size="18" /></view>
+              <view class="head-copy">
+                <text class="card-title">让 AI 修改这份草稿</text>
+                <text class="card-desc">先看修改对比，再决定是否应用到草稿</text>
+              </view>
+            </view>
+            <text class="revision-note">AI 只返回提案，不会直接改写本地行程。请用一句具体指令说明要改哪里，例如“第二天少走路，把夜景挪到晚上”。</text>
+            <textarea
+              v-model="revisionInstruction"
+              class="field-textarea revision-textarea"
+              :maxlength="1000"
+              placeholder="例如：第二天下午加一个博物馆，晚上保留江景，不要安排太满"
+            />
+            <view v-if="connected && health && !health.llmConfigured" class="warn-box">
+              <AppIcon name="triangle-alert" :size="17" />
+              <text>攻略服务尚未配置 AI 模型，暂时只能手动编辑草稿。</text>
+            </view>
+            <view v-if="revisionRunning" class="generating-box">
+              <AppIcon name="loader-circle" :size="22" class="spin" />
+              <view class="generating-copy">
+                <text class="generating-title">AI 正在生成修改提案</text>
+                <text class="generating-desc">模型只会在当前攻略基础上提出修改，完成后还需要你确认。</text>
+              </view>
+            </view>
+            <view v-else-if="revisionError" class="error-box">
+              <AppIcon name="circle-alert" :size="17" />
+              <text>{{ revisionError }}</text>
+            </view>
+            <button
+              class="secondary-button wide focus-ring"
+              :disabled="!connected || (health ? !health.llmConfigured : false) || revisionRunning || generating || autoRunning || saving"
+              @click="runRevision"
+            >
+              <AppIcon
+                :name="revisionRunning ? 'loader-circle' : 'message-circle'"
+                :size="17"
+                :class="{ spin: revisionRunning }"
+              />
+              <text>{{ revisionRunning ? '正在生成提案…' : '生成修改提案' }}</text>
+            </button>
+            <view v-if="revisionProposal" class="proposal-box">
+              <view class="proposal-head">
+                <AppIcon name="sparkles" :size="16" />
+                <text class="proposal-title">AI 修改提案</text>
+                <text class="proposal-count">{{ revisionProposal.diff.changes.length }} 项变化</text>
+              </view>
+              <text class="proposal-note">下面只是提案；点击“应用到草稿”后仍需再保存到本机。</text>
+              <TripPackDiffList :diff="revisionProposal.diff" />
+              <view v-if="revisionProposal.warnings.length > 0" class="proposal-warnings">
+                <text v-for="(warning, warningIndex) in revisionProposal.warnings" :key="warningIndex">{{ warning }}</text>
+              </view>
+              <view class="button-row">
+                <button class="secondary-button grow focus-ring" :disabled="revisionRunning" @click="discardRevision">
+                  <AppIcon name="x" :size="16" />
+                  <text>放弃提案</text>
+                </button>
+                <button
+                  class="primary-button grow focus-ring"
+                  :disabled="revisionProposal.diff.changes.length === 0 || revisionRunning || saving"
+                  @click="applyRevision"
+                >
+                  <AppIcon name="check" :size="16" />
+                  <text>应用到草稿</text>
+                </button>
+              </view>
+              <text v-if="revisionProposal.diff.changes.length === 0" class="field-hint">AI 没有提出可应用的修改，可以换一种更具体的说法后再试。</text>
+            </view>
+          </view>
+
+          <view id="guide-save" class="save-card card">
             <view>
               <text class="save-title">保存到本机</text>
-              <text class="save-desc">图片会先全部下载并转为本地数据；下载失败不会改动现有行程。若本机已有同一行程，保存前会先确认覆盖。</text>
+              <text class="save-desc">图片会先全部下载并转为本地数据；下载失败不会改动现有行程。若本机已有同一行程，会先展示逐项差异，确认后才写入。</text>
             </view>
             <view v-if="saveSuccess" class="success-box">
               <AppIcon name="check-circle" :size="17" />
@@ -2105,7 +2333,30 @@ onMounted(() => {
               <AppIcon name="circle-alert" :size="17" />
               <text>{{ saveError }}</text>
             </view>
-            <button class="primary-button wide focus-ring" :disabled="saving" @click="saveDraft">
+            <view v-if="overwritePreview" class="overwrite-review">
+              <view class="overwrite-head">
+                <AppIcon name="refresh-cw" :size="17" />
+                <text class="overwrite-title">保存前核对修改</text>
+              </view>
+              <text class="overwrite-note">将覆盖本机同一行程。当前的“{{ tripStatusLabel(overwritePreview.status) }}”状态、打卡和备忘会保留；本轮内容修改共 {{ overwritePreview.diff.changes.length }} 项。</text>
+              <TripPackDiffList :diff="overwritePreview.diff" />
+              <text class="field-hint">确认后才会下载图片并写入；保存成功时本地 revision 由 {{ overwritePreview.beforeRevision }} 变为 {{ overwritePreview.afterRevision }}。任一步失败都不会改动本机。</text>
+              <view class="button-row">
+                <button class="secondary-button grow focus-ring" :disabled="saving" @click="cancelOverwrite">
+                  <AppIcon name="pencil" :size="16" />
+                  <text>返回继续修改</text>
+                </button>
+                <button class="primary-button grow focus-ring" :disabled="saving" @click="confirmOverwriteSave">
+                  <AppIcon
+                    :name="saving ? 'loader-circle' : 'check'"
+                    :size="17"
+                    :class="{ spin: saving }"
+                  />
+                  <text>{{ saving ? (saveStage === 'saving' ? '正在写入…' : '正在下载图片…') : '确认覆盖写入' }}</text>
+                </button>
+              </view>
+            </view>
+            <button v-else class="primary-button wide focus-ring" :disabled="saving" @click="saveDraft()">
               <AppIcon
                 :name="saving ? 'loader-circle' : 'download'"
                 :size="18"
@@ -2113,10 +2364,26 @@ onMounted(() => {
               />
               <text>{{ saving ? (saveStage === 'saving' ? '正在写入本机行程…' : '正在下载图片…') : saveError ? '重试保存' : '保存到我的行程' }}</text>
             </button>
-            <text class="field-hint">想在保存前调整内容？修改上方的日期、标题或素材后重新生成。</text>
+            <text class="field-hint">想在保存前调整内容？点击上方“编辑草稿”，或让 AI 生成修改提案。</text>
           </view>
         </view>
       </view>
+
+      <AppSheet
+        :open="editorOpen"
+        title="编辑攻略草稿"
+        subtitle="修改先进入当前草稿，保存时才写入本机"
+        @close="editorOpen = false"
+      >
+        <GuideDraftEditor v-if="draft" :pack="draft.pack" @change="onDraftEdited" />
+        <view class="editor-footer">
+          <button class="primary-button wide focus-ring" @click="editorOpen = false">
+            <AppIcon name="check" :size="17" />
+            <text>完成编辑</text>
+          </button>
+          <text class="field-hint">关闭后回到草稿预览；保存前仍会进行 Trip Pack 校验。</text>
+        </view>
+      </AppSheet>
     </view>
   </view>
 </template>
@@ -3673,5 +3940,95 @@ onMounted(() => {
   color: var(--text-3);
   font-size: var(--text-caption);
   line-height: var(--leading-caption);
+}
+.draft-toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+.draft-toolbar .field-hint {
+  flex: 1;
+  min-width: 150px;
+}
+.revision-card {
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.revision-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.revision-icon {
+  flex: none;
+  width: 38px;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-md);
+  background: var(--accent-weak);
+  color: var(--accent);
+}
+.revision-note {
+  color: var(--text-2);
+  font-size: var(--text-caption);
+  line-height: var(--leading-caption);
+}
+.revision-textarea {
+  height: 92px;
+}
+.proposal-box,
+.overwrite-review {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid color-mix(in srgb, var(--warning) 34%, var(--border));
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--warning) 5%, var(--surface));
+}
+.proposal-head,
+.overwrite-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--warning);
+}
+.proposal-title,
+.overwrite-title {
+  color: var(--text-1);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+  font-weight: 600;
+}
+.proposal-count {
+  margin-left: auto;
+  color: var(--text-2);
+  font-size: var(--text-caption);
+}
+.proposal-note,
+.proposal-warnings,
+.overwrite-note {
+  color: var(--text-2);
+  font-size: var(--text-caption);
+  line-height: var(--leading-caption);
+  overflow-wrap: anywhere;
+}
+.proposal-warnings {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  color: var(--warning);
+}
+.editor-footer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4) 0 var(--space-2);
+  border-top: 1px solid var(--border);
 }
 </style>

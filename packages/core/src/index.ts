@@ -99,3 +99,11 @@ export type { CityDictionaryEntry, CityDictionaryMeta } from './city-types.js';
 
 export { projectPoints } from './projection.js';
 export type { ProjectedPoint, ProjectionPoint, ProjectionResult } from './projection.js';
+
+export { diffTripPacks } from './trip-diff.js';
+export type {
+  TripPackDiff,
+  TripPackDiffAction,
+  TripPackDifference,
+  TripPackDiffKind,
+} from './trip-diff.js';

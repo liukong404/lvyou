@@ -314,6 +314,16 @@ export function createGatewayServer(options: GatewayServerOptions): Server {
       json(res, 200, decorateBuild(origin, result));
       return;
     }
+    if (method === 'POST' && requestUrl.pathname === '/v1/agent/revise') {
+      const body = await readJson(req);
+      const instruction = stringField(body, 'instruction') ?? '';
+      if (!body.pack || typeof body.pack !== 'object' || Array.isArray(body.pack)) {
+        throw new GuideError('BAD_REQUEST', 'pack 必须是 Trip Pack 对象');
+      }
+      const result = await service.revisePack(body.pack, instruction);
+      json(res, 200, result);
+      return;
+    }
     const draftMatch = /^\/v1\/drafts\/([A-Za-z0-9_-]{1,80})$/.exec(requestUrl.pathname);
     if (method === 'GET' && draftMatch?.[1]) {
       const draft = await service.getDraft(draftMatch[1]);

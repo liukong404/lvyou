@@ -9,6 +9,7 @@
     "build": "uni build -p h5",
     "build:h5": "uni build -p h5",
     "build:app": "uni build -p app",
+    "test": "vitest run",
     "typecheck": "vue-tsc --noEmit"
   },
   "dependencies": {
