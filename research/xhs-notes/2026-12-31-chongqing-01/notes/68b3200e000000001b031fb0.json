@@ -1,0 +1,264 @@
+{
+  "schemaVersion": 1,
+  "noteId": "68b3200e000000001b031fb0",
+  "url": "https://www.xiaohongshu.com/explore/68b3200e000000001b031fb0",
+  "city": {
+    "name": "重庆",
+    "adminCode": "500000"
+  },
+  "title": "走啊，一起打卡重庆景点❗️❗️❗️",
+  "author": "森森爱吃鱼🐟🐟🐟",
+  "publishedAt": "2025-08-31",
+  "capturedAt": "2026-12-31",
+  "category": [
+    "planning",
+    "spot"
+  ],
+  "tags": [
+    "重庆",
+    "重庆游玩",
+    "重庆攻略",
+    "重庆旅游",
+    "重庆打卡",
+    "重庆探店",
+    "山城的浪漫至死不渝",
+    "必去的地方",
+    "重逢便是庆",
+    "重庆人的浪漫"
+  ],
+  "stats": {
+    "liked": 576,
+    "collected": 452,
+    "commented": 7,
+    "capturedAt": "2026-12-31"
+  },
+  "summary": "帖主给出重庆旅游忠告：高铁尽量买重庆北站（地铁方便）；带舒服的鞋子；导航总体方便但少带行李，到酒店先放行李，重庆很多地铁站没有下行扶梯；可住观音桥附近（吃得多、价格实惠）或观音桥下一站（离江边近可看洪崖洞夜景）；火锅可选社区店，帖主遇到一家鸡脚、肥肠、小郡肝、蛋炒饭、花卷、酒酿冰汤圆好吃的店，结账还送小零食和火锅底料（未写店名）；白天去观音桥、楼下小吃街、大鱼缸、北仓，晚上八点后去江滩公园拍洪崖洞，不建议进洪崖洞内部；带遮阳伞和防晒。",
+  "content": "【忠告】\n1.如果选择高铁，一定要买到重庆北站，因为那里坐地铁🚇简直太方便啦[偷笑R]\n2.还有尽量带舒服的鞋子，因为走得路真的是太多了[捂脸R]\n3.其实重庆导航还是挺方便的，但是尽量不要带太多的东西，带行李箱到了重庆先把东西放到酒店，重庆好多地铁里没有下行的扶梯。\n4.可以选择住在观音桥附近吃的比较多价格还实惠，或者观音桥的下一站离江边比较近可以看到洪崖洞夜景。\n5.吃火锅可以选择社区里，我当时找到的一家火锅🍲真的太好吃啦啦啦，他家的鸡脚，肥肠，小郡肝想想都流口水🤤蛋炒饭和花卷也好吃，还有酒酿冰汤圆😋最后结账还会给赠送小零食和火锅底料…\n6.白天可以去观音桥打卡，然后去逛楼下的小吃街，打卡大鱼缸，然后去到北仓，这里很文艺风，适合拍照逛逛，八点之后去江滩公园拍洪崖洞，不建议去洪崖洞，真的人太多啦还玩不好，如果想找人拍照片的话也不贵。\n7.还有就是带好遮阳伞和防晒❗️❗️❗️#重庆[话题]# #重庆游玩[话题]# #重庆攻略[话题]# #重庆旅游[话题]# #重庆打卡[话题]# #重庆探店[话题]# #山城的浪漫至死不渝[话题]# #必去的地方[话题]# #重逢便是庆[话题]# #重庆人的浪漫[话题]#",
+  "route": null,
+  "spots": [
+    {
+      "name": "观音桥",
+      "district": null,
+      "ticket": null,
+      "hours": null,
+      "reservation": null,
+      "durationMinutes": null,
+      "tips": [
+        "白天可去观音桥打卡、逛楼下小吃街、打卡大鱼缸"
+      ],
+      "quotes": [
+        "6.白天可以去观音桥打卡，然后去逛楼下的小吃街，打卡大鱼缸，然后去到北仓，这里很文艺风，适合拍照逛逛，八点之后去江滩公园拍洪崖洞，不建议去洪崖洞，真的人太多啦还玩不好，如果想找人拍照片的话也不贵。"
+      ]
+    },
+    {
+      "name": "北仓",
+      "district": null,
+      "ticket": null,
+      "hours": null,
+      "reservation": null,
+      "durationMinutes": null,
+      "tips": [
+        "文艺风，适合拍照逛逛"
+      ],
+      "quotes": [
+        "然后去到北仓，这里很文艺风，适合拍照逛逛"
+      ]
+    },
+    {
+      "name": "江滩公园",
+      "district": null,
+      "ticket": null,
+      "hours": null,
+      "reservation": null,
+      "durationMinutes": null,
+      "tips": [
+        "帖主建议八点之后去江滩公园拍洪崖洞",
+        "不建议去洪崖洞内部，人太多"
+      ],
+      "quotes": [
+        "八点之后去江滩公园拍洪崖洞，不建议去洪崖洞，真的人太多啦还玩不好"
+      ]
+    },
+    {
+      "name": "洪崖洞",
+      "district": null,
+      "ticket": null,
+      "hours": null,
+      "reservation": null,
+      "durationMinutes": null,
+      "tips": [
+        "帖主不建议去洪崖洞，人太多"
+      ],
+      "quotes": [
+        "八点之后去江滩公园拍洪崖洞，不建议去洪崖洞，真的人太多啦还玩不好"
+      ]
+    }
+  ],
+  "foods": [],
+  "planning": [
+    {
+      "topic": "到达与交通",
+      "advice": "高铁尽量买到重庆北站，地铁非常方便；导航总体方便，但不要带太多东西，到重庆先把行李放酒店；重庆好多地铁站没有下行扶梯。",
+      "quotes": [
+        "1.如果选择高铁，一定要买到重庆北站，因为那里坐地铁🚇简直太方便啦[偷笑R]",
+        "3.其实重庆导航还是挺方便的，但是尽量不要带太多的东西，带行李箱到了重庆先把东西放到酒店，重庆好多地铁里没有下行的扶梯。"
+      ]
+    },
+    {
+      "topic": "装备",
+      "advice": "带舒服的鞋子；带遮阳伞和防晒。",
+      "quotes": [
+        "2.还有尽量带舒服的鞋子，因为走得路真的是太多了[捂脸R]",
+        "7.还有就是带好遮阳伞和防晒❗️❗️❗️"
+      ]
+    },
+    {
+      "topic": "住宿",
+      "advice": "可以选择观音桥附近，吃得多、价格实惠；或观音桥下一站，离江边近，可以看洪崖洞夜景。",
+      "quotes": [
+        "4.可以选择住在观音桥附近吃的比较多价格还实惠，或者观音桥的下一站离江边比较近可以看到洪崖洞夜景。"
+      ]
+    },
+    {
+      "topic": "火锅",
+      "advice": "火锅可选社区里的店；帖主提到一家店的鸡脚、肥肠、小郡肝、蛋炒饭、花卷、酒酿冰汤圆好吃，结账还送小零食和火锅底料，但没写店名。",
+      "quotes": [
+        "5.吃火锅可以选择社区里，我当时找到的一家火锅🍲真的太好吃啦啦啦，他家的鸡脚，肥肠，小郡肝想想都流口水🤤蛋炒饭和花卷也好吃，还有酒酿冰汤圆😋最后结账还会给赠送小零食和火锅底料…"
+      ]
+    },
+    {
+      "topic": "行程",
+      "advice": "白天观音桥、楼下小吃街、大鱼缸、北仓；八点之后去江滩公园拍洪崖洞，不建议去洪崖洞，人太多。",
+      "quotes": [
+        "6.白天可以去观音桥打卡，然后去逛楼下的小吃街，打卡大鱼缸，然后去到北仓，这里很文艺风，适合拍照逛逛，八点之后去江滩公园拍洪崖洞，不建议去洪崖洞，真的人太多啦还玩不好，如果想找人拍照片的话也不贵。"
+      ]
+    }
+  ],
+  "warnings": [
+    "帖主没有写火锅店名和地址；住宿区域和出行建议为个人经验。",
+    "帖主提到的“观音桥下一站”未写具体站名。",
+    "正文、互动数与发布时间为 2026-12-31 采集时页面快照，互动数据可能变化。",
+    "价格、门票、开放时间、预约方式等均为帖主个人说法，未以官方公告核实，出行前请复核。",
+    "距采集已约 16 个月，信息可能已过期。"
+  ],
+  "quotes": [
+    {
+      "field": "spots[0].quotes[0]",
+      "text": "6.白天可以去观音桥打卡，然后去逛楼下的小吃街，打卡大鱼缸，然后去到北仓，这里很文艺风，适合拍照逛逛，八点之后去江滩公园拍洪崖洞，不建议去洪崖洞，真的人太多啦还玩不好，如果想找人拍照片的话也不贵。"
+    },
+    {
+      "field": "spots[1].quotes[0]",
+      "text": "然后去到北仓，这里很文艺风，适合拍照逛逛"
+    },
+    {
+      "field": "spots[2].quotes[0]",
+      "text": "八点之后去江滩公园拍洪崖洞，不建议去洪崖洞，真的人太多啦还玩不好"
+    },
+    {
+      "field": "spots[3].quotes[0]",
+      "text": "八点之后去江滩公园拍洪崖洞，不建议去洪崖洞，真的人太多啦还玩不好"
+    },
+    {
+      "field": "planning[0].quotes[0]",
+      "text": "1.如果选择高铁，一定要买到重庆北站，因为那里坐地铁🚇简直太方便啦[偷笑R]"
+    },
+    {
+      "field": "planning[0].quotes[1]",
+      "text": "3.其实重庆导航还是挺方便的，但是尽量不要带太多的东西，带行李箱到了重庆先把东西放到酒店，重庆好多地铁里没有下行的扶梯。"
+    },
+    {
+      "field": "planning[1].quotes[0]",
+      "text": "2.还有尽量带舒服的鞋子，因为走得路真的是太多了[捂脸R]"
+    },
+    {
+      "field": "planning[1].quotes[1]",
+      "text": "7.还有就是带好遮阳伞和防晒❗️❗️❗️"
+    },
+    {
+      "field": "planning[2].quotes[0]",
+      "text": "4.可以选择住在观音桥附近吃的比较多价格还实惠，或者观音桥的下一站离江边比较近可以看到洪崖洞夜景。"
+    },
+    {
+      "field": "planning[3].quotes[0]",
+      "text": "5.吃火锅可以选择社区里，我当时找到的一家火锅🍲真的太好吃啦啦啦，他家的鸡脚，肥肠，小郡肝想想都流口水🤤蛋炒饭和花卷也好吃，还有酒酿冰汤圆😋最后结账还会给赠送小零食和火锅底料…"
+    },
+    {
+      "field": "planning[4].quotes[0]",
+      "text": "6.白天可以去观音桥打卡，然后去逛楼下的小吃街，打卡大鱼缸，然后去到北仓，这里很文艺风，适合拍照逛逛，八点之后去江滩公园拍洪崖洞，不建议去洪崖洞，真的人太多啦还玩不好，如果想找人拍照片的话也不贵。"
+    }
+  ],
+  "images": [
+    {
+      "url": "http://sns-webpic-qc.xhscdn.com/202612310158/ce778ea3a7cbfaa3268fd4796cd725a8/1040g00831lq6n8lm581g5o4bhsh0bg9dcp8ro18!nd_dft_wlteh_webp_3",
+      "local": null
+    },
+    {
+      "url": "http://sns-webpic-qc.xhscdn.com/202612310158/ef6cb19dd17312c064fab66b1e90034f/1040g00831lq6n8lm58005o4bhsh0bg9dknc2t60!nd_dft_wlteh_webp_3",
+      "local": null
+    },
+    {
+      "url": "http://sns-webpic-qc.xhscdn.com/202612310158/7f2a3a03e947714fc9c9cfdd0aabf0c1/1040g00831lq6n8lm58305o4bhsh0bg9d7kgm8p0!nd_dft_wlteh_webp_3",
+      "local": null
+    },
+    {
+      "url": "http://sns-webpic-qc.xhscdn.com/202612310158/e0830550bced381b3e5d5229798ce9b4/1040g00831lq6n8lm580g5o4bhsh0bg9d0fofhmo!nd_dft_wlteh_webp_3",
+      "local": null
+    },
+    {
+      "url": "http://sns-webpic-qc.xhscdn.com/202612310158/734bbc246716564a0320c0f6445c18d2/1040g00831lq6n8lm582g5o4bhsh0bg9dnmrode0!nd_dft_wlteh_webp_3",
+      "local": null
+    },
+    {
+      "url": "http://sns-webpic-qc.xhscdn.com/202612310158/0e0262babea64b3c80bce06139d206c8/1040g2sg31lqjsvdj5uf05o4bhsh0bg9dleqa6t8!nd_dft_wlteh_webp_3",
+      "local": null
+    },
+    {
+      "url": "http://sns-webpic-qc.xhscdn.com/202612310158/902ff763ee70cc778c951a58663fb6f5/1040g00831lq6n8lm585g5o4bhsh0bg9duhn25u0!nd_dft_wlteh_webp_3",
+      "local": null
+    },
+    {
+      "url": "http://sns-webpic-qc.xhscdn.com/202612310158/d0faa6cbc1610ccc26afdb6e03f51438/1040g00831lq6n8lm58605o4bhsh0bg9db7a0vhg!nd_dft_wlteh_webp_3",
+      "local": null
+    },
+    {
+      "url": "http://sns-webpic-qc.xhscdn.com/202612310158/135acaff7fde0d0af81ab32f3e564dfc/1040g2sg31lqjsvdj5ue05o4bhsh0bg9dr0jfa08!nd_dft_wlteh_webp_3",
+      "local": null
+    },
+    {
+      "url": "http://sns-webpic-qc.xhscdn.com/202612310158/f912b1b6f6fe54c4b10b8603431bcfb6/1040g00831lq6n8lm584g5o4bhsh0bg9d9gglbe8!nd_dft_wlteh_webp_3",
+      "local": null
+    },
+    {
+      "url": "http://sns-webpic-qc.xhscdn.com/202612310158/d465e126fd149b88ae9b5ab54eddddeb/1040g00831lq6n8lm58405o4bhsh0bg9dcgkjnho!nd_dft_wlteh_webp_3",
+      "local": null
+    },
+    {
+      "url": "http://sns-webpic-qc.xhscdn.com/202612310158/2c80a7c83052da1595183faf2555e1b1/1040g00831lq6n8lm583g5o4bhsh0bg9d34p08ag!nd_dft_wlteh_webp_3",
+      "local": null
+    },
+    {
+      "url": "http://sns-webpic-qc.xhscdn.com/202612310158/411912c4ee52f4b2d748bfb4e87e7838/1040g00831lq6n8lm58205o4bhsh0bg9d1otbego!nd_dft_wlteh_webp_3",
+      "local": null
+    },
+    {
+      "url": "http://sns-webpic-qc.xhscdn.com/202612310158/f278762f944584d392702c067ad3f331/1040g00831lq6n8lm58105o4bhsh0bg9dfi8drbg!nd_dft_wlteh_webp_3",
+      "local": null
+    },
+    {
+      "url": "http://sns-webpic-qc.xhscdn.com/202612310158/5f44ff6b528bdebee00fe5972312ff3d/1040g2sg31lqjsvdj5ueg5o4bhsh0bg9ddtkblng!nd_dft_wlteh_webp_3",
+      "local": null
+    },
+    {
+      "url": "http://sns-webpic-qc.xhscdn.com/202612310158/ffd41d0cbc26c31271526a325b96fcbe/1040g00831lq6n8lm58505o4bhsh0bg9dvslr4i8!nd_dft_wlteh_webp_3",
+      "local": null
+    },
+    {
+      "url": "http://sns-webpic-qc.xhscdn.com/202612310158/e31c4139b809ec27ea66422cfc7c95ed/1040g00831lq6n8lm586g5o4bhsh0bg9dg73ep60!nd_dft_wlteh_webp_3",
+      "local": null
+    },
+    {
+      "url": "http://sns-webpic-qc.xhscdn.com/202612310158/b73cba66b787aef84a5a035d9f6b9357/1040g2sg31lqjsvdj5ufg5o4bhsh0bg9dl3fhhog!nd_dft_wlteh_webp_3",
+      "local": null
+    }
+  ]
+}

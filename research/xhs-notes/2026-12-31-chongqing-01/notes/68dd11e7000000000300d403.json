@@ -1,0 +1,367 @@
+{
+  "schemaVersion": 1,
+  "noteId": "68dd11e7000000000300d403",
+  "url": "https://www.xiaohongshu.com/explore/68dd11e7000000000300d403",
+  "city": {
+    "name": "重庆",
+    "adminCode": "500000"
+  },
+  "title": "国庆避堵攻略！武隆3大顶流景区附保姆级行程",
+  "author": "榆子酱",
+  "publishedAt": "2025-10-01",
+  "capturedAt": "2026-12-31",
+  "category": [
+    "route",
+    "spot",
+    "planning"
+  ],
+  "tags": [
+    "重庆旅游",
+    "重庆周边游",
+    "武隆仙女山",
+    "国庆旅游推荐",
+    "武隆旅游攻略",
+    "喀斯特地貌",
+    "国庆出游",
+    "小众旅行地",
+    "仙气拍照地"
+  ],
+  "stats": {
+    "liked": 81,
+    "collected": 29,
+    "commented": 2,
+    "capturedAt": "2026-12-31"
+  },
+  "summary": "帖主国庆避开重庆市区，安排武隆两天一夜：第一天从重庆北站坐大巴3小时到仙女山，住学府家园酒店，下午到大草原、遛马场体验网红小火车，时间够可去森林之眼；第二天9点从酒店出发到仙女山游客中心取票，坐接驳车到天坑（天生三桥），再逛地缝（龙水峡地缝）。提醒景区接驳车基本含在门票里、早晚温差大带薄外套、午餐可在游客中心附近解决。",
+  "content": "国庆不想在重庆市区人挤人，发现武隆这颗宝藏周边游地，2天1夜把草原、天坑、地缝全打卡，还能get电影同款镜头🤩，这趟值爆了！✌️\n\t\n✅第一天直奔【仙女山森林公园】\n从重庆北站坐大巴3小时就到，住的学府家园酒店离景区超近，放完行李直奔核心区。\n👉14:30到大草原时，阳光正好洒在草地上，牛羊慢悠悠散步，随手拍都是治愈系大片。接着去遛马场，必体验网红小火车！沿着波浪公路开，两边是层叠林海，风里都是青草香，\n👉记得赶17:00的末班车，别错过夕阳下的公路美景～时间够的话还能去森林之眼，俯瞰整个仙女山的壮阔，视野超绝。🥰🥰\n\t\n✅第二天重点打卡【天生三桥】和【龙水峡地缝】\n👉9点从酒店出发，到仙女山游客中心取完票坐接驳车直达天坑。一进景区就被震撼到，三座天生桥横跨峡谷，气势磅礴，《满城尽带黄金甲》里的天福官驿就藏在天龙天坑下，古风感拉满，站在驿站前仿佛穿越到电影里。逛完天坑坐接驳车去地缝，走进峡谷瞬间降温，两侧绝壁高耸，清泉瀑布从崖上落下，水声超治愈，走在栈道上满是探险的快乐，两个景区逛下来刚好一下午，一点不赶。✌️\n\t\nTips：景区接驳车基本包含在门票里，不用额外安排车辆，超省心；早晚温差大，记得带件薄外套；午餐可以在游客中心附近解决，性价比高。\n\t\n这个国庆别再扎堆市区啦，来武隆看草原、探天坑、走地缝，把自然美景和电影情怀一次拿下，绝对值回票价！\n\t\n#重庆旅游[话题]# #重庆周边游[话题]# #武隆仙女山[话题]# #国庆旅游推荐[话题]# #武隆旅游攻略[话题]# #喀斯特地貌[话题]# #国庆出游[话题]##小众旅行地[话题]# #仙气拍照地[话题]#",
+  "route": {
+    "days": 2,
+    "nights": 1,
+    "pace": "适中",
+    "items": [
+      {
+        "day": 1,
+        "time": null,
+        "name": "重庆北站 → 仙女山",
+        "district": null,
+        "transit": "大巴",
+        "minutes": 180,
+        "reservation": null,
+        "tips": "帖主写从重庆北站坐大巴3小时到",
+        "quote": "从重庆北站坐大巴3小时就到，住的学府家园酒店离景区超近，放完行李直奔核心区。"
+      },
+      {
+        "day": 1,
+        "time": null,
+        "name": "学府家园酒店",
+        "district": null,
+        "transit": null,
+        "minutes": null,
+        "reservation": null,
+        "tips": "离景区超近，放完行李直奔核心区",
+        "quote": "从重庆北站坐大巴3小时就到，住的学府家园酒店离景区超近，放完行李直奔核心区。"
+      },
+      {
+        "day": 1,
+        "time": "14:30",
+        "name": "仙女山大草原",
+        "district": null,
+        "transit": null,
+        "minutes": null,
+        "reservation": null,
+        "tips": null,
+        "quote": "👉14:30到大草原时，阳光正好洒在草地上，牛羊慢悠悠散步，随手拍都是治愈系大片。"
+      },
+      {
+        "day": 1,
+        "time": null,
+        "name": "遛马场",
+        "district": null,
+        "transit": null,
+        "minutes": null,
+        "reservation": null,
+        "tips": "帖主说必体验网红小火车，沿着波浪公路开",
+        "quote": "接着去遛马场，必体验网红小火车！沿着波浪公路开，两边是层叠林海，风里都是青草香，"
+      },
+      {
+        "day": 1,
+        "time": null,
+        "name": "森林之眼",
+        "district": null,
+        "transit": null,
+        "minutes": null,
+        "reservation": null,
+        "tips": "时间够的话再去；记得赶17:00末班车",
+        "quote": "👉记得赶17:00的末班车，别错过夕阳下的公路美景～时间够的话还能去森林之眼，俯瞰整个仙女山的壮阔，视野超绝。🥰🥰"
+      },
+      {
+        "day": 2,
+        "time": "09:00",
+        "name": "仙女山游客中心",
+        "district": null,
+        "transit": null,
+        "minutes": null,
+        "reservation": null,
+        "tips": "取完票坐接驳车直达天坑",
+        "quote": "👉9点从酒店出发，到仙女山游客中心取完票坐接驳车直达天坑。"
+      },
+      {
+        "day": 2,
+        "time": null,
+        "name": "天生三桥（天坑）",
+        "district": null,
+        "transit": null,
+        "minutes": null,
+        "reservation": null,
+        "tips": "三座天生桥横跨峡谷；天福官驿藏在天龙天坑下",
+        "quote": "一进景区就被震撼到，三座天生桥横跨峡谷，气势磅礴，《满城尽带黄金甲》里的天福官驿就藏在天龙天坑下，古风感拉满，站在驿站前仿佛穿越到电影里。"
+      },
+      {
+        "day": 2,
+        "time": null,
+        "name": "龙水峡地缝",
+        "district": null,
+        "transit": null,
+        "minutes": null,
+        "reservation": null,
+        "tips": "峡谷里降温，两侧绝壁、清泉瀑布；两个景区逛一下午不赶",
+        "quote": "逛完天坑坐接驳车去地缝，走进峡谷瞬间降温，两侧绝壁高耸，清泉瀑布从崖上落下，水声超治愈，走在栈道上满是探险的快乐，两个景区逛下来刚好一下午，一点不赶。✌️"
+      }
+    ]
+  },
+  "spots": [
+    {
+      "name": "仙女山森林公园",
+      "district": null,
+      "ticket": null,
+      "hours": null,
+      "reservation": null,
+      "durationMinutes": null,
+      "tips": [
+        "帖主14:30到大草原，阳光正好",
+        "遛马场可体验网红小火车",
+        "记得赶17:00末班车",
+        "时间够可去森林之眼俯瞰仙女山"
+      ],
+      "quotes": [
+        "✅第一天直奔【仙女山森林公园】",
+        "👉14:30到大草原时，阳光正好洒在草地上，牛羊慢悠悠散步，随手拍都是治愈系大片。",
+        "接着去遛马场，必体验网红小火车！沿着波浪公路开，两边是层叠林海，风里都是青草香，",
+        "👉记得赶17:00的末班车，别错过夕阳下的公路美景～时间够的话还能去森林之眼，俯瞰整个仙女山的壮阔，视野超绝。🥰🥰"
+      ]
+    },
+    {
+      "name": "天生三桥（天坑）",
+      "district": null,
+      "ticket": null,
+      "hours": null,
+      "reservation": null,
+      "durationMinutes": null,
+      "tips": [
+        "三座天生桥横跨峡谷",
+        "《满城尽带黄金甲》里的天福官驿藏在天龙天坑下",
+        "从游客中心取票后坐接驳车直达天坑"
+      ],
+      "quotes": [
+        "一进景区就被震撼到，三座天生桥横跨峡谷，气势磅礴，《满城尽带黄金甲》里的天福官驿就藏在天龙天坑下，古风感拉满，站在驿站前仿佛穿越到电影里。"
+      ]
+    },
+    {
+      "name": "龙水峡地缝",
+      "district": null,
+      "ticket": null,
+      "hours": null,
+      "reservation": null,
+      "durationMinutes": null,
+      "tips": [
+        "走进峡谷瞬间降温，两侧绝壁高耸，清泉瀑布从崖上落下",
+        "和天坑一起逛一下午，帖主觉得一点不赶"
+      ],
+      "quotes": [
+        "逛完天坑坐接驳车去地缝，走进峡谷瞬间降温，两侧绝壁高耸，清泉瀑布从崖上落下，水声超治愈，走在栈道上满是探险的快乐，两个景区逛下来刚好一下午，一点不赶。✌️"
+      ]
+    }
+  ],
+  "foods": [],
+  "planning": [
+    {
+      "topic": "交通",
+      "advice": "从重庆北站坐大巴3小时到仙女山；帖主住学府家园酒店，离景区超近。",
+      "quotes": [
+        "从重庆北站坐大巴3小时就到，住的学府家园酒店离景区超近，放完行李直奔核心区。"
+      ]
+    },
+    {
+      "topic": "门票与接驳",
+      "advice": "帖主说景区接驳车基本包含在门票里，不用额外安排车辆。",
+      "quotes": [
+        "Tips：景区接驳车基本包含在门票里，不用额外安排车辆，超省心；早晚温差大，记得带件薄外套；午餐可以在游客中心附近解决，性价比高。"
+      ]
+    },
+    {
+      "topic": "时间",
+      "advice": "帖主记得赶17:00末班车；第二天9点从酒店出发，到仙女山游客中心取票。",
+      "quotes": [
+        "👉记得赶17:00的末班车，别错过夕阳下的公路美景～时间够的话还能去森林之眼，俯瞰整个仙女山的壮阔，视野超绝。🥰🥰",
+        "👉9点从酒店出发，到仙女山游客中心取完票坐接驳车直达天坑。"
+      ]
+    },
+    {
+      "topic": "装备",
+      "advice": "早晚温差大，记得带件薄外套。",
+      "quotes": [
+        "早晚温差大，记得带件薄外套"
+      ]
+    },
+    {
+      "topic": "午餐",
+      "advice": "午餐可以在游客中心附近解决，性价比高（帖主说法）。",
+      "quotes": [
+        "午餐可以在游客中心附近解决，性价比高"
+      ]
+    }
+  ],
+  "warnings": [
+    "帖主记录的是国庆期间行程，人流、接驳车和末班车安排可能随季节调整。",
+    "接驳车是否含在门票内、午餐性价比为帖主说法，未核实官方。",
+    "正文、互动数与发布时间为 2026-12-31 采集时页面快照，互动数据可能变化。",
+    "价格、门票、开放时间、预约方式等均为帖主个人说法，未以官方公告核实，出行前请复核。",
+    "距采集已约 15 个月，信息可能已过期。"
+  ],
+  "quotes": [
+    {
+      "field": "route.items[0].quote",
+      "text": "从重庆北站坐大巴3小时就到，住的学府家园酒店离景区超近，放完行李直奔核心区。"
+    },
+    {
+      "field": "route.items[1].quote",
+      "text": "从重庆北站坐大巴3小时就到，住的学府家园酒店离景区超近，放完行李直奔核心区。"
+    },
+    {
+      "field": "route.items[2].quote",
+      "text": "👉14:30到大草原时，阳光正好洒在草地上，牛羊慢悠悠散步，随手拍都是治愈系大片。"
+    },
+    {
+      "field": "route.items[3].quote",
+      "text": "接着去遛马场，必体验网红小火车！沿着波浪公路开，两边是层叠林海，风里都是青草香，"
+    },
+    {
+      "field": "route.items[4].quote",
+      "text": "👉记得赶17:00的末班车，别错过夕阳下的公路美景～时间够的话还能去森林之眼，俯瞰整个仙女山的壮阔，视野超绝。🥰🥰"
+    },
+    {
+      "field": "route.items[5].quote",
+      "text": "👉9点从酒店出发，到仙女山游客中心取完票坐接驳车直达天坑。"
+    },
+    {
+      "field": "route.items[6].quote",
+      "text": "一进景区就被震撼到，三座天生桥横跨峡谷，气势磅礴，《满城尽带黄金甲》里的天福官驿就藏在天龙天坑下，古风感拉满，站在驿站前仿佛穿越到电影里。"
+    },
+    {
+      "field": "route.items[7].quote",
+      "text": "逛完天坑坐接驳车去地缝，走进峡谷瞬间降温，两侧绝壁高耸，清泉瀑布从崖上落下，水声超治愈，走在栈道上满是探险的快乐，两个景区逛下来刚好一下午，一点不赶。✌️"
+    },
+    {
+      "field": "spots[0].quotes[0]",
+      "text": "✅第一天直奔【仙女山森林公园】"
+    },
+    {
+      "field": "spots[0].quotes[1]",
+      "text": "👉14:30到大草原时，阳光正好洒在草地上，牛羊慢悠悠散步，随手拍都是治愈系大片。"
+    },
+    {
+      "field": "spots[0].quotes[2]",
+      "text": "接着去遛马场，必体验网红小火车！沿着波浪公路开，两边是层叠林海，风里都是青草香，"
+    },
+    {
+      "field": "spots[0].quotes[3]",
+      "text": "👉记得赶17:00的末班车，别错过夕阳下的公路美景～时间够的话还能去森林之眼，俯瞰整个仙女山的壮阔，视野超绝。🥰🥰"
+    },
+    {
+      "field": "spots[1].quotes[0]",
+      "text": "一进景区就被震撼到，三座天生桥横跨峡谷，气势磅礴，《满城尽带黄金甲》里的天福官驿就藏在天龙天坑下，古风感拉满，站在驿站前仿佛穿越到电影里。"
+    },
+    {
+      "field": "spots[2].quotes[0]",
+      "text": "逛完天坑坐接驳车去地缝，走进峡谷瞬间降温，两侧绝壁高耸，清泉瀑布从崖上落下，水声超治愈，走在栈道上满是探险的快乐，两个景区逛下来刚好一下午，一点不赶。✌️"
+    },
+    {
+      "field": "planning[0].quotes[0]",
+      "text": "从重庆北站坐大巴3小时就到，住的学府家园酒店离景区超近，放完行李直奔核心区。"
+    },
+    {
+      "field": "planning[1].quotes[0]",
+      "text": "Tips：景区接驳车基本包含在门票里，不用额外安排车辆，超省心；早晚温差大，记得带件薄外套；午餐可以在游客中心附近解决，性价比高。"
+    },
+    {
+      "field": "planning[2].quotes[0]",
+      "text": "👉记得赶17:00的末班车，别错过夕阳下的公路美景～时间够的话还能去森林之眼，俯瞰整个仙女山的壮阔，视野超绝。🥰🥰"
+    },
+    {
+      "field": "planning[2].quotes[1]",
+      "text": "👉9点从酒店出发，到仙女山游客中心取完票坐接驳车直达天坑。"
+    },
+    {
+      "field": "planning[3].quotes[0]",
+      "text": "早晚温差大，记得带件薄外套"
+    },
+    {
+      "field": "planning[4].quotes[0]",
+      "text": "午餐可以在游客中心附近解决，性价比高"
+    }
+  ],
+  "images": [
+    {
+      "url": "http://sns-webpic-qc.xhscdn.com/202612310159/6a1675e77e9fa9a6db7606adb66b748b/1040g00831n3ii61cli705num6omg82e45gseb2o!nd_dft_wlteh_webp_3",
+      "local": null
+    },
+    {
+      "url": "http://sns-webpic-qc.xhscdn.com/202612310159/d114f44144ebbdcb24ff6b5601b976b6/1040g00831n3ii61clia05num6omg82e4aismni8!nd_dft_wlteh_webp_3",
+      "local": null
+    },
+    {
+      "url": "http://sns-webpic-qc.xhscdn.com/202612310159/0e7d11768e3c657efd65d6ef4ad647ac/1040g00831n3ii61cli7g5num6omg82e4i4oag80!nd_dft_wlteh_webp_3",
+      "local": null
+    },
+    {
+      "url": "http://sns-webpic-qc.xhscdn.com/202612310159/e626e584f7b04783e463fbe3c5c7bbbd/1040g00831n3ii61cli905num6omg82e40p5j6kg!nd_dft_wlteh_webp_3",
+      "local": null
+    },
+    {
+      "url": "http://sns-webpic-qc.xhscdn.com/202612310159/d9ea7aa64fe6ecfc75698cbfe901d7a4/1040g00831n3ii61cli9g5num6omg82e4ju5930g!nd_dft_wlteh_webp_3",
+      "local": null
+    },
+    {
+      "url": "http://sns-webpic-qc.xhscdn.com/202612310159/be264887538413d225f2f420de902b04/1040g00831n3ii61cli8g5num6omg82e4623ek68!nd_dft_wlteh_webp_3",
+      "local": null
+    },
+    {
+      "url": "http://sns-webpic-qc.xhscdn.com/202612310159/77e1f23724281363e98180db4c0d489a/1040g00831n3ii61cli805num6omg82e4ok3l0ro!nd_dft_wlteh_webp_3",
+      "local": null
+    },
+    {
+      "url": "http://sns-webpic-qc.xhscdn.com/202612310159/08618af84916f5867a1cf2034679f7af/1040g00831n3ii61cliag5num6omg82e4d4rr29o!nd_dft_wlteh_webp_3",
+      "local": null
+    },
+    {
+      "url": "http://sns-webpic-qc.xhscdn.com/202612310159/25d5cb21ce2f1df513f1aac89dbb2701/1040g00831n3ii61clibg5num6omg82e4s86ksj0!nd_dft_wlteh_webp_3",
+      "local": null
+    },
+    {
+      "url": "http://sns-webpic-qc.xhscdn.com/202612310159/2d2469a3709df459cc367fbfed111360/1040g00831n3ii61clid05num6omg82e43nvbue8!nd_dft_wlteh_webp_3",
+      "local": null
+    },
+    {
+      "url": "http://sns-webpic-qc.xhscdn.com/202612310159/e5dead25b3732b1787cea1c98b25a70e/1040g00831n3ii61clicg5num6omg82e427jks78!nd_dft_wlteh_webp_3",
+      "local": null
+    },
+    {
+      "url": "http://sns-webpic-qc.xhscdn.com/202612310159/066882327e27e1930c7a650eabb17c99/1040g00831n3ii61clib05num6omg82e4hb7eajo!nd_dft_wlteh_webp_3",
+      "local": null
+    },
+    {
+      "url": "http://sns-webpic-qc.xhscdn.com/202612310159/a448bb7abb92125f6245b54e405a60cd/1040g00831n3ii61clic05num6omg82e42l6e7ho!nd_dft_wlteh_webp_3",
+      "local": null
+    }
+  ]
+}

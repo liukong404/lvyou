@@ -1,0 +1,671 @@
+{
+  "generatedAt": "2026-12-30T18:21:19.522Z",
+  "totalRaw": 66,
+  "counts": {
+    "include": 34,
+    "candidate": 8,
+    "exclude": 24
+  },
+  "rows": [
+    {
+      "noteId": "6a24dbcb0000000035024c87",
+      "title": "重庆武隆一日游攻略",
+      "author": "Ciwei_ Jade🐟",
+      "publishedAt": "2026-06-07",
+      "url": "https://www.xiaohongshu.com/explore/6a24dbcb0000000035024c87",
+      "decision": "include",
+      "grade": "A",
+      "reason": "通过：公共交通武隆亲历，7:12班次、直通车16r/10r、155r/105r门票、2.5h/2h、避坑和穿搭。"
+    },
+    {
+      "noteId": "69f89104000000003501f202",
+      "title": "免费❗️重庆新公园：玩水+乐园+露营都可以",
+      "author": "sakura立可",
+      "publishedAt": "2026-05-04",
+      "url": "https://www.xiaohongshu.com/explore/69f89104000000003501f202",
+      "decision": "include",
+      "grade": "A",
+      "reason": "通过：遛娃环线亲历，王家庄2A口、绿心/原滩/五彩叠网、预约规则、停车和备用衣裤。"
+    },
+    {
+      "noteId": "69e731b8000000001a021208",
+      "title": "重庆一日游（打卡版）",
+      "author": "无望初星",
+      "publishedAt": "2026-04-21",
+      "url": "https://www.xiaohongshu.com/explore/69e731b8000000001a021208",
+      "decision": "include",
+      "grade": "A",
+      "reason": "通过：一日打卡时间轴，11:00-22:00每站地铁出口、耗时、拍照点具体；自述日行2万步。"
+    },
+    {
+      "noteId": "69d8749b000000001f003ee2",
+      "title": "重庆三天两晚攻略！火锅与晚风都是浪漫❤️‍🔥",
+      "author": "Lulu忙忙碌碌",
+      "publishedAt": "2026-04-10",
+      "url": "https://www.xiaohongshu.com/explore/69d8749b000000001f003ee2",
+      "decision": "include",
+      "grade": "A",
+      "reason": "通过：第一人称3天2晚，明确先去二厂再去李子坝、较场口站难找、洪崖洞内部别去、无人机观赏位等正负经验。"
+    },
+    {
+      "noteId": "69bbc3fa000000002102c997",
+      "title": "重庆｜第一次的洲至奢选TFT酒店（测评版🫧",
+      "author": "🐟",
+      "publishedAt": "2026-03-19",
+      "url": "https://www.xiaohongshu.com/explore/69bbc3fa000000002102c997",
+      "decision": "include",
+      "grade": "A",
+      "reason": "通过：酒店亲历测评，积分升房、味道/残留零食、换开放套、设施、早餐一般、服务。"
+    },
+    {
+      "noteId": "69b7d97c000000001a020349",
+      "title": "重庆五天四晚旅游攻略🍲尽兴不走回头路版✨",
+      "author": "温九",
+      "publishedAt": "2026-03-16",
+      "url": "https://www.xiaohongshu.com/explore/69b7d97c000000001a020349",
+      "decision": "include",
+      "grade": "A",
+      "reason": "通过：带妈妈外婆的5天4晚亲历，逐日路线、山城步道起点、山城曲艺场、武隆一日团、陈眼镜火锅外卖等均有细节。"
+    },
+    {
+      "noteId": "69a0517a000000001a022946",
+      "title": "重庆旅游！来鹅岭公园！（打卡路线）",
+      "author": "叽里咕噜",
+      "publishedAt": "2026-02-26",
+      "url": "https://www.xiaohongshu.com/explore/69a0517a000000001a022946",
+      "decision": "include",
+      "grade": "A",
+      "reason": "通过：鹅岭公园路线，1号线1号口、7站顺序、树王/桐轩石室/瞰胜楼、长辈友好、半天/阶梯。"
+    },
+    {
+      "noteId": "6980723e00000000220398e4",
+      "title": "重庆4天3晚J人攻略完整版",
+      "author": "诺叽",
+      "publishedAt": "2026-02-02",
+      "url": "https://www.xiaohongshu.com/explore/6980723e00000000220398e4",
+      "decision": "include",
+      "grade": "A",
+      "reason": "通过：4天3晚亲历行程，写到洪崖洞/千厮门大桥亮灯时间、两江小渡15元、魁星楼22楼、佳实养老院下坡等具体信息。"
+    },
+    {
+      "noteId": "697f558d00000000280230a8",
+      "title": "为了这1️⃣0️⃣张照片！飞了趟重庆‼️太值了～",
+      "author": "怪树花园",
+      "publishedAt": "2026-02-01",
+      "url": "https://www.xiaohongshu.com/explore/697f558d00000000280230a8",
+      "decision": "include",
+      "grade": "A",
+      "reason": "通过：回重庆老家的2天1夜拍照路线，6个机位、大屏约2分钟循环、鞋/双肩包/8D地图提醒。"
+    },
+    {
+      "noteId": "697090ca000000001a0363f8",
+      "title": "七星岗便宜又好吃的老火锅，推荐～",
+      "author": "猫猫大人",
+      "publishedAt": "2026-01-21",
+      "url": "https://www.xiaohongshu.com/explore/697090ca000000001a0363f8",
+      "decision": "include",
+      "grade": "A",
+      "reason": "通过：七星岗刘友池老火锅亲历，素菜0.8/荤菜5.8/吊龙5.8、玉米笋虾滑、耙鸡脚、饭点排队。"
+    },
+    {
+      "noteId": "696b9ac3000000000a03d9cd",
+      "title": "重庆遛娃❗❗儿童乐园➕露营➕赏花",
+      "author": "秋以安",
+      "publishedAt": "2026-01-17",
+      "url": "https://www.xiaohongshu.com/explore/696b9ac3000000000a03d9cd",
+      "decision": "include",
+      "grade": "A",
+      "reason": "通过：南山生态文化公园带娃亲历，设施旧/杂草/梅花等正负评价，停车场/餐馆/露营/厕所具体。"
+    },
+    {
+      "noteId": "6968737a000000001a02f64c",
+      "title": "我在重庆发现的一些Hidden Gems",
+      "author": "iambessoli",
+      "publishedAt": "2026-01-15",
+      "url": "https://www.xiaohongshu.com/explore/6968737a000000001a02f64c",
+      "decision": "include",
+      "grade": "A",
+      "reason": "通过：下浩里5店亲历，Orka/Soul Town/苔moss/暮年食堂/浩阅书店，含价格贵/出品一般/要爬很多楼梯。"
+    },
+    {
+      "noteId": "693a8da9000000001e0038aa",
+      "title": "重庆土著的观音桥美食记录",
+      "author": "芒了又芒",
+      "publishedAt": "2025-12-11",
+      "url": "https://www.xiaohongshu.com/explore/693a8da9000000001e0038aa",
+      "decision": "include",
+      "grade": "A",
+      "reason": "通过：本地人常吃记录，11店逐一星数、具体菜/口味/环境/缺点。"
+    },
+    {
+      "noteId": "69328f2e0000000019027a69",
+      "title": "茶园🔜南山爬山徒步线路｜直达邮电附美食",
+      "author": "是喜悦啊",
+      "publishedAt": "2025-12-05",
+      "url": "https://www.xiaohongshu.com/explore/69328f2e0000000019027a69",
+      "decision": "include",
+      "grade": "A",
+      "reason": "通过：茶园到南山徒步第二次亲历，约7公里、入口、补给、厕所、返程公交、后门和夜市都有。"
+    },
+    {
+      "noteId": "6920272f000000001f00a680",
+      "title": "重庆｜🥐可颂&京渝碰撞💥米林周年限定测评❗️",
+      "author": "白日梦包家",
+      "publishedAt": "2025-11-21",
+      "url": "https://www.xiaohongshu.com/explore/6920272f000000001f00a680",
+      "decision": "include",
+      "grade": "A",
+      "reason": "通过：自费测评，4款可颂/拿破仑32-39r、酥皮/内馅/甜度正负评价。"
+    },
+    {
+      "noteId": "691eae71000000001e016d54",
+      "title": "我很少用“震撼”来形容一个地方😭",
+      "author": "北风",
+      "publishedAt": "2025-11-20",
+      "url": "https://www.xiaohongshu.com/explore/691eae71000000001e016d54",
+      "decision": "include",
+      "grade": "A",
+      "reason": "通过：大圆祥博物馆亲历，8场馆/50余亩/2-3小时、3个出片点、时间与交通；开放时间存疑已在 warnings 标注。"
+    },
+    {
+      "noteId": "691b18ba000000000d03874b",
+      "title": "重庆旅游攻略！三天两夜特种兵！手帐版之",
+      "author": "大刘的旅行记",
+      "publishedAt": "2025-11-17",
+      "url": "https://www.xiaohongshu.com/explore/691b18ba000000000d03874b",
+      "decision": "include",
+      "grade": "A",
+      "reason": "通过：个人三日路线，机场/北站/轻轨约1小时、磁器口商业化、野生摄影师、运动鞋等具体建议。"
+    },
+    {
+      "noteId": "69186d480000000007035ef1",
+      "title": "重庆白象居｜在老楼阳台捕捉旧时光的碎片✨",
+      "author": "根号三",
+      "publishedAt": "2025-11-15",
+      "url": "https://www.xiaohongshu.com/explore/69186d480000000007035ef1",
+      "decision": "include",
+      "grade": "A",
+      "reason": "通过：白象居拍照亲历，西门路线、R5+24-70、机顶闪、光线/调色/道具等具体。"
+    },
+    {
+      "noteId": "6914b4fe000000001b026405",
+      "title": "研0｜南京✈️重庆三天两夜plog",
+      "author": "Lynn大王",
+      "publishedAt": "2025-11-13",
+      "url": "https://www.xiaohongshu.com/explore/6914b4fe000000001b026405",
+      "decision": "include",
+      "grade": "A",
+      "reason": "通过：南京-重庆plog亲历，人均1700/机票900/酒店335、酒店优缺点、雨天体验、多家美食正负评价。"
+    },
+    {
+      "noteId": "6901e336000000000303be92",
+      "title": "🌾先去两江小渡再去长江索道，不绕路攻略",
+      "author": "Alice",
+      "publishedAt": "2025-10-29",
+      "url": "https://www.xiaohongshu.com/explore/6901e336000000000303be92",
+      "decision": "include",
+      "grade": "A",
+      "reason": "通过：两江小渡+索道亲历顺序，15r/30元、末班17:00、工作日/周末排队、靠窗预约和机位。"
+    },
+    {
+      "noteId": "6900abf40000000003018129",
+      "title": "重庆版爱乐之城藏不住了，不爬坡打卡攻略",
+      "author": "得意518",
+      "publishedAt": "2025-10-28",
+      "url": "https://www.xiaohongshu.com/explore/6900abf40000000003018129",
+      "decision": "include",
+      "grade": "A",
+      "reason": "通过：夜景公园亲历，3个门、3号门入、上浩4A口、灯光/人流时间、4个拍摄点具体。"
+    },
+    {
+      "noteId": "68fda19d0000000007035fe6",
+      "title": "观音桥那些藏在咔咔角角的美食是真香",
+      "author": "岁岁念～",
+      "publishedAt": "2025-10-26",
+      "url": "https://www.xiaohongshu.com/explore/68fda19d0000000007035fe6",
+      "decision": "include",
+      "grade": "A",
+      "reason": "通过：观音桥早市/小吃/老火锅亲历，9号线8号口、2元麻圆/3元油茶、1元/2元麻辣串、鸭肠8元等。"
+    },
+    {
+      "noteId": "68fc28580000000004021448",
+      "title": "重庆旅游5天4晚费用（超详细版）",
+      "author": "古代掌管金钱的神",
+      "publishedAt": "2025-10-25",
+      "url": "https://www.xiaohongshu.com/explore/68fc28580000000004021448",
+      "decision": "include",
+      "grade": "A",
+      "reason": "通过：两人AA逐日费用明细，机票/酒店/游船/门票金额具体；单位口径不明已标 warnings。"
+    },
+    {
+      "noteId": "68ef38a1000000000301eac1",
+      "title": "只有重庆人才晓得的地道老火锅店‼️",
+      "author": "我是喵苗淼妙喵大神",
+      "publishedAt": "2025-10-15",
+      "url": "https://www.xiaohongshu.com/explore/68ef38a1000000000301eac1",
+      "decision": "include",
+      "grade": "A",
+      "reason": "通过：本地人亲历弓火锅，地址、油碟、藕夹虾滑、最贵19元。"
+    },
+    {
+      "noteId": "68e0b6d900000000040219ac",
+      "title": "一站式打卡山城步道-十八梯！全程下坡路轻松",
+      "author": "小圆球",
+      "publishedAt": "2025-10-04",
+      "url": "https://www.xiaohongshu.com/explore/68e0b6d900000000040219ac",
+      "decision": "include",
+      "grade": "A",
+      "reason": "通过：从上往下走的亲测路线，佳实养老院起点、打车/地铁走法、步道节点、防蚊和购物避坑。"
+    },
+    {
+      "noteId": "68dd11e7000000000300d403",
+      "title": "国庆避堵攻略！武隆3大顶流景区附保姆级行程",
+      "author": "榆子酱",
+      "publishedAt": "2025-10-01",
+      "url": "https://www.xiaohongshu.com/explore/68dd11e7000000000300d403",
+      "decision": "include",
+      "grade": "A",
+      "reason": "通过：武隆2天1夜亲历，14:30/17:00/9点时间、住学府家园、接驳车、午餐、薄外套等细节。"
+    },
+    {
+      "noteId": "68ceb504000000000e020f34",
+      "title": "📸｜重庆•阴天City walk",
+      "author": "松松",
+      "publishedAt": "2025-09-20",
+      "url": "https://www.xiaohongshu.com/explore/68ceb504000000000e020f34",
+      "decision": "include",
+      "grade": "A",
+      "reason": "通过：阴天 citywalk 亲历时间轴，12:10-17:30每站拍照点、糯米团5元只收现金、步数16400、花费80元。"
+    },
+    {
+      "noteId": "68c59313000000001c03041d",
+      "title": "周末特种兵 ｜ 巫山美食二日游🍗😋",
+      "author": "旺旺要减肥",
+      "publishedAt": "2025-09-13",
+      "url": "https://www.xiaohongshu.com/explore/68c59313000000001c03041d",
+      "decision": "include",
+      "grade": "A",
+      "reason": "通过：巫山二日美食亲历，旺盛大酒楼门口/甩一杯/仔仔/开元包子/cash coffee，具体菜和口味。"
+    },
+    {
+      "noteId": "68c0fbb4000000001d00e8f1",
+      "title": "重庆这条citywalk路线🌟真的太好逛啦！！",
+      "author": "垚啊垚",
+      "publishedAt": "2025-09-10",
+      "url": "https://www.xiaohongshu.com/explore/68c0fbb4000000001d00e8f1",
+      "decision": "include",
+      "grade": "A",
+      "reason": "通过：观音桥 citywalk 亲测，6个点位、可拍/免费信息、明确顺序。"
+    },
+    {
+      "noteId": "68b95552000000001d037c8a",
+      "title": "三峡博物馆遛娃|沉浸式感受历史，解锁小惊喜",
+      "author": "高小梓同学",
+      "publishedAt": "2025-09-04",
+      "url": "https://www.xiaohongshu.com/explore/68b95552000000001d037c8a",
+      "decision": "include",
+      "grade": "A",
+      "reason": "通过：亲子亲测，开放时间、预约、交通出口、楼层顺序、免费盖章和暗号玩法具体。"
+    },
+    {
+      "noteId": "68b81cd9000000001c00d44b",
+      "title": "打卡top同款火锅店",
+      "author": "Fruit Tea",
+      "publishedAt": "2025-09-03",
+      "url": "https://www.xiaohongshu.com/explore/68b81cd9000000001c00d44b",
+      "decision": "include",
+      "grade": "A",
+      "reason": "通过：北步园火锅村亲历排队，10:30排号、11:00排03号14:00吃上、90-150分钟、菜价30以下、现打虾滑。"
+    },
+    {
+      "noteId": "68b5c446000000001c011d0f",
+      "title": "思心小镇咖啡馆打卡攻略",
+      "author": "流星花圆-",
+      "publishedAt": "2025-09-02",
+      "url": "https://www.xiaohongshu.com/explore/68b5c446000000001c011d0f",
+      "decision": "include",
+      "grade": "A",
+      "reason": "通过：思心小镇咖啡馆亲历，南开中学西南门/三楼/导航没用、29r饮品、35r松饼、偏甜/虚高评价。"
+    },
+    {
+      "noteId": "68b3200e000000001b031fb0",
+      "title": "走啊，一起打卡重庆景点❗️❗️❗️",
+      "author": "森森爱吃鱼🐟🐟🐟",
+      "publishedAt": "2025-08-31",
+      "url": "https://www.xiaohongshu.com/explore/68b3200e000000001b031fb0",
+      "decision": "include",
+      "grade": "B",
+      "reason": "通过（B）：第一人称忠告，具体到重庆北站、地铁下行扶梯、观音桥住宿、江滩公园拍洪崖洞；未写火锅店名，按规划类收录。"
+    },
+    {
+      "noteId": "68ad82a2000000001c007e1b",
+      "title": "懒人速看！打工人精选黄泥磅地道美食",
+      "author": "网名就六个字！",
+      "publishedAt": "2025-08-26",
+      "url": "https://www.xiaohongshu.com/explore/68ad82a2000000001c007e1b",
+      "decision": "include",
+      "grade": "A",
+      "reason": "通过：第一人称美食日记，11站顺序、订位/排队/外卖差异/第二碗米饭收费等正负细节。"
+    },
+    {
+      "noteId": "696f8d48000000000a02a9b7",
+      "title": "重庆三天两晚攻略，8D山城不绕路全打卡",
+      "author": "陈皮蛋堡",
+      "publishedAt": "2026-01-20",
+      "url": "https://www.xiaohongshu.com/explore/696f8d48000000000a02a9b7",
+      "decision": "candidate",
+      "grade": "B",
+      "reason": "候选B：三天两晚交通/拍照建议具体，但“景点可自行组合”、无逐日安排和第一人称经历，疑似汇编/模板；本批未收。"
+    },
+    {
+      "noteId": "69691bf1000000000a030b96",
+      "title": "避雷解放碑附近的所谓社区老火锅店！！！",
+      "author": "富士山下🗻",
+      "publishedAt": "2026-01-16",
+      "url": "https://www.xiaohongshu.com/explore/69691bf1000000000a030b96",
+      "decision": "candidate",
+      "grade": "B",
+      "reason": "候选B：高质量负面亲历（调料6元/人、价格贵、菜品不新鲜、分量少），但被避雷店名仅出现在话题标签“先干杯后火锅”，正文未点名；保留候选不入册。"
+    },
+    {
+      "noteId": "696480ab000000002103e75d",
+      "title": "解放碑只有本地人才找得到社区火锅（附路线",
+      "author": "卡卡西",
+      "publishedAt": "2026-01-12",
+      "url": "https://www.xiaohongshu.com/explore/696480ab000000002103e75d",
+      "decision": "candidate",
+      "grade": "B",
+      "reason": "候选B：第一人称“吃过很多次”，有凯旋路电梯旁位置、烧卤/耙鸡脚/耙牛肉、拼盘十几r、素菜2r起/荤菜8r起、饭点人多等具体信息；但全文未写店名，无法准确定位，留候选。"
+    },
+    {
+      "noteId": "695c5a06000000002200905f",
+      "title": "解放碑！又被惊艳到的居民楼火锅！王鹤棣同款",
+      "author": "无敌文月",
+      "publishedAt": "2026-01-06",
+      "url": "https://www.xiaohongshu.com/explore/695c5a06000000002200905f",
+      "decision": "candidate",
+      "grade": "B",
+      "reason": "候选B：第一人称解放碑居民楼火锅，含排队20分钟、锅底偏辣、分量不多、价格便宜等细节；但全文未写店名/地址，无法定位，未进 manifest。"
+    },
+    {
+      "noteId": "69525486000000001f00c7c7",
+      "title": "小飞侠❗️肖战重庆同款打卡整理好啦❗️❗️",
+      "author": "财女",
+      "publishedAt": "2025-12-29",
+      "url": "https://www.xiaohongshu.com/explore/69525486000000001f00c7c7",
+      "decision": "candidate",
+      "grade": "B",
+      "reason": "候选B：粉丝整理的肖战同款打卡地和12-1月天气穿搭，含具体地点与温度，但非亲历、无价格/时间细节；本批规划类已有更扎实的亲历帖。"
+    },
+    {
+      "noteId": "68ff444d0000000004020727",
+      "title": "重庆土著整理的大礼堂隐藏打卡机位",
+      "author": "温柔大哥",
+      "publishedAt": "2025-10-27",
+      "url": "https://www.xiaohongshu.com/explore/68ff444d0000000004020727",
+      "decision": "candidate",
+      "grade": "B",
+      "reason": "候选B：有8r门票、三峡博物馆周一闭馆/16:30停止入内/刷身份证等具体信息，但正文仅270字、1张图，标题“隐藏机位”未展开，非亲历。"
+    },
+    {
+      "noteId": "68d75455000000001003c638",
+      "title": "来重庆！！一定要吃的！！！",
+      "author": "Cchen",
+      "publishedAt": "2025-09-27",
+      "url": "https://www.xiaohongshu.com/explore/68d75455000000001003c638",
+      "decision": "candidate",
+      "grade": "B",
+      "reason": "候选B：四家火锅有具体菜品和价格（1.8r/3.8r/5.8r/2元起），但为编号清单、无第一人称经历和地址；本批已有10篇更完整的餐饮亲历，未进 manifest。"
+    },
+    {
+      "noteId": "68c267ee000000001c00637a",
+      "title": "SWU千层之源麦田平替版",
+      "author": "owow",
+      "publishedAt": "2025-09-11",
+      "url": "https://www.xiaohongshu.com/explore/68c267ee000000001c00637a",
+      "decision": "candidate",
+      "grade": "B",
+      "reason": "候选B：西南大学附近千层蛋糕亲历测评，写芒果/奥利奥/芋泥/饼皮口感与包装，但价格和店址在图片（p3p4/p6p7），正文只给“学校资源环境学院旁边的六号门”，信息不完整。"
+    },
+    {
+      "noteId": "6a867c4d000000002701e8f8",
+      "title": "沙坪坝大学生整理4家糊辣壳面馆指南",
+      "author": "清草",
+      "publishedAt": "2026-08-20",
+      "url": "https://www.xiaohongshu.com/explore/6a867c4d000000002701e8f8",
+      "decision": "exclude",
+      "grade": "C",
+      "reason": "疑似软广/水帖：整篇只推荐同一品牌“李糊辣壳面馆”4家分店，只有泛化口感描述，无具体菜品价格和个人经历。"
+    },
+    {
+      "noteId": "6a46287c000000001603ef64",
+      "title": "高精力重庆旅游攻略next level了！",
+      "author": "重庆满分攻略",
+      "publishedAt": "2026-07-02",
+      "url": "https://www.xiaohongshu.com/explore/6a46287c000000001603ef64",
+      "decision": "exclude",
+      "grade": "C",
+      "reason": "疑似营销号软广：作者“重庆满分攻略”，内容为6家餐厅/酒吧的宣传式罗列，无路线、无价格、无具体消费经历。"
+    },
+    {
+      "noteId": "69e6e2f3000000002301f654",
+      "title": "重庆五一旅行攻略，逛古寺赏夜景吃遍山城",
+      "author": "turbo",
+      "publishedAt": "2026-04-21",
+      "url": "https://www.xiaohongshu.com/explore/69e6e2f3000000002301f654",
+      "decision": "exclude",
+      "grade": "C",
+      "reason": "疑似多店软广：正文推荐4家餐馆+白真真首饰店，描述为宣传式好评（“闭眼冲”），无个人消费/价格/排队细节。"
+    },
+    {
+      "noteId": "69e72bae000000002301cd88",
+      "title": "J人对自己做的重庆攻略越看越满意",
+      "author": "我是饼饼🍪",
+      "publishedAt": "2026-04-21",
+      "url": "https://www.xiaohongshu.com/explore/69e72bae000000002301cd88",
+      "decision": "exclude",
+      "grade": "C",
+      "reason": "疑似AI/引流：行前“攻略”而非亲历，7家餐厅描述为统一宣传话术（拒绝预制菜/杨千嬅同款辣椒酱等），无个人体验。"
+    },
+    {
+      "noteId": "69d4cb08000000001b003efd",
+      "title": "重庆📍本地人推荐苍蝇馆子（五一美食攻略）",
+      "author": "爆米花的旅游日记",
+      "publishedAt": "2026-04-07",
+      "url": "https://www.xiaohongshu.com/explore/69d4cb08000000001b003efd",
+      "decision": "exclude",
+      "grade": "C",
+      "reason": "水帖清单：按区列几十家店名，无菜名/价格/排队/个人经历，疑似汇编或引流。"
+    },
+    {
+      "noteId": "69ca38e4000000001a02a3b0",
+      "title": "重庆旅游｜不做攻略＝白来🔥线路+美食直接抄",
+      "author": "山花",
+      "publishedAt": "2026-03-30",
+      "url": "https://www.xiaohongshu.com/explore/69ca38e4000000001a02a3b0",
+      "decision": "exclude",
+      "grade": "C",
+      "reason": "疑似AI/引流模板：标题“不做攻略=白来”、两天路线+8个打卡点+8家店，全是榜单式好评，无价格/排队/个人经历，0评论。"
+    },
+    {
+      "noteId": "697ed941000000001a027615",
+      "title": "重庆三天两晚 | 懒人版旅游攻略（春节版）",
+      "author": "胖虎不胖",
+      "publishedAt": "2026-02-01",
+      "url": "https://www.xiaohongshu.com/explore/697ed941000000001a027615",
+      "decision": "exclude",
+      "grade": "C",
+      "reason": "疑似水帖/模板：三天路线+6家餐厅名，没有价格、菜名、地址、排队或个人经历，无法作为可执行素材。"
+    },
+    {
+      "noteId": "6977662f0000000009039175",
+      "title": "李子坝打卡机位详细路线✅",
+      "author": "是小半～",
+      "publishedAt": "2026-01-26",
+      "url": "https://www.xiaohongshu.com/explore/6977662f0000000009039175",
+      "decision": "exclude",
+      "grade": "C",
+      "reason": "低文本价值：正文只列四个机位名称和三条泛化提醒，具体路线/位置在图片里。"
+    },
+    {
+      "noteId": "6953653e000000001e033e96",
+      "title": "来重庆耍，这6家店🉑别错过啦！",
+      "author": "慕夏之夏",
+      "publishedAt": "2025-12-30",
+      "url": "https://www.xiaohongshu.com/explore/6953653e000000001e033e96",
+      "decision": "exclude",
+      "grade": "C",
+      "reason": "疑似汇编/引流：6家店有地址但只有一句泛化好评，无价格、无第一人称消费经历，像探店推广合集。"
+    },
+    {
+      "noteId": "6950be35000000001e0352cf",
+      "title": "茶园的南川烧烤，来了就不想走了！",
+      "author": "强哥南川烧烤",
+      "publishedAt": "2025-12-28",
+      "url": "https://www.xiaohongshu.com/explore/6950be35000000001e0352cf",
+      "decision": "exclude",
+      "grade": "C",
+      "reason": "商家自荐：作者昵称“强哥南川烧烤”与推荐摊位同名，正文是菜品宣传文案，不能作为独立第三方素材。"
+    },
+    {
+      "noteId": "694d04a1000000001f00fac7",
+      "title": "人生建议：离开重庆前吃一次江景火锅！！",
+      "author": "晓燕",
+      "publishedAt": "2025-12-25",
+      "url": "https://www.xiaohongshu.com/explore/694d04a1000000001f00fac7",
+      "decision": "exclude",
+      "grade": "C",
+      "reason": "疑似探店软广：标题“人生建议”、话题标签直接带“大刀张鲜毛肚火锅”，正文不写店名但菜品/靠窗位/交通描述像门店推广。"
+    },
+    {
+      "noteId": "69490e5d000000001e009d1a",
+      "title": "大学生酒店测评之重庆第二篇",
+      "author": "CC",
+      "publishedAt": "2025-12-22",
+      "url": "https://www.xiaohongshu.com/explore/69490e5d000000001e009d1a",
+      "decision": "exclude",
+      "grade": "C",
+      "reason": "软广：帖主自述“嘉奈酒店的邀请试睡活动”，价格/设施/体验均带推广属性。"
+    },
+    {
+      "noteId": "693b895e0000000019024405",
+      "title": "📍重庆解放碑|两天一夜逛吃住宿攻略",
+      "author": "一起抄作业",
+      "publishedAt": "2025-12-12",
+      "url": "https://www.xiaohongshu.com/explore/693b895e0000000019024405",
+      "decision": "exclude",
+      "grade": "C",
+      "reason": "明确引流：文末两次让看图7的“优惠教程”，并推荐两家民宿，属于住宿团购/优惠导流；路线虽具体但不收。"
+    },
+    {
+      "noteId": "693a7b83000000001f00952e",
+      "title": "J人整理的重庆三日旅游攻略（附路线指路",
+      "author": "鱼乾姐姐",
+      "publishedAt": "2025-12-11",
+      "url": "https://www.xiaohongshu.com/explore/693a7b83000000001f00952e",
+      "decision": "exclude",
+      "grade": "C",
+      "reason": "低文本价值：只给三天路线，明确说“爱吃的馆子放在图片上”，正文无餐厅细节。"
+    },
+    {
+      "noteId": "69200d91000000000d00f339",
+      "title": "重庆美食攻略（超全）绝对不踩雷合集",
+      "author": "unico糖霜",
+      "publishedAt": "2025-11-21",
+      "url": "https://www.xiaohongshu.com/explore/69200d91000000000d00f339",
+      "decision": "exclude",
+      "grade": "C",
+      "reason": "低文本价值：正文说具体店铺和打卡点在图7、图8，文字只有概括和住宿建议，无法从正文提取店铺细节。"
+    },
+    {
+      "noteId": "6908798e00000000030373f5",
+      "title": "重庆三天两晚超详细版攻略！！附美食推荐",
+      "author": "重庆满分攻略",
+      "publishedAt": "2025-11-03",
+      "url": "https://www.xiaohongshu.com/explore/6908798e00000000030373f5",
+      "decision": "exclude",
+      "grade": "C",
+      "reason": "疑似营销号/软广：作者“重庆满分攻略”，正文夹带暹罗之屿泰式按摩“泰国技师/免费自助泰餐”推广，路线和美食为模板清单。"
+    },
+    {
+      "noteId": "6908baa80000000004015afc",
+      "title": "📷解放碑必打卡！百年建筑里吃法甜喝咖啡☕",
+      "author": "傲娇小圆脸",
+      "publishedAt": "2025-11-03",
+      "url": "https://www.xiaohongshu.com/explore/6908baa80000000004015afc",
+      "decision": "exclude",
+      "grade": "C",
+      "reason": "疑似品牌探店软广：大量品牌历史/创始人/联名介绍（ANGELINA、WHATEVER COFFEE、吴彦祖），更像门店宣传而非个人真实行程。"
+    },
+    {
+      "noteId": "6906d3a800000000040037ec",
+      "title": "重庆美食1️⃣6️⃣家合集（超全攻略！！）",
+      "author": "爱吃🐟的🐱",
+      "publishedAt": "2025-11-02",
+      "url": "https://www.xiaohongshu.com/explore/6906d3a800000000040037ec",
+      "decision": "exclude",
+      "grade": "C",
+      "reason": "水帖清单：16家店只有店名，无菜名/价格/体验细节。"
+    },
+    {
+      "noteId": "68db63980000000003035f02",
+      "title": "《重庆1949》不踩雷！选座+购票全攻略速藏",
+      "author": "重庆羽行旅游",
+      "publishedAt": "2025-09-30",
+      "url": "https://www.xiaohongshu.com/explore/68db63980000000003035f02",
+      "decision": "exclude",
+      "grade": "C",
+      "reason": "疑似旅行社/营销号引流：作者“重庆羽行旅游”，正文是选座购票攻略但无票价、无个人观演经历，含旅游专线T003等导流信息。"
+    },
+    {
+      "noteId": "68cf51150000000012022c7e",
+      "title": "重庆美食主城九区大合集...封神清单",
+      "author": "小渝佩果",
+      "publishedAt": "2025-09-21",
+      "url": "https://www.xiaohongshu.com/explore/68cf51150000000012022c7e",
+      "decision": "exclude",
+      "grade": "C",
+      "reason": "水帖清单：主城九区只列餐厅名，无推荐菜、价格、地址或体验细节。"
+    },
+    {
+      "noteId": "68cd52b2000000000702a965",
+      "title": "重庆这6大美食街直接闭眼冲！（土著版）",
+      "author": "山城橘妹儿（小导）",
+      "publishedAt": "2025-09-19",
+      "url": "https://www.xiaohongshu.com/explore/68cd52b2000000000702a965",
+      "decision": "exclude",
+      "grade": "C",
+      "reason": "水帖清单：6条美食街只有泛泛评价，无具体店名、菜名、价格或排队信息。"
+    },
+    {
+      "noteId": "68c80bac000000001b03583c",
+      "title": "手写重庆旅游攻略📝本地人看了都点赞‼️",
+      "author": "脆皮又曲奇",
+      "publishedAt": "2025-09-15",
+      "url": "https://www.xiaohongshu.com/explore/68c80bac000000001b03583c",
+      "decision": "exclude",
+      "grade": "C",
+      "reason": "水帖/汇编：地铁沿线景点、住宿区域、夜景地点三张清单，无第一人称经历、无价格/时间/排队等可执行细节。"
+    },
+    {
+      "noteId": "68b7c1ca000000001d023bc9",
+      "title": "说是重庆火锅届的扛把子，别不信！",
+      "author": "即行IIING",
+      "publishedAt": "2025-09-03",
+      "url": "https://www.xiaohongshu.com/explore/68b7c1ca000000001d023bc9",
+      "decision": "exclude",
+      "grade": "C",
+      "reason": "疑似探店软广：“100家探店计划”，正文给团购价、跨品牌推荐（重庆无二家串串、当季水果冰茶团购2.8元），店名只在话题标签。"
+    },
+    {
+      "noteId": "68b69c39000000001c0076ab",
+      "title": "My strategy has reached the next level！",
+      "author": "渝礼山叙",
+      "publishedAt": "2025-09-02",
+      "url": "https://www.xiaohongshu.com/explore/68b69c39000000001c0076ab",
+      "decision": "exclude",
+      "grade": "C",
+      "reason": "疑似模板/水帖：三天路线为英文通用路线，只有穿鞋/不走导航直线等泛化注意事项，无价格、排队、地址等亲历细节。"
+    }
+  ]
+}

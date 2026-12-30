@@ -1,0 +1,576 @@
+{
+  "schemaVersion": 1,
+  "noteId": "6980723e00000000220398e4",
+  "url": "https://www.xiaohongshu.com/explore/6980723e00000000220398e4",
+  "city": {
+    "name": "重庆",
+    "adminCode": "500000"
+  },
+  "title": "重庆4天3晚J人攻略完整版",
+  "author": "诺叽",
+  "publishedAt": "2026-02-02",
+  "capturedAt": "2026-12-31",
+  "category": [
+    "route",
+    "spot",
+    "food",
+    "planning"
+  ],
+  "tags": [
+    "重逢便是庆",
+    "走过的城市",
+    "山城的浪漫至死不渝",
+    "重庆",
+    "重庆旅游打卡",
+    "重庆旅行攻略",
+    "重庆景点",
+    "特种兵重庆"
+  ],
+  "stats": {
+    "liked": 4613,
+    "collected": 4553,
+    "commented": 76,
+    "capturedAt": "2026-12-31"
+  },
+  "summary": "帖主分享四天三晚行程：第一天解放碑、洪崖洞、千厮门大桥与大剧院江滩公园看夜景；第二天罗汉寺、两江小渡、弹子石码头、龙门浩与下浩里；第三天鹅岭公园、鹅岭二厂、李子坝、三峡博物馆、人民大礼堂、北仓与观音桥；第四天魁星楼、山城步道、十八梯。文中还写到洪崖洞和千厮门大桥的亮灯时间、两江小渡票价、无人机表演观看点和住宿建议。",
+  "content": "Day1.\n解放碑  ➞  洪崖洞➞  千厮门大桥➞ 大剧院江滩公园（看夜景）\n洪崖洞亮灯时间18:00-23:00；\n千厮门大桥亮灯时间19:30-21:30\n（一路上有很多人拉着拍照，注意甄别容易踩雷。\n吃 ：春红火锅⭐⭐️⭐️⭐️⭐️\n\t\nDay2.\n早起逛罗汉寺\n吃：老甘家⭐️⭐️⭐️⭐️⭐️\n下午：两江小渡（15元/人单程，上船后可以升舱上三层平台拍照，很值得，非常美）--弹子石码头→龙门浩老街→下浩里\n（吃：袁妈红豆汤⭐️⭐️⭐️）\n周六晚8:30无人机表演\n（最佳观看点位是：长嘉购物公园4楼观景台）无人机表演时长大概是20分钟左右\n\t\nDay3.\n鹅岭公园一鹅岭二厂（有很多小店，里面的物品都很精美，值得淘一淘好物）\n一李子坝（吃轻轨！导航“北滨壹号活鱼馆\"）一三峡博物馆--人民大礼堂一\n北仓文创园一观音桥（观音桥好吃街）\n吃：联防食店⭐️⭐️\n\t\nDay4.\n魁星楼（导航“高盛创富中心”，旁边有个亚朵酒店大厦直接上电梯就可以到22楼。）\n\t\n山城步道\n（打车定位“佳实养老院”）一路下坡--十八梯（打车“十八梯传统风貌区”）\n吃：老甘家⭐️⭐️⭐️⭐️⭐️\n\t\n住宿：三晚都住在解放碑，去哪都近，楼下吃喝全有，很方便。\n#重逢便是庆[话题]# #走过的城市[话题]# #山城的浪漫至死不渝[话题]# #重庆[话题]# #重庆旅游打卡[话题]# #重庆旅行攻略[话题]# #重庆景点[话题]# #特种兵重庆[话题]#",
+  "route": {
+    "days": 4,
+    "nights": 3,
+    "pace": "适中",
+    "items": [
+      {
+        "day": 1,
+        "time": null,
+        "name": "解放碑",
+        "district": null,
+        "transit": null,
+        "minutes": null,
+        "reservation": null,
+        "tips": null,
+        "quote": "解放碑  ➞  洪崖洞➞  千厮门大桥➞ 大剧院江滩公园（看夜景）"
+      },
+      {
+        "day": 1,
+        "time": null,
+        "name": "洪崖洞",
+        "district": null,
+        "transit": null,
+        "minutes": null,
+        "reservation": null,
+        "tips": "亮灯时间 18:00-23:00（帖主说法）",
+        "quote": "洪崖洞亮灯时间18:00-23:00；"
+      },
+      {
+        "day": 1,
+        "time": null,
+        "name": "千厮门大桥",
+        "district": null,
+        "transit": null,
+        "minutes": null,
+        "reservation": null,
+        "tips": "亮灯时间 19:30-21:30（帖主说法）",
+        "quote": "千厮门大桥亮灯时间19:30-21:30"
+      },
+      {
+        "day": 1,
+        "time": null,
+        "name": "大剧院江滩公园",
+        "district": null,
+        "transit": null,
+        "minutes": null,
+        "reservation": null,
+        "tips": "帖主安排在此看夜景",
+        "quote": "大剧院江滩公园（看夜景）"
+      },
+      {
+        "day": 2,
+        "time": null,
+        "name": "罗汉寺",
+        "district": null,
+        "transit": null,
+        "minutes": null,
+        "reservation": null,
+        "tips": null,
+        "quote": "早起逛罗汉寺"
+      },
+      {
+        "day": 2,
+        "time": null,
+        "name": "两江小渡",
+        "district": null,
+        "transit": null,
+        "minutes": null,
+        "reservation": null,
+        "tips": "15 元/人单程；上船后可升舱上三层平台拍照",
+        "quote": "下午：两江小渡（15元/人单程，上船后可以升舱上三层平台拍照，很值得，非常美）--弹子石码头→龙门浩老街→下浩里"
+      },
+      {
+        "day": 2,
+        "time": null,
+        "name": "弹子石码头",
+        "district": null,
+        "transit": null,
+        "minutes": null,
+        "reservation": null,
+        "tips": null,
+        "quote": "弹子石码头→龙门浩老街→下浩里"
+      },
+      {
+        "day": 2,
+        "time": null,
+        "name": "龙门浩老街",
+        "district": null,
+        "transit": null,
+        "minutes": null,
+        "reservation": null,
+        "tips": null,
+        "quote": "弹子石码头→龙门浩老街→下浩里"
+      },
+      {
+        "day": 2,
+        "time": null,
+        "name": "下浩里",
+        "district": null,
+        "transit": null,
+        "minutes": null,
+        "reservation": null,
+        "tips": null,
+        "quote": "弹子石码头→龙门浩老街→下浩里"
+      },
+      {
+        "day": 3,
+        "time": null,
+        "name": "鹅岭公园",
+        "district": null,
+        "transit": null,
+        "minutes": null,
+        "reservation": null,
+        "tips": null,
+        "quote": "鹅岭公园一鹅岭二厂（有很多小店，里面的物品都很精美，值得淘一淘好物）"
+      },
+      {
+        "day": 3,
+        "time": null,
+        "name": "鹅岭二厂",
+        "district": null,
+        "transit": null,
+        "minutes": null,
+        "reservation": null,
+        "tips": "有很多小店，物品精美，可以淘好物",
+        "quote": "鹅岭公园一鹅岭二厂（有很多小店，里面的物品都很精美，值得淘一淘好物）"
+      },
+      {
+        "day": 3,
+        "time": null,
+        "name": "李子坝",
+        "district": null,
+        "transit": null,
+        "minutes": null,
+        "reservation": null,
+        "tips": "看轻轨，导航“北滨壹号活鱼馆”",
+        "quote": "一李子坝（吃轻轨！导航“北滨壹号活鱼馆\"）一三峡博物馆--人民大礼堂一"
+      },
+      {
+        "day": 3,
+        "time": null,
+        "name": "三峡博物馆",
+        "district": null,
+        "transit": null,
+        "minutes": null,
+        "reservation": null,
+        "tips": null,
+        "quote": "一李子坝（吃轻轨！导航“北滨壹号活鱼馆\"）一三峡博物馆--人民大礼堂一"
+      },
+      {
+        "day": 3,
+        "time": null,
+        "name": "人民大礼堂",
+        "district": null,
+        "transit": null,
+        "minutes": null,
+        "reservation": null,
+        "tips": null,
+        "quote": "一李子坝（吃轻轨！导航“北滨壹号活鱼馆\"）一三峡博物馆--人民大礼堂一"
+      },
+      {
+        "day": 3,
+        "time": null,
+        "name": "北仓文创园",
+        "district": null,
+        "transit": null,
+        "minutes": null,
+        "reservation": null,
+        "tips": null,
+        "quote": "北仓文创园一观音桥（观音桥好吃街）"
+      },
+      {
+        "day": 3,
+        "time": null,
+        "name": "观音桥（观音桥好吃街）",
+        "district": null,
+        "transit": null,
+        "minutes": null,
+        "reservation": null,
+        "tips": null,
+        "quote": "北仓文创园一观音桥（观音桥好吃街）"
+      },
+      {
+        "day": 4,
+        "time": null,
+        "name": "魁星楼",
+        "district": null,
+        "transit": null,
+        "minutes": null,
+        "reservation": null,
+        "tips": "导航“高盛创富中心”，旁边亚朵酒店大厦直接上电梯可到 22 楼",
+        "quote": "魁星楼（导航“高盛创富中心”，旁边有个亚朵酒店大厦直接上电梯就可以到22楼。）"
+      },
+      {
+        "day": 4,
+        "time": null,
+        "name": "山城步道",
+        "district": null,
+        "transit": null,
+        "minutes": null,
+        "reservation": null,
+        "tips": null,
+        "quote": "山城步道"
+      },
+      {
+        "day": 4,
+        "time": null,
+        "name": "十八梯",
+        "district": null,
+        "transit": null,
+        "minutes": null,
+        "reservation": null,
+        "tips": "从山城步道一路下坡到十八梯；打车定位“十八梯传统风貌区”",
+        "quote": "（打车定位“佳实养老院”）一路下坡--十八梯（打车“十八梯传统风貌区”）"
+      }
+    ]
+  },
+  "spots": [
+    {
+      "name": "洪崖洞",
+      "district": null,
+      "ticket": null,
+      "hours": "18:00-23:00 亮灯（帖主说法）",
+      "reservation": null,
+      "durationMinutes": null,
+      "tips": [
+        "亮灯时间 18:00-23:00（帖主说法）"
+      ],
+      "quotes": [
+        "洪崖洞亮灯时间18:00-23:00；"
+      ]
+    },
+    {
+      "name": "千厮门大桥",
+      "district": null,
+      "ticket": null,
+      "hours": "19:30-21:30 亮灯（帖主说法）",
+      "reservation": null,
+      "durationMinutes": null,
+      "tips": [
+        "亮灯时间 19:30-21:30（帖主说法）"
+      ],
+      "quotes": [
+        "千厮门大桥亮灯时间19:30-21:30"
+      ]
+    },
+    {
+      "name": "两江小渡",
+      "district": null,
+      "ticket": "15 元/人单程（帖主说法）",
+      "hours": null,
+      "reservation": null,
+      "durationMinutes": null,
+      "tips": [
+        "上船后可升舱上三层平台拍照"
+      ],
+      "quotes": [
+        "下午：两江小渡（15元/人单程，上船后可以升舱上三层平台拍照，很值得，非常美）--弹子石码头→龙门浩老街→下浩里"
+      ]
+    },
+    {
+      "name": "魁星楼",
+      "district": null,
+      "ticket": null,
+      "hours": null,
+      "reservation": null,
+      "durationMinutes": null,
+      "tips": [
+        "导航“高盛创富中心”，旁边亚朵酒店大厦直接上电梯可到 22 楼"
+      ],
+      "quotes": [
+        "魁星楼（导航“高盛创富中心”，旁边有个亚朵酒店大厦直接上电梯就可以到22楼。）"
+      ]
+    }
+  ],
+  "foods": [
+    {
+      "name": "春红火锅",
+      "district": null,
+      "dishes": [],
+      "price": null,
+      "tips": [],
+      "quotes": [
+        "吃 ：春红火锅⭐⭐️⭐️⭐️⭐️"
+      ]
+    },
+    {
+      "name": "老甘家",
+      "district": null,
+      "dishes": [],
+      "price": null,
+      "tips": [],
+      "quotes": [
+        "吃：老甘家⭐️⭐️⭐️⭐️⭐️"
+      ]
+    },
+    {
+      "name": "袁妈红豆汤",
+      "district": null,
+      "dishes": [],
+      "price": null,
+      "tips": [],
+      "quotes": [
+        "（吃：袁妈红豆汤⭐️⭐️⭐️）"
+      ]
+    },
+    {
+      "name": "联防食店",
+      "district": null,
+      "dishes": [],
+      "price": null,
+      "tips": [],
+      "quotes": [
+        "吃：联防食店⭐️⭐️"
+      ]
+    }
+  ],
+  "planning": [
+    {
+      "topic": "住宿",
+      "advice": "帖主三晚都住在解放碑，认为去哪都近，楼下吃喝齐全。",
+      "quotes": [
+        "住宿：三晚都住在解放碑，去哪都近，楼下吃喝全有，很方便。"
+      ]
+    },
+    {
+      "topic": "夜间活动",
+      "advice": "帖主写到周六晚 8:30 有无人机表演，最佳观看点位是长嘉购物公园 4 楼观景台，表演时长约 20 分钟。",
+      "quotes": [
+        "周六晚8:30无人机表演",
+        "（最佳观看点位是：长嘉购物公园4楼观景台）无人机表演时长大概是20分钟左右"
+      ]
+    },
+    {
+      "topic": "交通",
+      "advice": "从山城步道到十八梯，帖主建议打车定位“佳实养老院”，一路下坡。",
+      "quotes": [
+        "（打车定位“佳实养老院”）一路下坡--十八梯（打车“十八梯传统风貌区”）"
+      ]
+    }
+  ],
+  "warnings": [
+    "亮灯时间、无人机表演、两江小渡票价均为帖主当次行程说法，未核实官方安排，可能随季节或活动调整。",
+    "无人机表演具体日期、频次未在正文写明，不能据此确定每天都有。",
+    "正文、互动数与发布时间为 2026-12-31 采集时页面快照，互动数据可能变化。",
+    "价格、门票、开放时间、预约方式等均为帖主个人说法，未以官方公告核实，出行前请复核。",
+    "距采集已约 11 个月，信息可能已过期。"
+  ],
+  "quotes": [
+    {
+      "field": "route.items[0].quote",
+      "text": "解放碑  ➞  洪崖洞➞  千厮门大桥➞ 大剧院江滩公园（看夜景）"
+    },
+    {
+      "field": "route.items[1].quote",
+      "text": "洪崖洞亮灯时间18:00-23:00；"
+    },
+    {
+      "field": "route.items[2].quote",
+      "text": "千厮门大桥亮灯时间19:30-21:30"
+    },
+    {
+      "field": "route.items[3].quote",
+      "text": "大剧院江滩公园（看夜景）"
+    },
+    {
+      "field": "route.items[4].quote",
+      "text": "早起逛罗汉寺"
+    },
+    {
+      "field": "route.items[5].quote",
+      "text": "下午：两江小渡（15元/人单程，上船后可以升舱上三层平台拍照，很值得，非常美）--弹子石码头→龙门浩老街→下浩里"
+    },
+    {
+      "field": "route.items[6].quote",
+      "text": "弹子石码头→龙门浩老街→下浩里"
+    },
+    {
+      "field": "route.items[7].quote",
+      "text": "弹子石码头→龙门浩老街→下浩里"
+    },
+    {
+      "field": "route.items[8].quote",
+      "text": "弹子石码头→龙门浩老街→下浩里"
+    },
+    {
+      "field": "route.items[9].quote",
+      "text": "鹅岭公园一鹅岭二厂（有很多小店，里面的物品都很精美，值得淘一淘好物）"
+    },
+    {
+      "field": "route.items[10].quote",
+      "text": "鹅岭公园一鹅岭二厂（有很多小店，里面的物品都很精美，值得淘一淘好物）"
+    },
+    {
+      "field": "route.items[11].quote",
+      "text": "一李子坝（吃轻轨！导航“北滨壹号活鱼馆\"）一三峡博物馆--人民大礼堂一"
+    },
+    {
+      "field": "route.items[12].quote",
+      "text": "一李子坝（吃轻轨！导航“北滨壹号活鱼馆\"）一三峡博物馆--人民大礼堂一"
+    },
+    {
+      "field": "route.items[13].quote",
+      "text": "一李子坝（吃轻轨！导航“北滨壹号活鱼馆\"）一三峡博物馆--人民大礼堂一"
+    },
+    {
+      "field": "route.items[14].quote",
+      "text": "北仓文创园一观音桥（观音桥好吃街）"
+    },
+    {
+      "field": "route.items[15].quote",
+      "text": "北仓文创园一观音桥（观音桥好吃街）"
+    },
+    {
+      "field": "route.items[16].quote",
+      "text": "魁星楼（导航“高盛创富中心”，旁边有个亚朵酒店大厦直接上电梯就可以到22楼。）"
+    },
+    {
+      "field": "route.items[17].quote",
+      "text": "山城步道"
+    },
+    {
+      "field": "route.items[18].quote",
+      "text": "（打车定位“佳实养老院”）一路下坡--十八梯（打车“十八梯传统风貌区”）"
+    },
+    {
+      "field": "spots[0].quotes[0]",
+      "text": "洪崖洞亮灯时间18:00-23:00；"
+    },
+    {
+      "field": "spots[1].quotes[0]",
+      "text": "千厮门大桥亮灯时间19:30-21:30"
+    },
+    {
+      "field": "spots[2].quotes[0]",
+      "text": "下午：两江小渡（15元/人单程，上船后可以升舱上三层平台拍照，很值得，非常美）--弹子石码头→龙门浩老街→下浩里"
+    },
+    {
+      "field": "spots[3].quotes[0]",
+      "text": "魁星楼（导航“高盛创富中心”，旁边有个亚朵酒店大厦直接上电梯就可以到22楼。）"
+    },
+    {
+      "field": "foods[0].quotes[0]",
+      "text": "吃 ：春红火锅⭐⭐️⭐️⭐️⭐️"
+    },
+    {
+      "field": "foods[1].quotes[0]",
+      "text": "吃：老甘家⭐️⭐️⭐️⭐️⭐️"
+    },
+    {
+      "field": "foods[2].quotes[0]",
+      "text": "（吃：袁妈红豆汤⭐️⭐️⭐️）"
+    },
+    {
+      "field": "foods[3].quotes[0]",
+      "text": "吃：联防食店⭐️⭐️"
+    },
+    {
+      "field": "planning[0].quotes[0]",
+      "text": "住宿：三晚都住在解放碑，去哪都近，楼下吃喝全有，很方便。"
+    },
+    {
+      "field": "planning[1].quotes[0]",
+      "text": "周六晚8:30无人机表演"
+    },
+    {
+      "field": "planning[1].quotes[1]",
+      "text": "（最佳观看点位是：长嘉购物公园4楼观景台）无人机表演时长大概是20分钟左右"
+    },
+    {
+      "field": "planning[2].quotes[0]",
+      "text": "（打车定位“佳实养老院”）一路下坡--十八梯（打车“十八梯传统风貌区”）"
+    }
+  ],
+  "images": [
+    {
+      "url": "http://sns-webpic-qc.xhscdn.com/202612310156/31545fba20b1f682f4ff3e20b759c598/1040g2sg31s3360a94i505ormttjp2p4hd06cq70!nd_dft_wlteh_webp_3",
+      "local": null
+    },
+    {
+      "url": "http://sns-webpic-qc.xhscdn.com/202612310156/d33811ec55a13137ecacadb106439da0/1040g2sg31s345jbs4ca05ormttjp2p4hvdkntfg!nd_dft_wlteh_webp_3",
+      "local": null
+    },
+    {
+      "url": "http://sns-webpic-qc.xhscdn.com/202612310156/3aed57a1c092b5d4cd3b6e6d3c8b3941/1040g2sg31s3360a94i3g5ormttjp2p4h9aaq3bg!nd_dft_wgth_webp_3",
+      "local": null
+    },
+    {
+      "url": "http://sns-webpic-qc.xhscdn.com/202612310156/5ac51a8e599a6cbc4a94d35a0287a4d2/1040g2sg31s345jbs4ccg5ormttjp2p4h3hlmbjg!nd_dft_wlteh_webp_3",
+      "local": null
+    },
+    {
+      "url": "http://sns-webpic-qc.xhscdn.com/202612310156/4caf5af1caa09c59caab711ef23d0df5/1040g2sg31s345jbs4cd05ormttjp2p4h8erq4ig!nd_dft_wlteh_webp_3",
+      "local": null
+    },
+    {
+      "url": "http://sns-webpic-qc.xhscdn.com/202612310156/56f30502434f48b48767524450fa741f/1040g2sg31s345jbs4cdg5ormttjp2p4hjs7toqo!nd_dft_wlteh_webp_3",
+      "local": null
+    },
+    {
+      "url": "http://sns-webpic-qc.xhscdn.com/202612310156/e944fc3494252c7cf407ddb4cb5cdb1d/1040g2sg31s345jajkoqg5ormttjp2p4hg909qtg!nd_dft_wlteh_webp_3",
+      "local": null
+    },
+    {
+      "url": "http://sns-webpic-qc.xhscdn.com/202612310156/c3c171ab3662039f3a112a0ae93d8478/1040g2sg31s345j8o4udg5ormttjp2p4hohmds5g!nd_dft_wlteh_webp_3",
+      "local": null
+    },
+    {
+      "url": "http://sns-webpic-qc.xhscdn.com/202612310156/44b91bf70b861101652137e106aa9cb1/1040g2sg31s3360a94i005ormttjp2p4h2trd5vg!nd_dft_wgth_webp_3",
+      "local": null
+    },
+    {
+      "url": "http://sns-webpic-qc.xhscdn.com/202612310156/dd90dbdbf1143aa07e52418efa36a6c0/1040g2sg31s3360a94i0g5ormttjp2p4heqaar00!nd_dft_wlteh_webp_3",
+      "local": null
+    },
+    {
+      "url": "http://sns-webpic-qc.xhscdn.com/202612310156/6e05272ba091f2da9e7195128dd1d163/1040g2sg31s3360a94i405ormttjp2p4hplhhjug!nd_dft_wlteh_webp_3",
+      "local": null
+    },
+    {
+      "url": "http://sns-webpic-qc.xhscdn.com/202612310156/6b6d0d94aaabb05bc9e4d3f146ff00ae/1040g2sg31s3360a94i105ormttjp2p4htcof2r8!nd_dft_wlteh_webp_3",
+      "local": null
+    },
+    {
+      "url": "http://sns-webpic-qc.xhscdn.com/202612310156/787abfe99caf5fbf95657d4c4c3bab11/1040g2sg31s3360a94i4g5ormttjp2p4hkqbkvhg!nd_dft_wgth_webp_3",
+      "local": null
+    },
+    {
+      "url": "http://sns-webpic-qc.xhscdn.com/202612310156/da425ad4e3648bdecd465b128b38bb10/1040g2sg31s3360a94i205ormttjp2p4h6ubpnng!nd_dft_wlteh_webp_3",
+      "local": null
+    },
+    {
+      "url": "http://sns-webpic-qc.xhscdn.com/202612310156/45ca48602e76723dc8289c617c908190/1040g2sg31s3360a94i2g5ormttjp2p4hrdn1vs8!nd_dft_wgth_webp_3",
+      "local": null
+    },
+    {
+      "url": "http://sns-webpic-qc.xhscdn.com/202612310156/699894e35684c6419b9aa0c69ca5b94a/1040g2sg31s3360a94i305ormttjp2p4h7lkgg10!nd_dft_wlteh_webp_3",
+      "local": null
+    }
+  ]
+}

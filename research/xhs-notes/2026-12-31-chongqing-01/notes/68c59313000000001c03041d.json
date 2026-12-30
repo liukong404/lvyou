@@ -1,0 +1,237 @@
+{
+  "schemaVersion": 1,
+  "noteId": "68c59313000000001c03041d",
+  "url": "https://www.xiaohongshu.com/explore/68c59313000000001c03041d",
+  "city": {
+    "name": "重庆",
+    "adminCode": "500000"
+  },
+  "title": "周末特种兵 ｜ 巫山美食二日游🍗😋",
+  "author": "旺旺要减肥",
+  "publishedAt": "2025-09-13",
+  "capturedAt": "2026-12-31",
+  "category": [
+    "food",
+    "planning"
+  ],
+  "tags": [
+    "跟着本地人吃喝",
+    "本地人带你吃",
+    "美食特种兵",
+    "小县城美食",
+    "跟着吃货不踩雷系列",
+    "我是旅游吃喝特种兵",
+    "巫山",
+    "换个地方吃吃吃",
+    "本地人推荐美食"
+  ],
+  "stats": {
+    "liked": 293,
+    "collected": 294,
+    "commented": 74,
+    "capturedAt": "2026-12-31"
+  },
+  "summary": "帖主从重庆坐高铁2小时到巫山县，记录二日美食：旺盛大酒楼门口的臭豆腐和铁板洋芋（来了七次才吃上，暑假休息两个月，推荐酱香味）；甩一杯铁板烧（建议中午去，很下饭）；仔仔铁板鱼（泡椒蒜蓉混合味，鱼泡好吃）；开元包子（包菜包和土豆包推荐，11:00关门，早点去）；cash coffee（以自家狗狗命名，小狗可rua、脾气稳定，推荐苹果流沙冰美式）。",
+  "content": "[啤酒R][色色R]重庆高铁🚄2小时直达巫山县\n\t\n1: 导航巫山旺盛大酒楼 门口就是臭豆腐and铁板洋芋🥔\n来了七次 终于吃上了 （因为暑假要休息两个月）[哭惹R]\n推荐酱香味 裹满酱汁儿儿 回味到晚上…[色色R][耶R]\n\t\n2:甩一杯铁板烧 建议中午去吃 太下饭了 妈啊～ [色色R]\n\t\n3:仔仔铁板鱼 [飞吻R]泡椒蒜蓉混合味 鱼泡煮在里面炒鸡好吃\n\t\n4:开元包子，包菜包和土豆包推荐，11:00关门早点去。一口入魂瞌睡都没有哈哈哈哈哈[笑哭R]\n\t\n5:cash coffee 自家狗狗命名的咖啡店  小狗随便rua～ 脾气很稳定～ 推荐苹果流沙冰美式[咖啡R]\n\t\n[咖啡R]#跟着本地人吃喝[话题]# #本地人带你吃[话题]# #美食特种兵[话题]# #小县城美食[话题]# #跟着吃货不踩雷系列[话题]# #我是旅游吃喝特种兵[话题]# #巫山[话题]##换个地方吃吃吃[话题]# #本地人推荐美食[话题]#\n#我是旅游吃喝特种兵[话题]#",
+  "route": null,
+  "spots": [],
+  "foods": [
+    {
+      "name": "旺盛大酒楼门口臭豆腐与铁板洋芋",
+      "district": "巫山县",
+      "dishes": [
+        "臭豆腐",
+        "铁板洋芋"
+      ],
+      "price": null,
+      "tips": [
+        "导航巫山旺盛大酒楼，门口就是",
+        "帖主来了七次才吃上，因为暑假要休息两个月",
+        "推荐酱香味，裹满酱汁，回味到晚上"
+      ],
+      "quotes": [
+        "1: 导航巫山旺盛大酒楼 门口就是臭豆腐and铁板洋芋🥔",
+        "来了七次 终于吃上了 （因为暑假要休息两个月）[哭惹R]",
+        "推荐酱香味 裹满酱汁儿儿 回味到晚上…[色色R][耶R]"
+      ]
+    },
+    {
+      "name": "甩一杯铁板烧",
+      "district": "巫山县",
+      "dishes": [
+        "铁板烧"
+      ],
+      "price": null,
+      "tips": [
+        "建议中午去吃",
+        "很下饭"
+      ],
+      "quotes": [
+        "2:甩一杯铁板烧 建议中午去吃 太下饭了 妈啊～ [色色R]"
+      ]
+    },
+    {
+      "name": "仔仔铁板鱼",
+      "district": "巫山县",
+      "dishes": [
+        "铁板鱼",
+        "鱼泡"
+      ],
+      "price": null,
+      "tips": [
+        "泡椒蒜蓉混合味",
+        "鱼泡煮在里面好吃"
+      ],
+      "quotes": [
+        "3:仔仔铁板鱼 [飞吻R]泡椒蒜蓉混合味 鱼泡煮在里面炒鸡好吃"
+      ]
+    },
+    {
+      "name": "开元包子",
+      "district": "巫山县",
+      "dishes": [
+        "包菜包",
+        "土豆包"
+      ],
+      "price": null,
+      "tips": [
+        "推荐包菜包和土豆包",
+        "11:00关门，早点去"
+      ],
+      "quotes": [
+        "4:开元包子，包菜包和土豆包推荐，11:00关门早点去。一口入魂瞌睡都没有哈哈哈哈哈[笑哭R]"
+      ]
+    },
+    {
+      "name": "cash coffee",
+      "district": "巫山县",
+      "dishes": [
+        "苹果流沙冰美式"
+      ],
+      "price": null,
+      "tips": [
+        "以自家狗狗命名，小狗随便rua、脾气稳定",
+        "推荐苹果流沙冰美式"
+      ],
+      "quotes": [
+        "5:cash coffee 自家狗狗命名的咖啡店  小狗随便rua～ 脾气很稳定～ 推荐苹果流沙冰美式[咖啡R]"
+      ]
+    }
+  ],
+  "planning": [
+    {
+      "topic": "交通",
+      "advice": "帖主写从重庆坐高铁2小时直达巫山县。",
+      "quotes": [
+        "[啤酒R][色色R]重庆高铁🚄2小时直达巫山县"
+      ]
+    },
+    {
+      "topic": "时间",
+      "advice": "开元包子11:00关门，早点去；甩一杯铁板烧建议中午去吃。",
+      "quotes": [
+        "4:开元包子，包菜包和土豆包推荐，11:00关门早点去。",
+        "2:甩一杯铁板烧 建议中午去吃 太下饭了 妈啊～ [色色R]"
+      ]
+    }
+  ],
+  "warnings": [
+    "巫山县属重庆市，本批 city 仍填重庆（500000），district 填巫山县；帖子是“二日游”但正文只列美食，没有住宿和第二天行程。",
+    "帖主没有写详细地址（除旺盛大酒楼门口）；价格、营业情况未核实。",
+    "正文、互动数与发布时间为 2026-12-31 采集时页面快照，互动数据可能变化。",
+    "价格、门票、开放时间、预约方式等均为帖主个人说法，未以官方公告核实，出行前请复核。",
+    "距采集已约 15 个月，信息可能已过期。"
+  ],
+  "quotes": [
+    {
+      "field": "foods[0].quotes[0]",
+      "text": "1: 导航巫山旺盛大酒楼 门口就是臭豆腐and铁板洋芋🥔"
+    },
+    {
+      "field": "foods[0].quotes[1]",
+      "text": "来了七次 终于吃上了 （因为暑假要休息两个月）[哭惹R]"
+    },
+    {
+      "field": "foods[0].quotes[2]",
+      "text": "推荐酱香味 裹满酱汁儿儿 回味到晚上…[色色R][耶R]"
+    },
+    {
+      "field": "foods[1].quotes[0]",
+      "text": "2:甩一杯铁板烧 建议中午去吃 太下饭了 妈啊～ [色色R]"
+    },
+    {
+      "field": "foods[2].quotes[0]",
+      "text": "3:仔仔铁板鱼 [飞吻R]泡椒蒜蓉混合味 鱼泡煮在里面炒鸡好吃"
+    },
+    {
+      "field": "foods[3].quotes[0]",
+      "text": "4:开元包子，包菜包和土豆包推荐，11:00关门早点去。一口入魂瞌睡都没有哈哈哈哈哈[笑哭R]"
+    },
+    {
+      "field": "foods[4].quotes[0]",
+      "text": "5:cash coffee 自家狗狗命名的咖啡店  小狗随便rua～ 脾气很稳定～ 推荐苹果流沙冰美式[咖啡R]"
+    },
+    {
+      "field": "planning[0].quotes[0]",
+      "text": "[啤酒R][色色R]重庆高铁🚄2小时直达巫山县"
+    },
+    {
+      "field": "planning[1].quotes[0]",
+      "text": "4:开元包子，包菜包和土豆包推荐，11:00关门早点去。"
+    },
+    {
+      "field": "planning[1].quotes[1]",
+      "text": "2:甩一杯铁板烧 建议中午去吃 太下饭了 妈啊～ [色色R]"
+    }
+  ],
+  "images": [
+    {
+      "url": "http://sns-webpic-qc.xhscdn.com/202612310205/9e35d2df430433c29618c50ac0046fdb/1040g2sg31pfrut11ioh04a72doqh8s0rvh908g0!nd_dft_wlteh_webp_3",
+      "local": null
+    },
+    {
+      "url": "http://sns-webpic-qc.xhscdn.com/202612310205/50b9ee54424047c9d678948ee556e21c/notes_pre_post/1040g3k831mcjvp4clma04a72doqh8s0r8otpacg!nd_dft_wlteh_webp_3",
+      "local": null
+    },
+    {
+      "url": "http://sns-webpic-qc.xhscdn.com/202612310205/ff64d1fa83d751f8aa7c2cb815ea3893/notes_pre_post/1040g3k831mcjvp4clmag4a72doqh8s0rd1uqss0!nd_dft_wlteh_webp_3",
+      "local": null
+    },
+    {
+      "url": "http://sns-webpic-qc.xhscdn.com/202612310205/5d9f92d09aa3f568671c01bb5ace8118/notes_pre_post/1040g3k831mcjvp4clmb04a72doqh8s0rsh508qg!nd_dft_wlteh_webp_3",
+      "local": null
+    },
+    {
+      "url": "http://sns-webpic-qc.xhscdn.com/202612310205/79219cd6571a0fde7de915afc69ea46f/notes_pre_post/1040g3k831mcjvp4clmbg4a72doqh8s0r0td6ef8!nd_dft_wlteh_webp_3",
+      "local": null
+    },
+    {
+      "url": "http://sns-webpic-qc.xhscdn.com/202612310205/22879ff835f6ac7c47076746b5966a04/note_pre_post_uhdr/1040g3r831mckbs485m704a72doqh8s0r4v8bleg!nd_dft_wlteh_webp_3",
+      "local": null
+    },
+    {
+      "url": "http://sns-webpic-qc.xhscdn.com/202612310205/df3e82d7d615c7b98de434b50418cfa5/note_pre_post_uhdr/1040g3r831mckbs485m7g4a72doqh8s0rema9ido!nd_dft_wlteh_webp_3",
+      "local": null
+    },
+    {
+      "url": "http://sns-webpic-qc.xhscdn.com/202612310205/52065b11ebc35f04a3b97c11ace3756e/note_pre_post_uhdr/1040g3r831mckbs485m804a72doqh8s0rfi7oqvg!nd_dft_wlteh_webp_3",
+      "local": null
+    },
+    {
+      "url": "http://sns-webpic-qc.xhscdn.com/202612310205/099e902541e03bd4d685c72938c9a225/note_pre_post_uhdr/1040g3r831mckbs485m8g4a72doqh8s0rr6613og!nd_dft_wlteh_webp_3",
+      "local": null
+    },
+    {
+      "url": "http://sns-webpic-qc.xhscdn.com/202612310205/8e7f632fbcdaf784f22cd17806c5ae0c/note_pre_post_uhdr/1040g3r831mckbs485m904a72doqh8s0rdlvt150!nd_dft_wlteh_webp_3",
+      "local": null
+    },
+    {
+      "url": "http://sns-webpic-qc.xhscdn.com/202612310205/7858289a2186c8fd7c9afdceb23eb9e2/note_pre_post_uhdr/1040g3r831mckbs485m9g4a72doqh8s0rnpn6sto!nd_dft_wlteh_webp_3",
+      "local": null
+    },
+    {
+      "url": "http://sns-webpic-qc.xhscdn.com/202612310205/79619ebf5fbc311c960612fdccfd9e95/notes_pre_post/1040g3k831mcjvp4clmc04a72doqh8s0r89nm82g!nd_dft_wlteh_webp_3",
+      "local": null
+    }
+  ]
+}

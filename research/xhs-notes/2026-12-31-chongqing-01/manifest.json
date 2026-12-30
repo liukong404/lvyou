@@ -1,0 +1,238 @@
+{
+  "schemaVersion": 1,
+  "batchId": "2026-12-31-chongqing-01",
+  "city": {
+    "name": "重庆",
+    "adminCode": "500000"
+  },
+  "collectedAt": "2026-12-31",
+  "collector": "小红书攻略采集会话",
+  "counts": {
+    "total": 34,
+    "route": 10,
+    "spot": 10,
+    "food": 10,
+    "planning": 4
+  },
+  "notes": [
+    {
+      "noteId": "69e731b8000000001a021208",
+      "file": "notes/69e731b8000000001a021208.json",
+      "primaryCategory": "route",
+      "title": "重庆一日游（打卡版）"
+    },
+    {
+      "noteId": "69d8749b000000001f003ee2",
+      "file": "notes/69d8749b000000001f003ee2.json",
+      "primaryCategory": "route",
+      "title": "重庆三天两晚攻略！火锅与晚风都是浪漫❤️‍🔥"
+    },
+    {
+      "noteId": "69b7d97c000000001a020349",
+      "file": "notes/69b7d97c000000001a020349.json",
+      "primaryCategory": "route",
+      "title": "重庆五天四晚旅游攻略🍲尽兴不走回头路版✨"
+    },
+    {
+      "noteId": "6980723e00000000220398e4",
+      "file": "notes/6980723e00000000220398e4.json",
+      "primaryCategory": "route",
+      "title": "重庆4天3晚J人攻略完整版"
+    },
+    {
+      "noteId": "697f558d00000000280230a8",
+      "file": "notes/697f558d00000000280230a8.json",
+      "primaryCategory": "route",
+      "title": "为了这1️⃣0️⃣张照片！飞了趟重庆‼️太值了～"
+    },
+    {
+      "noteId": "69328f2e0000000019027a69",
+      "file": "notes/69328f2e0000000019027a69.json",
+      "primaryCategory": "route",
+      "title": "茶园🔜南山爬山徒步线路｜直达邮电附美食"
+    },
+    {
+      "noteId": "691b18ba000000000d03874b",
+      "file": "notes/691b18ba000000000d03874b.json",
+      "primaryCategory": "route",
+      "title": "重庆旅游攻略！三天两夜特种兵！手帐版之"
+    },
+    {
+      "noteId": "68dd11e7000000000300d403",
+      "file": "notes/68dd11e7000000000300d403.json",
+      "primaryCategory": "route",
+      "title": "国庆避堵攻略！武隆3大顶流景区附保姆级行程"
+    },
+    {
+      "noteId": "68ceb504000000000e020f34",
+      "file": "notes/68ceb504000000000e020f34.json",
+      "primaryCategory": "route",
+      "title": "📸｜重庆•阴天City walk"
+    },
+    {
+      "noteId": "68c0fbb4000000001d00e8f1",
+      "file": "notes/68c0fbb4000000001d00e8f1.json",
+      "primaryCategory": "route",
+      "title": "重庆这条citywalk路线🌟真的太好逛啦！！"
+    },
+    {
+      "noteId": "6a24dbcb0000000035024c87",
+      "file": "notes/6a24dbcb0000000035024c87.json",
+      "primaryCategory": "spot",
+      "title": "重庆武隆一日游攻略"
+    },
+    {
+      "noteId": "69f89104000000003501f202",
+      "file": "notes/69f89104000000003501f202.json",
+      "primaryCategory": "spot",
+      "title": "免费❗️重庆新公园：玩水+乐园+露营都可以"
+    },
+    {
+      "noteId": "69a0517a000000001a022946",
+      "file": "notes/69a0517a000000001a022946.json",
+      "primaryCategory": "spot",
+      "title": "重庆旅游！来鹅岭公园！（打卡路线）"
+    },
+    {
+      "noteId": "696b9ac3000000000a03d9cd",
+      "file": "notes/696b9ac3000000000a03d9cd.json",
+      "primaryCategory": "spot",
+      "title": "重庆遛娃❗❗儿童乐园➕露营➕赏花"
+    },
+    {
+      "noteId": "691eae71000000001e016d54",
+      "file": "notes/691eae71000000001e016d54.json",
+      "primaryCategory": "spot",
+      "title": "我很少用“震撼”来形容一个地方😭"
+    },
+    {
+      "noteId": "69186d480000000007035ef1",
+      "file": "notes/69186d480000000007035ef1.json",
+      "primaryCategory": "spot",
+      "title": "重庆白象居｜在老楼阳台捕捉旧时光的碎片✨"
+    },
+    {
+      "noteId": "6901e336000000000303be92",
+      "file": "notes/6901e336000000000303be92.json",
+      "primaryCategory": "spot",
+      "title": "🌾先去两江小渡再去长江索道，不绕路攻略"
+    },
+    {
+      "noteId": "6900abf40000000003018129",
+      "file": "notes/6900abf40000000003018129.json",
+      "primaryCategory": "spot",
+      "title": "重庆版爱乐之城藏不住了，不爬坡打卡攻略"
+    },
+    {
+      "noteId": "68e0b6d900000000040219ac",
+      "file": "notes/68e0b6d900000000040219ac.json",
+      "primaryCategory": "spot",
+      "title": "一站式打卡山城步道-十八梯！全程下坡路轻松"
+    },
+    {
+      "noteId": "68b95552000000001d037c8a",
+      "file": "notes/68b95552000000001d037c8a.json",
+      "primaryCategory": "spot",
+      "title": "三峡博物馆遛娃|沉浸式感受历史，解锁小惊喜"
+    },
+    {
+      "noteId": "697090ca000000001a0363f8",
+      "file": "notes/697090ca000000001a0363f8.json",
+      "primaryCategory": "food",
+      "title": "七星岗便宜又好吃的老火锅，推荐～"
+    },
+    {
+      "noteId": "6968737a000000001a02f64c",
+      "file": "notes/6968737a000000001a02f64c.json",
+      "primaryCategory": "food",
+      "title": "我在重庆发现的一些Hidden Gems"
+    },
+    {
+      "noteId": "693a8da9000000001e0038aa",
+      "file": "notes/693a8da9000000001e0038aa.json",
+      "primaryCategory": "food",
+      "title": "重庆土著的观音桥美食记录"
+    },
+    {
+      "noteId": "6920272f000000001f00a680",
+      "file": "notes/6920272f000000001f00a680.json",
+      "primaryCategory": "food",
+      "title": "重庆｜🥐可颂&京渝碰撞💥米林周年限定测评❗️"
+    },
+    {
+      "noteId": "68fda19d0000000007035fe6",
+      "file": "notes/68fda19d0000000007035fe6.json",
+      "primaryCategory": "food",
+      "title": "观音桥那些藏在咔咔角角的美食是真香"
+    },
+    {
+      "noteId": "68ef38a1000000000301eac1",
+      "file": "notes/68ef38a1000000000301eac1.json",
+      "primaryCategory": "food",
+      "title": "只有重庆人才晓得的地道老火锅店‼️"
+    },
+    {
+      "noteId": "68c59313000000001c03041d",
+      "file": "notes/68c59313000000001c03041d.json",
+      "primaryCategory": "food",
+      "title": "周末特种兵 ｜ 巫山美食二日游🍗😋"
+    },
+    {
+      "noteId": "68b81cd9000000001c00d44b",
+      "file": "notes/68b81cd9000000001c00d44b.json",
+      "primaryCategory": "food",
+      "title": "打卡top同款火锅店"
+    },
+    {
+      "noteId": "68b5c446000000001c011d0f",
+      "file": "notes/68b5c446000000001c011d0f.json",
+      "primaryCategory": "food",
+      "title": "思心小镇咖啡馆打卡攻略"
+    },
+    {
+      "noteId": "68ad82a2000000001c007e1b",
+      "file": "notes/68ad82a2000000001c007e1b.json",
+      "primaryCategory": "food",
+      "title": "懒人速看！打工人精选黄泥磅地道美食"
+    },
+    {
+      "noteId": "69bbc3fa000000002102c997",
+      "file": "notes/69bbc3fa000000002102c997.json",
+      "primaryCategory": "planning",
+      "title": "重庆｜第一次的洲至奢选TFT酒店（测评版🫧"
+    },
+    {
+      "noteId": "6914b4fe000000001b026405",
+      "file": "notes/6914b4fe000000001b026405.json",
+      "primaryCategory": "planning",
+      "title": "研0｜南京✈️重庆三天两夜plog"
+    },
+    {
+      "noteId": "68fc28580000000004021448",
+      "file": "notes/68fc28580000000004021448.json",
+      "primaryCategory": "planning",
+      "title": "重庆旅游5天4晚费用（超详细版）"
+    },
+    {
+      "noteId": "68b3200e000000001b031fb0",
+      "file": "notes/68b3200e000000001b031fb0.json",
+      "primaryCategory": "planning",
+      "title": "走啊，一起打卡重庆景点❗️❗️❗️"
+    }
+  ],
+  "gaps": [
+    "缺少官方票务/预约入口与实时价格的核实；全部价格、票价、开放时间仍为帖主说法",
+    "缺少带幼童/老人的专门少爬坡路线，只有零散的穿鞋、交通和亲子公园建议",
+    "未下载图片与 OCR，部分机位/店铺细节留在图片中；图片字段仅记录 URL，local 均为 null",
+    "缺少节假日实时人流、预约成功率和排队时长数据，仅有少量帖主当时经验",
+    "周边区县仅覆盖武隆、巫山等少量内容，主城内容为主；大足石刻、磁器口深度、长江索道购票等专门帖未纳入本批"
+  ],
+  "notesOnCollection": [
+    "统计数字与互动数据为 2026-12-31 采集时页面快照",
+    "正式批次 34 篇；原始抓取池共 66 篇（含未通过质量门槛的候选），原始数据全部保留在 candidates/raw（工作副本在 _work/raw），逐篇筛选结论见 candidates/screening.json",
+    "本批 34 篇均通过免登录公开笔记页抓取正文；未保存或使用任何 Cookie",
+    "图片仅记录真实 URL，未下载到 assets/，local 均为 null",
+    "价格、票务、开放时间、预约方式均为帖主说法，未以官方公告核实；出行前需复核",
+    "CUA 访问已登录 Edge 的授权请求超时，本批候选发现依赖 web_search 的公开结果；未使用已登录搜索"
+  ]
+}

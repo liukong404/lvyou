@@ -1,0 +1,351 @@
+{
+  "schemaVersion": 1,
+  "noteId": "6a24dbcb0000000035024c87",
+  "url": "https://www.xiaohongshu.com/explore/6a24dbcb0000000035024c87",
+  "city": {
+    "name": "重庆",
+    "adminCode": "500000"
+  },
+  "title": "重庆武隆一日游攻略",
+  "author": "Ciwei_ Jade🐟",
+  "publishedAt": "2026-06-07",
+  "capturedAt": "2026-12-31",
+  "category": [
+    "spot",
+    "route",
+    "planning"
+  ],
+  "tags": [
+    "重庆旅游",
+    "武隆旅游",
+    "武隆一日游",
+    "天生三桥",
+    "龙水峡地缝",
+    "重庆周边游",
+    "武隆天坑攻略",
+    "武隆天坑一日游攻略"
+  ],
+  "stats": {
+    "liked": 1571,
+    "collected": 1530,
+    "commented": 71,
+    "capturedAt": "2026-12-31"
+  },
+  "summary": "帖主给出重庆武隆一日游的公共交通行程：7:12 从重庆东站坐高铁到武隆南站（车程四十分钟），再坐景区直通车到仙女山游客中心；9:30-12:00 游天生三桥，午餐休整后 13:10-15:10 游龙水峡地缝，再返回游客中心。文中标注天生三桥门票 155r、龙水峡地缝门票 105r，并给出穿搭、必备物品和避坑建议。",
+  "content": "来重庆别只逛主城区啦，武隆的喀斯特地貌，现实版仙侠秘境，山水峡谷氛围感拉满，全程可以公共交通自由行\n🚄【公共交通｜市区往返】\n1. 重庆东站→武隆（南）站 高铁/火车\n最早班次7:12出发，车程四十分钟\n2. 武隆南站出站\n直接坐景区直通车🚌 16r/人（武隆站出站是10r/人），约50分钟到仙女山游客中心\n⏰【游览时间参考】\n7:12-7:50 重庆东-武隆南\n出站坐景区直通车到仙女山游客中心，游客中心买票后坐免费接驳车去天生山桥入口，约9:30抵达\n9:30-12:00 天生三桥（约2.5h）\n12:00-13:00 简单午餐休整\n天坑-地缝观光车不是必须买，我们步行十分钟，只有最开始一小段需要爬坡\n13:10-15:10 龙水峡地缝（2h）\n结束从地缝坐景交车回仙女山游客中心，有直通车去武隆（南）站，票价同上\n🌟核心景点\n✅天生三桥｜门票155r\n多个影视取景地，路况平缓，游玩轻松，观光电梯直达谷底，费用包含在票价里了，在此之前不用停留拍照，谷底才是精华\n必打卡：天福官驿（出片点）、三座天生石桥、神鹰天坑\n✅龙水峡地缝｜门票105r\n人少景美，峡谷溪流、瀑布山泉，吸氧洗眼，和天坑壮阔风景是两种体验\n👗【穿搭&必备物品】\n▪️穿搭：浅色系穿搭比较出片，适配山水风景，可以穿速干裤+长袖防晒上衣，天坑瀑布那里很出片，但瀑布水流很大，防止溅湿衣服粘在身上不舒服\n▪️必备：舒适运动鞋，防晒、零食、水、充电宝\n❌【避坑】\n1.尽量不要穿拖地长裙/裤，台阶多而且大部分都是湿的不方便\n2. 景区纪念品慎买，物价偏高，性价比低\n3. 旺季一定要早出发，避开排队人流\n4. 不用报高价旅行团，公共交通自由行很方便\n#重庆旅游[话题]# #武隆旅游[话题]# #武隆一日游[话题]# #天生三桥[话题]# #龙水峡地缝[话题]# #重庆周边游[话题]# #武隆天坑攻略[话题]# #武隆天坑一日游攻略[话题]#",
+  "route": {
+    "days": 1,
+    "nights": 0,
+    "pace": "紧凑",
+    "items": [
+      {
+        "day": 1,
+        "time": "07:12",
+        "name": "重庆东站 → 武隆南站",
+        "district": null,
+        "transit": "高铁/火车",
+        "minutes": 40,
+        "reservation": null,
+        "tips": "重庆东站到武隆（南）站，车程四十分钟",
+        "quote": "最早班次7:12出发，车程四十分钟"
+      },
+      {
+        "day": 1,
+        "time": null,
+        "name": "武隆南站 → 仙女山游客中心",
+        "district": null,
+        "transit": "景区直通车",
+        "minutes": 50,
+        "reservation": null,
+        "tips": "16r/人，武隆站出站是10r/人",
+        "quote": "直接坐景区直通车🚌 16r/人（武隆站出站是10r/人），约50分钟到仙女山游客中心"
+      },
+      {
+        "day": 1,
+        "time": "09:30",
+        "name": "天生三桥",
+        "district": null,
+        "transit": null,
+        "minutes": 150,
+        "reservation": null,
+        "tips": "门票155r；观光电梯直达谷底，费用包含在票价里；路况平缓，游玩轻松",
+        "quote": "9:30-12:00 天生三桥（约2.5h）"
+      },
+      {
+        "day": 1,
+        "time": "12:00",
+        "name": "午餐休整",
+        "district": null,
+        "transit": null,
+        "minutes": 60,
+        "reservation": null,
+        "tips": null,
+        "quote": "12:00-13:00 简单午餐休整"
+      },
+      {
+        "day": 1,
+        "time": "13:10",
+        "name": "龙水峡地缝",
+        "district": null,
+        "transit": null,
+        "minutes": 120,
+        "reservation": null,
+        "tips": "门票105r；人少景美，和天坑壮阔风景是两种体验",
+        "quote": "13:10-15:10 龙水峡地缝（2h）"
+      },
+      {
+        "day": 1,
+        "time": null,
+        "name": "返回仙女山游客中心",
+        "district": null,
+        "transit": null,
+        "minutes": null,
+        "reservation": null,
+        "tips": "从地缝坐景交车回仙女山游客中心，有直通车去武隆（南）站，票价同上",
+        "quote": "结束从地缝坐景交车回仙女山游客中心，有直通车去武隆（南）站，票价同上"
+      }
+    ]
+  },
+  "spots": [
+    {
+      "name": "天生三桥",
+      "district": null,
+      "ticket": "155r（帖主说法）",
+      "hours": null,
+      "reservation": null,
+      "durationMinutes": 150,
+      "tips": [
+        "多个影视取景地，路况平缓，游玩轻松",
+        "观光电梯直达谷底，费用包含在票价里",
+        "谷底才是精华，之前不用停留拍照",
+        "必打卡：天福官驿、三座天生石桥、神鹰天坑"
+      ],
+      "quotes": [
+        "✅天生三桥｜门票155r",
+        "多个影视取景地，路况平缓，游玩轻松，观光电梯直达谷底，费用包含在票价里了，在此之前不用停留拍照，谷底才是精华",
+        "必打卡：天福官驿（出片点）、三座天生石桥、神鹰天坑"
+      ]
+    },
+    {
+      "name": "龙水峡地缝",
+      "district": null,
+      "ticket": "105r（帖主说法）",
+      "hours": null,
+      "reservation": null,
+      "durationMinutes": 120,
+      "tips": [
+        "人少景美，有峡谷溪流、瀑布山泉",
+        "台阶多且大部分是湿的，尽量不要穿拖地长裙或长裤"
+      ],
+      "quotes": [
+        "✅龙水峡地缝｜门票105r",
+        "人少景美，峡谷溪流、瀑布山泉，吸氧洗眼，和天坑壮阔风景是两种体验",
+        "1.尽量不要穿拖地长裙/裤，台阶多而且大部分都是湿的不方便"
+      ]
+    }
+  ],
+  "foods": [],
+  "planning": [
+    {
+      "topic": "交通",
+      "advice": "从重庆东站乘高铁/火车到武隆（南）站，最早班次 7:12、车程四十分钟；出站坐景区直通车 16r/人（武隆站 10r/人），约 50 分钟到仙女山游客中心。",
+      "quotes": [
+        "1. 重庆东站→武隆（南）站 高铁/火车",
+        "最早班次7:12出发，车程四十分钟",
+        "直接坐景区直通车🚌 16r/人（武隆站出站是10r/人），约50分钟到仙女山游客中心"
+      ]
+    },
+    {
+      "topic": "观光车",
+      "advice": "帖主认为天坑-地缝观光车不是必须买，他们步行十分钟，只有最开始一小段需要爬坡。",
+      "quotes": [
+        "天坑-地缝观光车不是必须买，我们步行十分钟，只有最开始一小段需要爬坡"
+      ]
+    },
+    {
+      "topic": "穿搭与必备",
+      "advice": "帖主建议浅色系速干裤+长袖防晒上衣；必备舒适运动鞋、防晒、零食、水、充电宝。",
+      "quotes": [
+        "▪️穿搭：浅色系穿搭比较出片，适配山水风景，可以穿速干裤+长袖防晒上衣，天坑瀑布那里很出片，但瀑布水流很大，防止溅湿衣服粘在身上不舒服",
+        "▪️必备：舒适运动鞋，防晒、零食、水、充电宝"
+      ]
+    },
+    {
+      "topic": "避坑",
+      "advice": "不要穿拖地长裙/裤；景区纪念品慎买；旺季早出发；不用报高价旅行团，公共交通自由行方便。",
+      "quotes": [
+        "1.尽量不要穿拖地长裙/裤，台阶多而且大部分都是湿的不方便",
+        "2. 景区纪念品慎买，物价偏高，性价比低",
+        "3. 旺季一定要早出发，避开排队人流",
+        "4. 不用报高价旅行团，公共交通自由行很方便"
+      ]
+    }
+  ],
+  "warnings": [
+    "门票 155r/105r、直通车 16r/10r 和班次时间均为帖主当次经验，未核实官方票价与时刻表。",
+    "帖主说的“天生山桥入口”与“天生三桥”应为同一景区，本批正文保留原表述。",
+    "正文、互动数与发布时间为 2026-12-31 采集时页面快照，互动数据可能变化。",
+    "价格、门票、开放时间、预约方式等均为帖主个人说法，未以官方公告核实，出行前请复核。",
+    "距采集已约 6 个月，信息可能已过期。"
+  ],
+  "quotes": [
+    {
+      "field": "route.items[0].quote",
+      "text": "最早班次7:12出发，车程四十分钟"
+    },
+    {
+      "field": "route.items[1].quote",
+      "text": "直接坐景区直通车🚌 16r/人（武隆站出站是10r/人），约50分钟到仙女山游客中心"
+    },
+    {
+      "field": "route.items[2].quote",
+      "text": "9:30-12:00 天生三桥（约2.5h）"
+    },
+    {
+      "field": "route.items[3].quote",
+      "text": "12:00-13:00 简单午餐休整"
+    },
+    {
+      "field": "route.items[4].quote",
+      "text": "13:10-15:10 龙水峡地缝（2h）"
+    },
+    {
+      "field": "route.items[5].quote",
+      "text": "结束从地缝坐景交车回仙女山游客中心，有直通车去武隆（南）站，票价同上"
+    },
+    {
+      "field": "spots[0].quotes[0]",
+      "text": "✅天生三桥｜门票155r"
+    },
+    {
+      "field": "spots[0].quotes[1]",
+      "text": "多个影视取景地，路况平缓，游玩轻松，观光电梯直达谷底，费用包含在票价里了，在此之前不用停留拍照，谷底才是精华"
+    },
+    {
+      "field": "spots[0].quotes[2]",
+      "text": "必打卡：天福官驿（出片点）、三座天生石桥、神鹰天坑"
+    },
+    {
+      "field": "spots[1].quotes[0]",
+      "text": "✅龙水峡地缝｜门票105r"
+    },
+    {
+      "field": "spots[1].quotes[1]",
+      "text": "人少景美，峡谷溪流、瀑布山泉，吸氧洗眼，和天坑壮阔风景是两种体验"
+    },
+    {
+      "field": "spots[1].quotes[2]",
+      "text": "1.尽量不要穿拖地长裙/裤，台阶多而且大部分都是湿的不方便"
+    },
+    {
+      "field": "planning[0].quotes[0]",
+      "text": "1. 重庆东站→武隆（南）站 高铁/火车"
+    },
+    {
+      "field": "planning[0].quotes[1]",
+      "text": "最早班次7:12出发，车程四十分钟"
+    },
+    {
+      "field": "planning[0].quotes[2]",
+      "text": "直接坐景区直通车🚌 16r/人（武隆站出站是10r/人），约50分钟到仙女山游客中心"
+    },
+    {
+      "field": "planning[1].quotes[0]",
+      "text": "天坑-地缝观光车不是必须买，我们步行十分钟，只有最开始一小段需要爬坡"
+    },
+    {
+      "field": "planning[2].quotes[0]",
+      "text": "▪️穿搭：浅色系穿搭比较出片，适配山水风景，可以穿速干裤+长袖防晒上衣，天坑瀑布那里很出片，但瀑布水流很大，防止溅湿衣服粘在身上不舒服"
+    },
+    {
+      "field": "planning[2].quotes[1]",
+      "text": "▪️必备：舒适运动鞋，防晒、零食、水、充电宝"
+    },
+    {
+      "field": "planning[3].quotes[0]",
+      "text": "1.尽量不要穿拖地长裙/裤，台阶多而且大部分都是湿的不方便"
+    },
+    {
+      "field": "planning[3].quotes[1]",
+      "text": "2. 景区纪念品慎买，物价偏高，性价比低"
+    },
+    {
+      "field": "planning[3].quotes[2]",
+      "text": "3. 旺季一定要早出发，避开排队人流"
+    },
+    {
+      "field": "planning[3].quotes[3]",
+      "text": "4. 不用报高价旅行团，公共交通自由行很方便"
+    }
+  ],
+  "images": [
+    {
+      "url": "http://sns-webpic-qc.xhscdn.com/202612310146/ba2fe02e31bdc233c60cb8be5f84a604/1040g2sg3213m11or6u705nri01vgbk725t5p4bo!nd_dft_wlteh_webp_3",
+      "local": null
+    },
+    {
+      "url": "http://sns-webpic-qc.xhscdn.com/202612310146/7e5ec1646f87bc408c85a9f3d9ab14e0/1040g2sg3213m11or6u8g5nri01vgbk72vtqr1ig!nd_dft_wgth_webp_3",
+      "local": null
+    },
+    {
+      "url": "http://sns-webpic-qc.xhscdn.com/202612310146/b9128a0c3b4aec869adcf3f03e317234/1040g2sg3213m11or6u905nri01vgbk72v92ua50!nd_dft_wlteh_webp_3",
+      "local": null
+    },
+    {
+      "url": "http://sns-webpic-qc.xhscdn.com/202612310146/79c751ca94b8eed84b5df9e3c4882c6b/1040g2sg3213m11or6u9g5nri01vgbk72r1jbvso!nd_dft_wlteh_webp_3",
+      "local": null
+    },
+    {
+      "url": "http://sns-webpic-qc.xhscdn.com/202612310146/da832bbd117bb588f249f8b58dd8a28e/1040g2sg3213m11or6ua05nri01vgbk727uecb0g!nd_dft_wlteh_webp_3",
+      "local": null
+    },
+    {
+      "url": "http://sns-webpic-qc.xhscdn.com/202612310146/3a7b80ad67017887b616a7eebf612c88/1040g2sg3213m11or6uag5nri01vgbk72jq93fl8!nd_dft_wlteh_webp_3",
+      "local": null
+    },
+    {
+      "url": "http://sns-webpic-qc.xhscdn.com/202612310146/3a1a88699a14dbae361859999cf194b2/1040g2sg3213m11or6u7g5nri01vgbk72bkidg00!nd_dft_wlteh_webp_3",
+      "local": null
+    },
+    {
+      "url": "http://sns-webpic-qc.xhscdn.com/202612310146/0e3f4b3251eb84b727c9b0abb43a29b0/1040g2sg3213m11or6u805nri01vgbk72085rcj0!nd_dft_wlteh_webp_3",
+      "local": null
+    },
+    {
+      "url": "http://sns-webpic-qc.xhscdn.com/202612310146/138e767b8511fded2ab2c3a6c66756bf/1040g2sg3213m11or6ub05nri01vgbk72djaj38g!nd_dft_wlteh_webp_3",
+      "local": null
+    },
+    {
+      "url": "http://sns-webpic-qc.xhscdn.com/202612310146/77c95a07bb709ca95be0869b6eea4bbb/1040g2sg3213m11or6ubg5nri01vgbk725158t1o!nd_dft_wlteh_webp_3",
+      "local": null
+    },
+    {
+      "url": "http://sns-webpic-qc.xhscdn.com/202612310146/afeeed9f040b34f0bc6d62797bae47fd/1040g2sg3213m11or6uc05nri01vgbk726imtj50!nd_dft_wlteh_webp_3",
+      "local": null
+    },
+    {
+      "url": "http://sns-webpic-qc.xhscdn.com/202612310146/64f201ddb9ef632d34e80000d765c37e/1040g2sg3213m11or6ucg5nri01vgbk723sllk18!nd_dft_wlteh_webp_3",
+      "local": null
+    },
+    {
+      "url": "http://sns-webpic-qc.xhscdn.com/202612310146/389d4a05bba17f25195a36af8bb5594c/1040g2sg3213m11or6ud05nri01vgbk72i1e1es0!nd_dft_wlteh_webp_3",
+      "local": null
+    },
+    {
+      "url": "http://sns-webpic-qc.xhscdn.com/202612310146/4af669fe242922c3969e49980dad9548/1040g2sg3213m11or6udg5nri01vgbk72j2hk9to!nd_dft_wlteh_webp_3",
+      "local": null
+    },
+    {
+      "url": "http://sns-webpic-qc.xhscdn.com/202612310146/a85f36a2d2404e0a33848a369d692ef2/notes_uhdr/1040g3qo3213m0r3emu005nri01vgbk72ssfv1ho!nd_dft_wlteh_webp_3",
+      "local": null
+    },
+    {
+      "url": "http://sns-webpic-qc.xhscdn.com/202612310146/ff6e177b8c4a8ba64104ab450550dd9d/notes_uhdr/1040g3qo3213m0r3emu0g5nri01vgbk72v4v0148!nd_dft_wlteh_webp_3",
+      "local": null
+    },
+    {
+      "url": "http://sns-webpic-qc.xhscdn.com/202612310146/9fd34d3a6ffcec27548a4e72361bc577/notes_uhdr/1040g3qo3213m0r3emu105nri01vgbk72gu4rtr8!nd_dft_wlteh_webp_3",
+      "local": null
+    }
+  ]
+}

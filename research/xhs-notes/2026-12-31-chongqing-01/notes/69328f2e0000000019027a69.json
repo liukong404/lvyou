@@ -1,0 +1,331 @@
+{
+  "schemaVersion": 1,
+  "noteId": "69328f2e0000000019027a69",
+  "url": "https://www.xiaohongshu.com/explore/69328f2e0000000019027a69",
+  "city": {
+    "name": "重庆",
+    "adminCode": "500000"
+  },
+  "title": "茶园🔜南山爬山徒步线路｜直达邮电附美食",
+  "author": "是喜悦啊",
+  "publishedAt": "2025-12-05",
+  "capturedAt": "2026-12-31",
+  "category": [
+    "route",
+    "spot",
+    "planning"
+  ],
+  "tags": [
+    "户外徒步爬山",
+    "徒步路线推荐",
+    "龙井步道",
+    "亲子徒步",
+    "重庆徒步",
+    "周末遛娃",
+    "南山徒步",
+    "亲子户外",
+    "茶园徒步",
+    "徒步丈量世界"
+  ],
+  "stats": {
+    "liked": 529,
+    "collected": 575,
+    "commented": 82,
+    "capturedAt": "2026-12-31"
+  },
+  "summary": "帖主第二次走茶园到南山的徒步线路：泉山步道-龙井步道-白耳山步道-邮电大学，全程约7公里。可从茶园红星美凯龙旁边路口上山，或打车到茶园村山王店森林防火检查站；看到很多人打水的大沙井就离邮电大学不远，进邮电大学后门无需校友卡，可在食堂吃饭，物美价廉；路上有蘑菇、树荫遮挡、有防空洞，整体好走、老少皆宜；全程没有店铺和厕所，要自带吃食；不是环线，不建议开车，邮电大学门口凉风垭公交站可坐车回茶园，对面夜市烤冷面、脆皮炸鸡、车轮饼不错。",
+  "content": "第二次走了，之前是下山走到了文峰小学、老厂，这次是走到邮电大学，山是真的大，没有目的随便走的话可以走四五个小时～\n\t\n⛰️【整个路线】\n泉山步道-龙井步道-白耳山步道-邮电大学（全程约7公里）\n\t\n🔝【入口】\n可以从👉🏼茶园红星美凯龙旁边路口上来图16，或者直接打车到图14的位置：📍茶园村山王店森林防火检查站\n\t\n⚠️【划重点】\n1️⃣看到很多人打水的地方了（大沙井），就离邮电大学不远了，进邮电的地方是后门，不需要校友卡什么的，直接进，还可以在食堂吃饭，物美价廉。\n2️⃣有蘑菇🍄‍🟫，我们就爬了一节山坡，就捡到了，路上看到有阿姨捡了两大包。\n3️⃣整体路况是好走的，🧒老少皆宜，大树遮挡，晒不到太阳，风景也很美～还有防空洞！\n4️⃣全程没得店铺，自带吃食！也没有厕所🚾\n5️⃣不是环线，不建议开车🚗邮电大学门口有公交站（凉风垭公交站）可以坐车回茶园\n6️⃣邮电大学对面夜市区的烤冷面、脆皮炸鸡、车轮饼都不错👍🏻\n\t\n#户外徒步爬山[话题]#  #徒步路线推荐[话题]# #龙井步道[话题]# #亲子徒步[话题]# #重庆徒步[话题]# #周末遛娃[话题]# #南山徒步[话题]# #亲子户外[话题]# #茶园徒步[话题]# #徒步丈量世界[话题]#",
+  "route": {
+    "days": 1,
+    "nights": 0,
+    "pace": "户外徒步",
+    "items": [
+      {
+        "day": 1,
+        "time": null,
+        "name": "泉山步道",
+        "district": null,
+        "transit": null,
+        "minutes": null,
+        "reservation": null,
+        "tips": null,
+        "quote": "泉山步道-龙井步道-白耳山步道-邮电大学（全程约7公里）"
+      },
+      {
+        "day": 1,
+        "time": null,
+        "name": "龙井步道",
+        "district": null,
+        "transit": null,
+        "minutes": null,
+        "reservation": null,
+        "tips": null,
+        "quote": "泉山步道-龙井步道-白耳山步道-邮电大学（全程约7公里）"
+      },
+      {
+        "day": 1,
+        "time": null,
+        "name": "白耳山步道",
+        "district": null,
+        "transit": null,
+        "minutes": null,
+        "reservation": null,
+        "tips": null,
+        "quote": "泉山步道-龙井步道-白耳山步道-邮电大学（全程约7公里）"
+      },
+      {
+        "day": 1,
+        "time": null,
+        "name": "邮电大学",
+        "district": null,
+        "transit": null,
+        "minutes": null,
+        "reservation": null,
+        "tips": "进后门无需校友卡，可在食堂吃饭；门口凉风垭公交站可回茶园",
+        "quote": "泉山步道-龙井步道-白耳山步道-邮电大学（全程约7公里）"
+      }
+    ]
+  },
+  "spots": [
+    {
+      "name": "南山徒步线路（泉山-龙井-白耳山-邮电大学）",
+      "district": null,
+      "ticket": null,
+      "hours": null,
+      "reservation": null,
+      "durationMinutes": null,
+      "tips": [
+        "全程约7公里",
+        "路况好走、老少皆宜，大树遮挡晒不到太阳",
+        "沿途有防空洞，帖主捡到蘑菇",
+        "全程没有店铺和厕所，需自带吃食"
+      ],
+      "quotes": [
+        "泉山步道-龙井步道-白耳山步道-邮电大学（全程约7公里）",
+        "整体路况是好走的，🧒老少皆宜，大树遮挡，晒不到太阳，风景也很美～还有防空洞！",
+        "有蘑菇🍄‍🟫，我们就爬了一节山坡，就捡到了，路上看到有阿姨捡了两大包。",
+        "全程没得店铺，自带吃食！也没有厕所🚾"
+      ]
+    },
+    {
+      "name": "邮电大学",
+      "district": null,
+      "ticket": null,
+      "hours": null,
+      "reservation": null,
+      "durationMinutes": null,
+      "tips": [
+        "看到大沙井就离邮电大学不远",
+        "进后门无需校友卡，可在食堂吃饭，物美价廉",
+        "门口凉风垭公交站可坐车回茶园",
+        "对面夜市烤冷面、脆皮炸鸡、车轮饼不错"
+      ],
+      "quotes": [
+        "1️⃣看到很多人打水的地方了（大沙井），就离邮电大学不远了，进邮电的地方是后门，不需要校友卡什么的，直接进，还可以在食堂吃饭，物美价廉。",
+        "5️⃣不是环线，不建议开车🚗邮电大学门口有公交站（凉风垭公交站）可以坐车回茶园",
+        "6️⃣邮电大学对面夜市区的烤冷面、脆皮炸鸡、车轮饼都不错👍🏻"
+      ]
+    }
+  ],
+  "foods": [],
+  "planning": [
+    {
+      "topic": "路线",
+      "advice": "泉山步道-龙井步道-白耳山步道-邮电大学，全程约7公里。",
+      "quotes": [
+        "泉山步道-龙井步道-白耳山步道-邮电大学（全程约7公里）"
+      ]
+    },
+    {
+      "topic": "入口",
+      "advice": "可从茶园红星美凯龙旁边路口上山，或直接打车到茶园村山王店森林防火检查站。",
+      "quotes": [
+        "可以从👉🏼茶园红星美凯龙旁边路口上来图16，或者直接打车到图14的位置：📍茶园村山王店森林防火检查站"
+      ]
+    },
+    {
+      "topic": "补给",
+      "advice": "全程没有店铺，也没有厕所，需自带吃食。",
+      "quotes": [
+        "4️⃣全程没得店铺，自带吃食！也没有厕所🚾"
+      ]
+    },
+    {
+      "topic": "路况",
+      "advice": "整体路况好走、老少皆宜，大树遮挡晒不到太阳，有防空洞；帖主还捡到了蘑菇。",
+      "quotes": [
+        "3️⃣整体路况是好走的，🧒老少皆宜，大树遮挡，晒不到太阳，风景也很美～还有防空洞！",
+        "2️⃣有蘑菇🍄‍🟫，我们就爬了一节山坡，就捡到了，路上看到有阿姨捡了两大包。"
+      ]
+    },
+    {
+      "topic": "返程",
+      "advice": "不是环线，不建议开车；邮电大学门口凉风垭公交站可以坐车回茶园。",
+      "quotes": [
+        "5️⃣不是环线，不建议开车🚗邮电大学门口有公交站（凉风垭公交站）可以坐车回茶园"
+      ]
+    },
+    {
+      "topic": "大学后门",
+      "advice": "看到大沙井就离邮电大学不远，进后门无需校友卡，可在食堂吃饭、物美价廉。",
+      "quotes": [
+        "1️⃣看到很多人打水的地方了（大沙井），就离邮电大学不远了，进邮电的地方是后门，不需要校友卡什么的，直接进，还可以在食堂吃饭，物美价廉。"
+      ]
+    }
+  ],
+  "warnings": [
+    "帖主说这是第二次走；全程约7公里为帖主描述，没有 GPX 轨迹。",
+    "开放情况、后门是否可进、食堂是否对外开放未核实；徒步请以现场管理为准。",
+    "正文、互动数与发布时间为 2026-12-31 采集时页面快照，互动数据可能变化。",
+    "价格、门票、开放时间、预约方式等均为帖主个人说法，未以官方公告核实，出行前请复核。",
+    "距采集已约 13 个月，信息可能已过期。"
+  ],
+  "quotes": [
+    {
+      "field": "route.items[0].quote",
+      "text": "泉山步道-龙井步道-白耳山步道-邮电大学（全程约7公里）"
+    },
+    {
+      "field": "route.items[1].quote",
+      "text": "泉山步道-龙井步道-白耳山步道-邮电大学（全程约7公里）"
+    },
+    {
+      "field": "route.items[2].quote",
+      "text": "泉山步道-龙井步道-白耳山步道-邮电大学（全程约7公里）"
+    },
+    {
+      "field": "route.items[3].quote",
+      "text": "泉山步道-龙井步道-白耳山步道-邮电大学（全程约7公里）"
+    },
+    {
+      "field": "spots[0].quotes[0]",
+      "text": "泉山步道-龙井步道-白耳山步道-邮电大学（全程约7公里）"
+    },
+    {
+      "field": "spots[0].quotes[1]",
+      "text": "整体路况是好走的，🧒老少皆宜，大树遮挡，晒不到太阳，风景也很美～还有防空洞！"
+    },
+    {
+      "field": "spots[0].quotes[2]",
+      "text": "有蘑菇🍄‍🟫，我们就爬了一节山坡，就捡到了，路上看到有阿姨捡了两大包。"
+    },
+    {
+      "field": "spots[0].quotes[3]",
+      "text": "全程没得店铺，自带吃食！也没有厕所🚾"
+    },
+    {
+      "field": "spots[1].quotes[0]",
+      "text": "1️⃣看到很多人打水的地方了（大沙井），就离邮电大学不远了，进邮电的地方是后门，不需要校友卡什么的，直接进，还可以在食堂吃饭，物美价廉。"
+    },
+    {
+      "field": "spots[1].quotes[1]",
+      "text": "5️⃣不是环线，不建议开车🚗邮电大学门口有公交站（凉风垭公交站）可以坐车回茶园"
+    },
+    {
+      "field": "spots[1].quotes[2]",
+      "text": "6️⃣邮电大学对面夜市区的烤冷面、脆皮炸鸡、车轮饼都不错👍🏻"
+    },
+    {
+      "field": "planning[0].quotes[0]",
+      "text": "泉山步道-龙井步道-白耳山步道-邮电大学（全程约7公里）"
+    },
+    {
+      "field": "planning[1].quotes[0]",
+      "text": "可以从👉🏼茶园红星美凯龙旁边路口上来图16，或者直接打车到图14的位置：📍茶园村山王店森林防火检查站"
+    },
+    {
+      "field": "planning[2].quotes[0]",
+      "text": "4️⃣全程没得店铺，自带吃食！也没有厕所🚾"
+    },
+    {
+      "field": "planning[3].quotes[0]",
+      "text": "3️⃣整体路况是好走的，🧒老少皆宜，大树遮挡，晒不到太阳，风景也很美～还有防空洞！"
+    },
+    {
+      "field": "planning[3].quotes[1]",
+      "text": "2️⃣有蘑菇🍄‍🟫，我们就爬了一节山坡，就捡到了，路上看到有阿姨捡了两大包。"
+    },
+    {
+      "field": "planning[4].quotes[0]",
+      "text": "5️⃣不是环线，不建议开车🚗邮电大学门口有公交站（凉风垭公交站）可以坐车回茶园"
+    },
+    {
+      "field": "planning[5].quotes[0]",
+      "text": "1️⃣看到很多人打水的地方了（大沙井），就离邮电大学不远了，进邮电的地方是后门，不需要校友卡什么的，直接进，还可以在食堂吃饭，物美价廉。"
+    }
+  ],
+  "images": [
+    {
+      "url": "http://sns-webpic-qc.xhscdn.com/202612310205/87d94f6c370547fc9f5d83d79eb8e05a/notes_pre_post/1040g3k031pn26jvd52004a489fc58v577pal1vg!nd_dft_wlteh_webp_3",
+      "local": null
+    },
+    {
+      "url": "http://sns-webpic-qc.xhscdn.com/202612310205/07c7b41099ae4887debac63f7fa69b75/notes_pre_post/1040g3k031pn26jvd520g4a489fc58v57rmdcerg!nd_dft_wlteh_webp_3",
+      "local": null
+    },
+    {
+      "url": "http://sns-webpic-qc.xhscdn.com/202612310205/e0996c3127729ad892e8c48611372cec/notes_pre_post/1040g3k031pn26jvd52104a489fc58v57071ecv0!nd_dft_wlteh_webp_3",
+      "local": null
+    },
+    {
+      "url": "http://sns-webpic-qc.xhscdn.com/202612310205/036e215267920a8bd11510709c8f7165/notes_pre_post/1040g3k031pn26jvd521g4a489fc58v57i1pvveo!nd_dft_wlteh_webp_3",
+      "local": null
+    },
+    {
+      "url": "http://sns-webpic-qc.xhscdn.com/202612310205/b661d1e0509f52ed83e025cd2317ba9f/notes_pre_post/1040g3k031pn26jvd52204a489fc58v57b3v2tug!nd_dft_wlteh_webp_3",
+      "local": null
+    },
+    {
+      "url": "http://sns-webpic-qc.xhscdn.com/202612310205/eb12d6a9ef929bac6c981fa55ef4259f/notes_pre_post/1040g3k031pn26jvd522g4a489fc58v57i9v14d8!nd_dft_wlteh_webp_3",
+      "local": null
+    },
+    {
+      "url": "http://sns-webpic-qc.xhscdn.com/202612310205/4a6b1c5eb057eb765d4831b79a8571bb/notes_pre_post/1040g3k031pn26jvd52304a489fc58v57dr7dt8g!nd_dft_wlteh_webp_3",
+      "local": null
+    },
+    {
+      "url": "http://sns-webpic-qc.xhscdn.com/202612310205/7e9535fac65c5b4435e8e15ed26365d0/notes_pre_post/1040g3k031pn26jvd523g4a489fc58v57k84bn1g!nd_dft_wlteh_webp_3",
+      "local": null
+    },
+    {
+      "url": "http://sns-webpic-qc.xhscdn.com/202612310205/bdccc45d7d88c3aa5a68424aa2d62b95/notes_pre_post/1040g3k031pn26jvd52404a489fc58v5754df860!nd_dft_wlteh_webp_3",
+      "local": null
+    },
+    {
+      "url": "http://sns-webpic-qc.xhscdn.com/202612310205/fc53d161ce865093f0ec1506893e1d3e/notes_pre_post/1040g3k031pn26jvd524g4a489fc58v57sh94vm0!nd_dft_wlteh_webp_3",
+      "local": null
+    },
+    {
+      "url": "http://sns-webpic-qc.xhscdn.com/202612310205/041622b400b5a4391098e89f18a73ec6/notes_pre_post/1040g3k031pn26jvd52504a489fc58v572drh3i8!nd_dft_wlteh_webp_3",
+      "local": null
+    },
+    {
+      "url": "http://sns-webpic-qc.xhscdn.com/202612310205/4ceab420743b8c1ad94c45f52593409b/notes_pre_post/1040g3k031pn26jvd525g4a489fc58v57nlvo2m8!nd_dft_wlteh_webp_3",
+      "local": null
+    },
+    {
+      "url": "http://sns-webpic-qc.xhscdn.com/202612310205/b4b6cb5bc14f01be6704612fbd6f8215/notes_pre_post/1040g3k031pn26jvd52604a489fc58v57mp5c59g!nd_dft_wlteh_webp_3",
+      "local": null
+    },
+    {
+      "url": "http://sns-webpic-qc.xhscdn.com/202612310205/eba5a48cbe305a35097c25927a0af39b/notes_pre_post/1040g3k031pn26jvd526g4a489fc58v577u80g5o!nd_dft_wlteh_webp_3",
+      "local": null
+    },
+    {
+      "url": "http://sns-webpic-qc.xhscdn.com/202612310205/a597bbedb03f539a5dcf49df4097a718/notes_pre_post/1040g3k831pn2723eku704a489fc58v57ahkv5so!nd_dft_wlteh_webp_3",
+      "local": null
+    },
+    {
+      "url": "http://sns-webpic-qc.xhscdn.com/202612310205/cb403f1a918cf2f7cd200424521e3376/notes_pre_post/1040g3k831pn2723eku7g4a489fc58v57ncbn5e0!nd_dft_wlteh_webp_3",
+      "local": null
+    },
+    {
+      "url": "http://sns-webpic-qc.xhscdn.com/202612310205/98964bcb3b195f54a8257f92e44d7ab7/notes_pre_post/1040g3k831pn2723eku804a489fc58v57b77us8o!nd_dft_wlteh_webp_3",
+      "local": null
+    },
+    {
+      "url": "http://sns-webpic-qc.xhscdn.com/202612310205/a82a8dab460951e0acfa827347cf2720/notes_pre_post/1040g3k831pn2723eku8g4a489fc58v57nggle9g!nd_dft_wlteh_webp_3",
+      "local": null
+    }
+  ]
+}

@@ -1,0 +1,286 @@
+{
+  "schemaVersion": 1,
+  "noteId": "6901e336000000000303be92",
+  "url": "https://www.xiaohongshu.com/explore/6901e336000000000303be92",
+  "city": {
+    "name": "重庆",
+    "adminCode": "500000"
+  },
+  "title": "🌾先去两江小渡再去长江索道，不绕路攻略",
+  "author": "Alice",
+  "publishedAt": "2025-10-29",
+  "capturedAt": "2026-12-31",
+  "category": [
+    "spot",
+    "route",
+    "planning"
+  ],
+  "tags": [
+    "两江小渡",
+    "长江索道",
+    "洪崖洞码头",
+    "重庆",
+    "重慶旅遊攻略",
+    "重庆旅游",
+    "重庆人的浪漫",
+    "游玩攻略",
+    "轨道交通"
+  ],
+  "stats": {
+    "liked": 2202,
+    "collected": 3058,
+    "commented": 41,
+    "capturedAt": "2026-12-31"
+  },
+  "summary": "帖主比较两江小渡和长江索道的先后顺序，建议先从洪崖洞码头坐船到弹子石码头，再乘公交到龙门浩、下浩里逛，最后坐长江索道。文中给出两江小渡的码头、票价 15 元、推荐游玩时间下午 4-5 点和末班船 17:00，以及长江索道单程 30 元、拍照机位、工作日出行和预约靠窗的建议。",
+  "content": "🌹🌹🌹两江小渡和长江索道先去哪个，看完不用纠结绕路！最优解是先从洪崖洞码头坐船到弹子石码头，再乘坐公交到龙门浩下浩里逛逛，最后再乘坐长江索道\n\t\n📖两江小渡\n🐴开船码头：洪崖洞码头 弹子石码头\n🎫票价：15r(一杯奶茶钱get)\n推荐游玩时间下午4-5点（光纤柔美超好拍）\n复古感的轮渡慢悠悠穿越长江，两岸是来福士、洪崖洞的魔幻天际线！甲板上江风拂面，随手一拍都是电影感大片\n\t\n🚡长江索道\n📌地址：长江索道南站、长江索道北站\n🎫门票：单程30元（没必要走往返，票价比较贵全程只有3-4min）\n📷必拍机位：\n①车厢靠窗机位：俯瞰渝中半岛林立高楼（建议提前预约，抢靠窗的位置，毕竟人真的很多）\n②索道观景台：与千厮门大桥同框的经典角度\n③南站出口步道（回望索道穿楼的奇幻画面）\n\t\n⚠️贴心小tips\n\t\n索道建议工作日去，周末排队1小时起！两江小渡末班船17:00，注意把握时间\n\t\n穿搭建议：复古连衣裙+平底鞋（山城爬坡你懂得）💗🐯🈶\n\t\n洪崖洞码头怎么去见p7\n龙门浩到索道南站路线见P8\n#两江小渡[话题]# #长江索道[话题]# #洪崖洞码头[话题]# #重庆[话题]# #重慶旅遊攻略[话题]# #重庆旅游[话题]# #重庆人的浪漫[话题]# #游玩攻略[话题]# #轨道交通[话题]#",
+  "route": {
+    "days": 1,
+    "nights": 0,
+    "pace": "轻松",
+    "items": [
+      {
+        "day": 1,
+        "time": null,
+        "name": "洪崖洞码头",
+        "district": null,
+        "transit": "两江小渡（从洪崖洞码头上船）",
+        "minutes": null,
+        "reservation": null,
+        "tips": "帖主建议先坐两江小渡",
+        "quote": "最优解是先从洪崖洞码头坐船到弹子石码头，再乘坐公交到龙门浩下浩里逛逛，最后再乘坐长江索道"
+      },
+      {
+        "day": 1,
+        "time": null,
+        "name": "弹子石码头",
+        "district": null,
+        "transit": "两江小渡",
+        "minutes": null,
+        "reservation": null,
+        "tips": "两江小渡另一码头",
+        "quote": "开船码头：洪崖洞码头 弹子石码头"
+      },
+      {
+        "day": 1,
+        "time": null,
+        "name": "龙门浩老街",
+        "district": null,
+        "transit": "公交",
+        "minutes": null,
+        "reservation": null,
+        "tips": null,
+        "quote": "再乘坐公交到龙门浩下浩里逛逛"
+      },
+      {
+        "day": 1,
+        "time": null,
+        "name": "下浩里",
+        "district": null,
+        "transit": "公交",
+        "minutes": null,
+        "reservation": null,
+        "tips": null,
+        "quote": "再乘坐公交到龙门浩下浩里逛逛"
+      },
+      {
+        "day": 1,
+        "time": null,
+        "name": "长江索道",
+        "district": null,
+        "transit": null,
+        "minutes": null,
+        "reservation": null,
+        "tips": null,
+        "quote": "最后再乘坐长江索道"
+      }
+    ]
+  },
+  "spots": [
+    {
+      "name": "两江小渡",
+      "district": null,
+      "ticket": "15r（帖主说法）",
+      "hours": "末班船 17:00（帖主说法）",
+      "reservation": null,
+      "durationMinutes": null,
+      "tips": [
+        "开船码头：洪崖洞码头、弹子石码头",
+        "推荐游玩时间下午 4-5 点",
+        "末班船 17:00"
+      ],
+      "quotes": [
+        "📖两江小渡",
+        "🐴开船码头：洪崖洞码头 弹子石码头",
+        "🎫票价：15r(一杯奶茶钱get)",
+        "推荐游玩时间下午4-5点（光纤柔美超好拍）",
+        "两江小渡末班船17:00，注意把握时间"
+      ]
+    },
+    {
+      "name": "长江索道",
+      "district": null,
+      "ticket": "单程 30 元（帖主说法）",
+      "hours": null,
+      "reservation": null,
+      "durationMinutes": null,
+      "tips": [
+        "没必要走往返，全程只有 3-4 分钟",
+        "建议提前预约，抢靠窗位置",
+        "建议工作日去，周末排队 1 小时起（帖主说法）",
+        "必拍机位：车厢靠窗、索道观景台、南站出口步道"
+      ],
+      "quotes": [
+        "🚡长江索道",
+        "📌地址：长江索道南站、长江索道北站",
+        "🎫门票：单程30元（没必要走往返，票价比较贵全程只有3-4min）",
+        "①车厢靠窗机位：俯瞰渝中半岛林立高楼（建议提前预约，抢靠窗的位置，毕竟人真的很多）",
+        "索道建议工作日去，周末排队1小时起！两江小渡末班船17:00，注意把握时间"
+      ]
+    }
+  ],
+  "foods": [],
+  "planning": [
+    {
+      "topic": "路线顺序",
+      "advice": "帖主建议先坐两江小渡从洪崖洞码头到弹子石码头，再乘公交到龙门浩、下浩里，最后坐长江索道。",
+      "quotes": [
+        "最优解是先从洪崖洞码头坐船到弹子石码头，再乘坐公交到龙门浩下浩里逛逛，最后再乘坐长江索道"
+      ]
+    },
+    {
+      "topic": "时间",
+      "advice": "两江小渡末班船 17:00；长江索道建议工作日去，周末排队 1 小时起。",
+      "quotes": [
+        "两江小渡末班船17:00，注意把握时间",
+        "索道建议工作日去，周末排队1小时起！两江小渡末班船17:00，注意把握时间"
+      ]
+    },
+    {
+      "topic": "穿搭",
+      "advice": "帖主建议复古连衣裙配平底鞋。",
+      "quotes": [
+        "穿搭建议：复古连衣裙+平底鞋（山城爬坡你懂得）💗🐯🈶"
+      ]
+    }
+  ],
+  "warnings": [
+    "票价（两江小渡 15r、长江索道单程 30 元）和末班船时间均为帖主说法，未核实官方当前价格与运营时间。",
+    "帖主写“光纤柔美”，结合语境可能指“光线柔美”，本批保留原文。",
+    "正文、互动数与发布时间为 2026-12-31 采集时页面快照，互动数据可能变化。",
+    "价格、门票、开放时间、预约方式等均为帖主个人说法，未以官方公告核实，出行前请复核。",
+    "距采集已约 14 个月，信息可能已过期。"
+  ],
+  "quotes": [
+    {
+      "field": "route.items[0].quote",
+      "text": "最优解是先从洪崖洞码头坐船到弹子石码头，再乘坐公交到龙门浩下浩里逛逛，最后再乘坐长江索道"
+    },
+    {
+      "field": "route.items[1].quote",
+      "text": "开船码头：洪崖洞码头 弹子石码头"
+    },
+    {
+      "field": "route.items[2].quote",
+      "text": "再乘坐公交到龙门浩下浩里逛逛"
+    },
+    {
+      "field": "route.items[3].quote",
+      "text": "再乘坐公交到龙门浩下浩里逛逛"
+    },
+    {
+      "field": "route.items[4].quote",
+      "text": "最后再乘坐长江索道"
+    },
+    {
+      "field": "spots[0].quotes[0]",
+      "text": "📖两江小渡"
+    },
+    {
+      "field": "spots[0].quotes[1]",
+      "text": "🐴开船码头：洪崖洞码头 弹子石码头"
+    },
+    {
+      "field": "spots[0].quotes[2]",
+      "text": "🎫票价：15r(一杯奶茶钱get)"
+    },
+    {
+      "field": "spots[0].quotes[3]",
+      "text": "推荐游玩时间下午4-5点（光纤柔美超好拍）"
+    },
+    {
+      "field": "spots[0].quotes[4]",
+      "text": "两江小渡末班船17:00，注意把握时间"
+    },
+    {
+      "field": "spots[1].quotes[0]",
+      "text": "🚡长江索道"
+    },
+    {
+      "field": "spots[1].quotes[1]",
+      "text": "📌地址：长江索道南站、长江索道北站"
+    },
+    {
+      "field": "spots[1].quotes[2]",
+      "text": "🎫门票：单程30元（没必要走往返，票价比较贵全程只有3-4min）"
+    },
+    {
+      "field": "spots[1].quotes[3]",
+      "text": "①车厢靠窗机位：俯瞰渝中半岛林立高楼（建议提前预约，抢靠窗的位置，毕竟人真的很多）"
+    },
+    {
+      "field": "spots[1].quotes[4]",
+      "text": "索道建议工作日去，周末排队1小时起！两江小渡末班船17:00，注意把握时间"
+    },
+    {
+      "field": "planning[0].quotes[0]",
+      "text": "最优解是先从洪崖洞码头坐船到弹子石码头，再乘坐公交到龙门浩下浩里逛逛，最后再乘坐长江索道"
+    },
+    {
+      "field": "planning[1].quotes[0]",
+      "text": "两江小渡末班船17:00，注意把握时间"
+    },
+    {
+      "field": "planning[1].quotes[1]",
+      "text": "索道建议工作日去，周末排队1小时起！两江小渡末班船17:00，注意把握时间"
+    },
+    {
+      "field": "planning[2].quotes[0]",
+      "text": "穿搭建议：复古连衣裙+平底鞋（山城爬坡你懂得）💗🐯🈶"
+    }
+  ],
+  "images": [
+    {
+      "url": "http://sns-webpic-qc.xhscdn.com/202612310158/e096d76b1c3d9c24938d2ad603975a96/notes_pre_post/1040g3k831o7h43la6g5g5oo73k2jom607kchlso!nd_dft_wlteh_webp_3",
+      "local": null
+    },
+    {
+      "url": "http://sns-webpic-qc.xhscdn.com/202612310158/d548ac35b28c37bb177a1cc625dc886d/notes_pre_post/1040g3k031o7h43uilm6g5oo73k2jom603l80i4o!nd_dft_wlteh_webp_3",
+      "local": null
+    },
+    {
+      "url": "http://sns-webpic-qc.xhscdn.com/202612310158/8c8a4c92a0b9d20da9d26ff4e1c310ed/notes_pre_post/1040g3k031o7h448r064g5oo73k2jom60konpc7g!nd_dft_wlteh_webp_3",
+      "local": null
+    },
+    {
+      "url": "http://sns-webpic-qc.xhscdn.com/202612310158/8afd483067e5fb0a4b27fa466ca34a67/notes_pre_post/1040g3k031o7h448r06405oo73k2jom60bcpeko8!nd_dft_wlteh_webp_3",
+      "local": null
+    },
+    {
+      "url": "http://sns-webpic-qc.xhscdn.com/202612310158/d20825313e56bdaf3e0132fcc0a186e4/notes_pre_post/1040g3k031o7h448r065g5oo73k2jom60tgp0jjo!nd_dft_wlteh_webp_3",
+      "local": null
+    },
+    {
+      "url": "http://sns-webpic-qc.xhscdn.com/202612310158/b9e86472b07c23cf1dbed27eeb2ec1a7/notes_pre_post/1040g3k031o7h448r06605oo73k2jom60tbfmvoo!nd_dft_wlteh_webp_3",
+      "local": null
+    },
+    {
+      "url": "http://sns-webpic-qc.xhscdn.com/202612310158/507e68cc830aa9fc9b057110b722a82f/notes_pre_post/1040g3k031o7h448r066g5oo73k2jom60nkbtoq8!nd_dft_wlteh_webp_3",
+      "local": null
+    },
+    {
+      "url": "http://sns-webpic-qc.xhscdn.com/202612310158/060349c992138d60f6e0645419cc5e17/notes_pre_post/1040g3k031o7h447m065g5oo73k2jom60tbkm3ro!nd_dft_wlteh_webp_3",
+      "local": null
+    }
+  ]
+}

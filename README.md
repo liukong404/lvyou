@@ -73,7 +73,7 @@ pnpm.cmd --filter xhs-guide start
 
 登录与兜底：Android 内登录与读取 Cookie 正在接入（真机待验证）；当前可先用 `XHS_COOKIE` 或网关的 `session set` 命令提供登录态。H5 只作开发走查/备用，可在网关侧配置 Cookie。手动粘贴笔记链接是补充入口，配合链接免登录解析可作兜底，但不是主路径前置条件。
 
-本地素材库：用户另开会话按[小红书攻略素材采集规范](docs/小红书攻略素材采集规范.md)采集真实笔记到 `research/xhs-notes/`，后续导入为离线素材；采集由用户执行，不是开发任务（导入与离线检索尚未实现/验证）。
+本地素材库：用户另开会话按[小红书攻略素材采集规范](docs/小红书攻略素材采集规范.md)采集真实笔记到 `research/xhs-notes/`，后续导入为离线素材；采集由用户执行，不是开发任务（导入与离线检索尚未实现/验证）。已有首批实采批次 [2026-12-31-chongqing-01](research/xhs-notes/2026-12-31-chongqing-01/README.md)：正式素材 34 篇，原始抓取池 66 篇完整保留，逐篇筛选 include 34 / candidate 8 / exclude 24；原始数据不进入正式 manifest，但一篇未删。
 
 ## 校验 Trip Pack
 

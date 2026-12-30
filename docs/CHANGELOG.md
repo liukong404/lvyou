@@ -2,6 +2,23 @@
 
 > 记录实现里程碑与文档变更；日期为 Asia/Shanghai（2026-12-30 / 2026-12-31）。
 
+## 2026-12-31（续 6）— 重庆小红书素材批次归档（用户采集）
+
+### Added
+
+- `research/xhs-notes/2026-12-31-chongqing-01/` 首批实采素材批次归档：正式 34 篇（route 10 / spot 10 / food 10 / planning 4）写入 `notes/` 与 `manifest.json`；原始抓取池 66 篇完整保留在 `candidates/raw/`；`candidates/screening.json` / `screening.md` 记录 include 34 / candidate 8 / exclude 24 的逐篇结论与原因。`_work/` 工作副本仍被 `.gitignore` 忽略。
+- 原始数据未删除任何一篇；未入选候选不进入正式 manifest。采集与质量门槛由用户另开会话完成，不属于 T27/T28 开发交付。
+
+### Verified（2026-12-31）
+
+- 运行 `node research/xhs-notes/_work/validate.mjs`：`ok: true`、`issues: []`；noteFiles 34、rawFiles 66、candidateArchiveFiles 66、screening include 34 / candidate 8 / exclude 24、quote refs 701、image URLs 421。
+- 以上校验说明该批次的文件结构、去重、字段与原文一致性；价格、门票、开放时间等帖主说法未以官方公告核实，图片仅记录 URL、未下载。
+
+### Not yet / 下一步
+
+- 素材库尚未接入 App：不支持从 34 篇中勾选导入，也不支持素材库层面的下架/删除；手动粘贴链接与草稿内编辑仍走现有“做攻略”工作台。
+- T27/T28 继续保持“进行中”。
+
 ## 2026-12-31（续 5）— T28 草稿编辑、AI 修改提案与覆盖前 diff
 
 ### Added

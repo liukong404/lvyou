@@ -1,0 +1,457 @@
+{
+  "schemaVersion": 1,
+  "noteId": "691b18ba000000000d03874b",
+  "url": "https://www.xiaohongshu.com/explore/691b18ba000000000d03874b",
+  "city": {
+    "name": "重庆",
+    "adminCode": "500000"
+  },
+  "title": "重庆旅游攻略！三天两夜特种兵！手帐版之",
+  "author": "大刘的旅行记",
+  "publishedAt": "2025-11-17",
+  "capturedAt": "2026-12-31",
+  "category": [
+    "route",
+    "spot",
+    "planning"
+  ],
+  "tags": [
+    "重庆",
+    "重庆旅游",
+    "重庆旅游攻略",
+    "重庆打卡",
+    "旅游攻略",
+    "社区火锅",
+    "旅游式特种兵",
+    "山城的浪漫至死不渝",
+    "金色湖畔"
+  ],
+  "stats": {
+    "liked": 311,
+    "collected": 71,
+    "commented": 1,
+    "capturedAt": "2026-12-31"
+  },
+  "summary": "帖主整理重庆三天两夜路线：第一天山城步道、十八梯、解放碑、来福士、洪崖洞；第二天动物园、鹅岭公园、李子坝、人民大礼堂、观音桥；第三天两江小渡、钟楼广场、下浩里老街、龙门浩老街、金色湖畔。交通上写江北机场到市区轻轨约1小时，高铁到重庆北站离市区更近，建议多步行或轻轨；提醒磁器口商业化较重、别在里面买特产文创，老街适合city walk，解放碑/洪崖洞附近野生摄影师多要擦亮眼睛，穿舒适运动鞋。",
+  "content": "之前去了重庆，一直没有分享，这两天花了几个小时整理了下重庆三日游行程安排，🤗大家参考哈路线是本人请自体验过的，不踩雷要去重庆的直接闭眼抄作业📝\n~\n🌈不绕路行程如下：\nDAY1:山城步道-十八梯-解放碑-来福士-洪崖洞\nDAY2:动物园-鹅岭公园-李子坝-人民大礼堂-观音桥\nDAY3:两江小渡-钟楼广场-下浩里老街-龙门浩老街-金色湖畔\n~\n🚗关于出行：\n江北机场到市区乘轻轨约1h\n高铁动车到重庆北站距离市区更近\n（西站和沙坪坝站略远一些）\n市区内景点之间距离都不会很远\n有几个相邻也就是几百米\n建议大家多步行或选择轻轨出行\n乘坐轻轨还可以看江景 很不一样的体验感\n~\n关于注意事项🏚\n💡磁器口古镇建筑氛围确实还是可以的，就是商业化比较严重，东西都比较贵！别再里面买特产和文创！\n💡重庆很多老街适合都city walk，比如十八梯、山城巷、黄桷垭老街等\n💡解放碑、洪崖洞打卡点附近有好多野生摄影师！大家擦亮眼睛，有的技术比你自己拍的都low\n💡来重庆大家记得穿一双舒服一点的运动鞋！在重庆游玩是真的很费腿，高跟鞋就不要想了啦~\n~\n#重庆[话题]##重庆旅游[话题]##重庆旅游攻略[话题]##重庆打卡[话题]# #旅游攻略[话题]# #社区火锅[话题]# #旅游式特种兵[话题]# #山城的浪漫至死不渝[话题]# #金色湖畔[话题]#",
+  "route": {
+    "days": 3,
+    "nights": 2,
+    "pace": "紧凑",
+    "items": [
+      {
+        "day": 1,
+        "time": null,
+        "name": "山城步道",
+        "district": null,
+        "transit": null,
+        "minutes": null,
+        "reservation": null,
+        "tips": null,
+        "quote": "DAY1:山城步道-十八梯-解放碑-来福士-洪崖洞"
+      },
+      {
+        "day": 1,
+        "time": null,
+        "name": "十八梯",
+        "district": null,
+        "transit": null,
+        "minutes": null,
+        "reservation": null,
+        "tips": null,
+        "quote": "DAY1:山城步道-十八梯-解放碑-来福士-洪崖洞"
+      },
+      {
+        "day": 1,
+        "time": null,
+        "name": "解放碑",
+        "district": null,
+        "transit": null,
+        "minutes": null,
+        "reservation": null,
+        "tips": null,
+        "quote": "DAY1:山城步道-十八梯-解放碑-来福士-洪崖洞"
+      },
+      {
+        "day": 1,
+        "time": null,
+        "name": "来福士",
+        "district": null,
+        "transit": null,
+        "minutes": null,
+        "reservation": null,
+        "tips": null,
+        "quote": "DAY1:山城步道-十八梯-解放碑-来福士-洪崖洞"
+      },
+      {
+        "day": 1,
+        "time": null,
+        "name": "洪崖洞",
+        "district": null,
+        "transit": null,
+        "minutes": null,
+        "reservation": null,
+        "tips": null,
+        "quote": "DAY1:山城步道-十八梯-解放碑-来福士-洪崖洞"
+      },
+      {
+        "day": 2,
+        "time": null,
+        "name": "动物园",
+        "district": null,
+        "transit": null,
+        "minutes": null,
+        "reservation": null,
+        "tips": null,
+        "quote": "DAY2:动物园-鹅岭公园-李子坝-人民大礼堂-观音桥"
+      },
+      {
+        "day": 2,
+        "time": null,
+        "name": "鹅岭公园",
+        "district": null,
+        "transit": null,
+        "minutes": null,
+        "reservation": null,
+        "tips": null,
+        "quote": "DAY2:动物园-鹅岭公园-李子坝-人民大礼堂-观音桥"
+      },
+      {
+        "day": 2,
+        "time": null,
+        "name": "李子坝",
+        "district": null,
+        "transit": null,
+        "minutes": null,
+        "reservation": null,
+        "tips": null,
+        "quote": "DAY2:动物园-鹅岭公园-李子坝-人民大礼堂-观音桥"
+      },
+      {
+        "day": 2,
+        "time": null,
+        "name": "人民大礼堂",
+        "district": null,
+        "transit": null,
+        "minutes": null,
+        "reservation": null,
+        "tips": null,
+        "quote": "DAY2:动物园-鹅岭公园-李子坝-人民大礼堂-观音桥"
+      },
+      {
+        "day": 2,
+        "time": null,
+        "name": "观音桥",
+        "district": null,
+        "transit": null,
+        "minutes": null,
+        "reservation": null,
+        "tips": null,
+        "quote": "DAY2:动物园-鹅岭公园-李子坝-人民大礼堂-观音桥"
+      },
+      {
+        "day": 3,
+        "time": null,
+        "name": "两江小渡",
+        "district": null,
+        "transit": null,
+        "minutes": null,
+        "reservation": null,
+        "tips": null,
+        "quote": "DAY3:两江小渡-钟楼广场-下浩里老街-龙门浩老街-金色湖畔"
+      },
+      {
+        "day": 3,
+        "time": null,
+        "name": "钟楼广场",
+        "district": null,
+        "transit": null,
+        "minutes": null,
+        "reservation": null,
+        "tips": null,
+        "quote": "DAY3:两江小渡-钟楼广场-下浩里老街-龙门浩老街-金色湖畔"
+      },
+      {
+        "day": 3,
+        "time": null,
+        "name": "下浩里老街",
+        "district": null,
+        "transit": null,
+        "minutes": null,
+        "reservation": null,
+        "tips": null,
+        "quote": "DAY3:两江小渡-钟楼广场-下浩里老街-龙门浩老街-金色湖畔"
+      },
+      {
+        "day": 3,
+        "time": null,
+        "name": "龙门浩老街",
+        "district": null,
+        "transit": null,
+        "minutes": null,
+        "reservation": null,
+        "tips": null,
+        "quote": "DAY3:两江小渡-钟楼广场-下浩里老街-龙门浩老街-金色湖畔"
+      },
+      {
+        "day": 3,
+        "time": null,
+        "name": "金色湖畔",
+        "district": null,
+        "transit": null,
+        "minutes": null,
+        "reservation": null,
+        "tips": null,
+        "quote": "DAY3:两江小渡-钟楼广场-下浩里老街-龙门浩老街-金色湖畔"
+      }
+    ]
+  },
+  "spots": [
+    {
+      "name": "磁器口古镇",
+      "district": null,
+      "ticket": null,
+      "hours": null,
+      "reservation": null,
+      "durationMinutes": null,
+      "tips": [
+        "建筑氛围可以，但商业化比较严重",
+        "东西比较贵，别在里面买特产和文创"
+      ],
+      "quotes": [
+        "💡磁器口古镇建筑氛围确实还是可以的，就是商业化比较严重，东西都比较贵！别再里面买特产和文创！"
+      ]
+    },
+    {
+      "name": "山城步道",
+      "district": null,
+      "ticket": null,
+      "hours": null,
+      "reservation": null,
+      "durationMinutes": null,
+      "tips": [],
+      "quotes": [
+        "DAY1:山城步道-十八梯-解放碑-来福士-洪崖洞"
+      ]
+    },
+    {
+      "name": "十八梯",
+      "district": null,
+      "ticket": null,
+      "hours": null,
+      "reservation": null,
+      "durationMinutes": null,
+      "tips": [],
+      "quotes": [
+        "💡重庆很多老街适合都city walk，比如十八梯、山城巷、黄桷垭老街等"
+      ]
+    },
+    {
+      "name": "山城巷",
+      "district": null,
+      "ticket": null,
+      "hours": null,
+      "reservation": null,
+      "durationMinutes": null,
+      "tips": [],
+      "quotes": [
+        "💡重庆很多老街适合都city walk，比如十八梯、山城巷、黄桷垭老街等"
+      ]
+    },
+    {
+      "name": "黄桷垭老街",
+      "district": null,
+      "ticket": null,
+      "hours": null,
+      "reservation": null,
+      "durationMinutes": null,
+      "tips": [],
+      "quotes": [
+        "💡重庆很多老街适合都city walk，比如十八梯、山城巷、黄桷垭老街等"
+      ]
+    }
+  ],
+  "foods": [],
+  "planning": [
+    {
+      "topic": "到达交通",
+      "advice": "江北机场到市区乘轻轨约1小时；高铁动车到重庆北站距离市区更近，西站和沙坪坝站略远；市区内景点距离不远，建议多步行或坐轻轨，轻轨还能看江景。",
+      "quotes": [
+        "江北机场到市区乘轻轨约1h",
+        "高铁动车到重庆北站距离市区更近",
+        "（西站和沙坪坝站略远一些）",
+        "市区内景点之间距离都不会很远",
+        "有几个相邻也就是几百米",
+        "建议大家多步行或选择轻轨出行",
+        "乘坐轻轨还可以看江景 很不一样的体验感"
+      ]
+    },
+    {
+      "topic": "避坑",
+      "advice": "磁器口商业化比较严重，东西贵，别在里面买特产和文创。",
+      "quotes": [
+        "💡磁器口古镇建筑氛围确实还是可以的，就是商业化比较严重，东西都比较贵！别再里面买特产和文创！"
+      ]
+    },
+    {
+      "topic": "街巷",
+      "advice": "重庆很多老街适合city walk，比如十八梯、山城巷、黄桷垭老街。",
+      "quotes": [
+        "💡重庆很多老街适合都city walk，比如十八梯、山城巷、黄桷垭老街等"
+      ]
+    },
+    {
+      "topic": "摄影",
+      "advice": "解放碑、洪崖洞打卡点附近野生摄影师多，帖主提醒擦亮眼睛，有的技术不如自己拍。",
+      "quotes": [
+        "💡解放碑、洪崖洞打卡点附近有好多野生摄影师！大家擦亮眼睛，有的技术比你自己拍的都low"
+      ]
+    },
+    {
+      "topic": "装备",
+      "advice": "来重庆记得穿舒服的运动鞋，游玩很费腿，不要穿高跟鞋。",
+      "quotes": [
+        "💡来重庆大家记得穿一双舒服一点的运动鞋！在重庆游玩是真的很费腿，高跟鞋就不要想了啦~"
+      ]
+    }
+  ],
+  "warnings": [
+    "帖主写“本人请自体验过”应为笔误，本批保留原文未改。",
+    "行程没有标注各站时间、交通方式和停留时长。",
+    "正文、互动数与发布时间为 2026-12-31 采集时页面快照，互动数据可能变化。",
+    "价格、门票、开放时间、预约方式等均为帖主个人说法，未以官方公告核实，出行前请复核。",
+    "距采集已约 13 个月，信息可能已过期。"
+  ],
+  "quotes": [
+    {
+      "field": "route.items[0].quote",
+      "text": "DAY1:山城步道-十八梯-解放碑-来福士-洪崖洞"
+    },
+    {
+      "field": "route.items[1].quote",
+      "text": "DAY1:山城步道-十八梯-解放碑-来福士-洪崖洞"
+    },
+    {
+      "field": "route.items[2].quote",
+      "text": "DAY1:山城步道-十八梯-解放碑-来福士-洪崖洞"
+    },
+    {
+      "field": "route.items[3].quote",
+      "text": "DAY1:山城步道-十八梯-解放碑-来福士-洪崖洞"
+    },
+    {
+      "field": "route.items[4].quote",
+      "text": "DAY1:山城步道-十八梯-解放碑-来福士-洪崖洞"
+    },
+    {
+      "field": "route.items[5].quote",
+      "text": "DAY2:动物园-鹅岭公园-李子坝-人民大礼堂-观音桥"
+    },
+    {
+      "field": "route.items[6].quote",
+      "text": "DAY2:动物园-鹅岭公园-李子坝-人民大礼堂-观音桥"
+    },
+    {
+      "field": "route.items[7].quote",
+      "text": "DAY2:动物园-鹅岭公园-李子坝-人民大礼堂-观音桥"
+    },
+    {
+      "field": "route.items[8].quote",
+      "text": "DAY2:动物园-鹅岭公园-李子坝-人民大礼堂-观音桥"
+    },
+    {
+      "field": "route.items[9].quote",
+      "text": "DAY2:动物园-鹅岭公园-李子坝-人民大礼堂-观音桥"
+    },
+    {
+      "field": "route.items[10].quote",
+      "text": "DAY3:两江小渡-钟楼广场-下浩里老街-龙门浩老街-金色湖畔"
+    },
+    {
+      "field": "route.items[11].quote",
+      "text": "DAY3:两江小渡-钟楼广场-下浩里老街-龙门浩老街-金色湖畔"
+    },
+    {
+      "field": "route.items[12].quote",
+      "text": "DAY3:两江小渡-钟楼广场-下浩里老街-龙门浩老街-金色湖畔"
+    },
+    {
+      "field": "route.items[13].quote",
+      "text": "DAY3:两江小渡-钟楼广场-下浩里老街-龙门浩老街-金色湖畔"
+    },
+    {
+      "field": "route.items[14].quote",
+      "text": "DAY3:两江小渡-钟楼广场-下浩里老街-龙门浩老街-金色湖畔"
+    },
+    {
+      "field": "spots[0].quotes[0]",
+      "text": "💡磁器口古镇建筑氛围确实还是可以的，就是商业化比较严重，东西都比较贵！别再里面买特产和文创！"
+    },
+    {
+      "field": "spots[1].quotes[0]",
+      "text": "DAY1:山城步道-十八梯-解放碑-来福士-洪崖洞"
+    },
+    {
+      "field": "spots[2].quotes[0]",
+      "text": "💡重庆很多老街适合都city walk，比如十八梯、山城巷、黄桷垭老街等"
+    },
+    {
+      "field": "spots[3].quotes[0]",
+      "text": "💡重庆很多老街适合都city walk，比如十八梯、山城巷、黄桷垭老街等"
+    },
+    {
+      "field": "spots[4].quotes[0]",
+      "text": "💡重庆很多老街适合都city walk，比如十八梯、山城巷、黄桷垭老街等"
+    },
+    {
+      "field": "planning[0].quotes[0]",
+      "text": "江北机场到市区乘轻轨约1h"
+    },
+    {
+      "field": "planning[0].quotes[1]",
+      "text": "高铁动车到重庆北站距离市区更近"
+    },
+    {
+      "field": "planning[0].quotes[2]",
+      "text": "（西站和沙坪坝站略远一些）"
+    },
+    {
+      "field": "planning[0].quotes[3]",
+      "text": "市区内景点之间距离都不会很远"
+    },
+    {
+      "field": "planning[0].quotes[4]",
+      "text": "有几个相邻也就是几百米"
+    },
+    {
+      "field": "planning[0].quotes[5]",
+      "text": "建议大家多步行或选择轻轨出行"
+    },
+    {
+      "field": "planning[0].quotes[6]",
+      "text": "乘坐轻轨还可以看江景 很不一样的体验感"
+    },
+    {
+      "field": "planning[1].quotes[0]",
+      "text": "💡磁器口古镇建筑氛围确实还是可以的，就是商业化比较严重，东西都比较贵！别再里面买特产和文创！"
+    },
+    {
+      "field": "planning[2].quotes[0]",
+      "text": "💡重庆很多老街适合都city walk，比如十八梯、山城巷、黄桷垭老街等"
+    },
+    {
+      "field": "planning[3].quotes[0]",
+      "text": "💡解放碑、洪崖洞打卡点附近有好多野生摄影师！大家擦亮眼睛，有的技术比你自己拍的都low"
+    },
+    {
+      "field": "planning[4].quotes[0]",
+      "text": "💡来重庆大家记得穿一双舒服一点的运动鞋！在重庆游玩是真的很费腿，高跟鞋就不要想了啦~"
+    }
+  ],
+  "images": [
+    {
+      "url": "http://sns-webpic-qc.xhscdn.com/202612310157/f0ff43c0d9adeec73ccde73181bccef6/110/0/01e91b18ba2aa1f80010000000019a91d8a132_0.jpg!nd_dft_wlteh_webp_3",
+      "local": null
+    }
+  ]
+}

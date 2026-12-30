@@ -1,0 +1,510 @@
+{
+  "schemaVersion": 1,
+  "noteId": "69e731b8000000001a021208",
+  "url": "https://www.xiaohongshu.com/explore/69e731b8000000001a021208",
+  "city": {
+    "name": "重庆",
+    "adminCode": "500000"
+  },
+  "title": "重庆一日游（打卡版）",
+  "author": "无望初星",
+  "publishedAt": "2026-04-21",
+  "capturedAt": "2026-12-31",
+  "category": [
+    "route",
+    "spot",
+    "planning"
+  ],
+  "tags": [
+    "山城的浪漫至死不渝",
+    "热爱这座城市呀",
+    "重逢便是庆",
+    "我爱的城市自带BGM",
+    "佛系旅游篇",
+    "山城夜景不负千里迢迢"
+  ],
+  "stats": {
+    "liked": 750,
+    "collected": 653,
+    "commented": 8,
+    "capturedAt": "2026-12-31"
+  },
+  "summary": "帖主给出一日打卡路线，时间从 11:00 到 22:00：江北机场到达后，依次去重庆人民大礼堂、红岩村大桥、佛图关动漫列车、揽胜亭、李子坝观景台、观音桥我在重庆大屏、上新街（下浩里、龙门浩等机位）、大剧院蓝调夜景、江北江滩公园、洪崖洞，最后返回酒店。每站附地铁线路、出站口、拍照内容和预计耗时，帖主自述日行约两万步。",
+  "content": "帮大家试了，一日就能打卡完全部网红机位，时间及路线规划如下，有点费腿就是，日行2w步，最后在洪崖洞吃个饭，差不多12点回酒店，具体行程如下：\nDay 1 全网机位拍够本（11:00–22:00）\n11:00 江北机场到达\n地铁：10号线直达市区，不堵车\n12:20–13:00 重庆人民大礼堂\n• 地铁：10号线 → 大礼堂站 4号口\n• 拍照：对称建筑全景、红墙复古风\n• 耗时：40分钟\n13:10–13:50 红岩村大桥\n• 地铁：环线 → 红岩村站 5号口\n• 拍照：大桥+江景同框，城市纵深大片\n• 耗时：40分钟\n14:00–14:40 佛图关·动漫列车\n• 地铁：环线 → 佛图关站 1号口\n• 拍照：轻轨穿花，日系治愈感\n• 耗时：40分钟\n14:50–15:20 揽胜亭·轻轨同框\n• 地铁：佛图关 → 李子坝站\n• 步行：2号口出站上坡到揽胜亭\n• 拍照：轻轨穿楼远景最佳机位\n• 耗时：30分钟\n15:30–16:10 李子坝观景台（顺路补拍，不绕路）\n• 就在李子坝站楼下\n• 正面拍轻轨穿楼，游客经典视角\n• 耗时：40分钟\n16:20–17:00 观音桥·我在重庆大屏\n• 地铁：3号线 → 观音桥站 7号口\n• 打卡：网红大字屏、潮流街拍\n• 耗时：40分钟\n17:10–18:00 上新街·日落黄金档（4个机位一次走完）\n1. 下浩里·这很重庆\n2. 龙门浩·我在重庆\n3. 龙门浩·山城画框\n4. 东水门大桥同框\n• 地铁：环线/6号线 → 上新街站\n• 耗时：50分钟\n18:10–18:50 大剧院·蓝调夜景\n• 地铁：6号线 → 大剧院站 4号口\n• 打卡：重庆LALALAND、对岸渝中天际线\n• 最佳：18:30–19:00蓝调时刻\n• 耗时：40分钟\n19:00–19:30 江北江滩公园\n• 就在大剧院脚下，步行3分钟\n• 机位：平视洪崖洞+千厮门大桥，水面倒影绝美\n• 耗时：30分钟\n19:40–21:30 洪崖洞\n• 地铁：6号线 → 小什字站 6号口\n• 拍照：千厮门大桥同框、底层全景、亮灯夜景\n• 逛吃：好吃街、小吃、文创\n• 耗时：1小时\n21:30 返回酒店休息#山城的浪漫至死不渝[话题]# #热爱这座城市呀[话题]# #重逢便是庆[话题]# #我爱的城市自带BGM[话题]# #佛系旅游篇[话题]##山城夜景不负千里迢迢[话题]#",
+  "route": {
+    "days": 1,
+    "nights": 0,
+    "pace": "强度较高",
+    "items": [
+      {
+        "day": 1,
+        "time": "11:00",
+        "name": "江北机场到达",
+        "district": null,
+        "transit": "地铁10号线",
+        "minutes": null,
+        "reservation": null,
+        "tips": "地铁 10 号线直达市区，不堵车",
+        "quote": "11:00 江北机场到达"
+      },
+      {
+        "day": 1,
+        "time": "12:20",
+        "name": "重庆人民大礼堂",
+        "district": null,
+        "transit": "地铁10号线 → 大礼堂站 4号口",
+        "minutes": 40,
+        "reservation": null,
+        "tips": "对称建筑全景、红墙复古风",
+        "quote": "12:20–13:00 重庆人民大礼堂"
+      },
+      {
+        "day": 1,
+        "time": "13:10",
+        "name": "红岩村大桥",
+        "district": null,
+        "transit": "地铁环线 → 红岩村站 5号口",
+        "minutes": 40,
+        "reservation": null,
+        "tips": "大桥+江景同框，城市纵深大片",
+        "quote": "13:10–13:50 红岩村大桥"
+      },
+      {
+        "day": 1,
+        "time": "14:00",
+        "name": "佛图关·动漫列车",
+        "district": null,
+        "transit": "地铁环线 → 佛图关站 1号口",
+        "minutes": 40,
+        "reservation": null,
+        "tips": "轻轨穿花，日系治愈感",
+        "quote": "14:00–14:40 佛图关·动漫列车"
+      },
+      {
+        "day": 1,
+        "time": "14:50",
+        "name": "揽胜亭·轻轨同框",
+        "district": null,
+        "transit": "地铁：佛图关 → 李子坝站；2号口出站上坡到揽胜亭",
+        "minutes": 30,
+        "reservation": null,
+        "tips": "轻轨穿楼远景最佳机位",
+        "quote": "14:50–15:20 揽胜亭·轻轨同框"
+      },
+      {
+        "day": 1,
+        "time": "15:30",
+        "name": "李子坝观景台",
+        "district": null,
+        "transit": "就在李子坝站楼下",
+        "minutes": 40,
+        "reservation": null,
+        "tips": "正面拍轻轨穿楼，游客经典视角",
+        "quote": "15:30–16:10 李子坝观景台（顺路补拍，不绕路）"
+      },
+      {
+        "day": 1,
+        "time": "16:20",
+        "name": "观音桥·我在重庆大屏",
+        "district": null,
+        "transit": "地铁：3号线 → 观音桥站 7号口",
+        "minutes": 40,
+        "reservation": null,
+        "tips": "网红大字屏、潮流街拍",
+        "quote": "16:20–17:00 观音桥·我在重庆大屏"
+      },
+      {
+        "day": 1,
+        "time": "17:10",
+        "name": "上新街·日落黄金档",
+        "district": null,
+        "transit": "地铁：环线/6号线 → 上新街站",
+        "minutes": 50,
+        "reservation": null,
+        "tips": "下浩里·这很重庆；龙门浩·我在重庆；龙门浩·山城画框；东水门大桥同框",
+        "quote": "17:10–18:00 上新街·日落黄金档（4个机位一次走完）"
+      },
+      {
+        "day": 1,
+        "time": "18:10",
+        "name": "大剧院·蓝调夜景",
+        "district": null,
+        "transit": "地铁：6号线 → 大剧院站 4号口",
+        "minutes": 40,
+        "reservation": null,
+        "tips": "打卡重庆LALALAND、对岸渝中天际线；最佳 18:30–19:00 蓝调时刻",
+        "quote": "18:10–18:50 大剧院·蓝调夜景"
+      },
+      {
+        "day": 1,
+        "time": "19:00",
+        "name": "江北江滩公园",
+        "district": null,
+        "transit": "就在大剧院脚下，步行3分钟",
+        "minutes": 30,
+        "reservation": null,
+        "tips": "平视洪崖洞+千厮门大桥，水面倒影",
+        "quote": "19:00–19:30 江北江滩公园"
+      },
+      {
+        "day": 1,
+        "time": "19:40",
+        "name": "洪崖洞",
+        "district": null,
+        "transit": "地铁：6号线 → 小什字站 6号口",
+        "minutes": 60,
+        "reservation": null,
+        "tips": "千厮门大桥同框、底层全景、亮灯夜景；好吃街、小吃、文创；帖主标注耗时1小时",
+        "quote": "19:40–21:30 洪崖洞"
+      },
+      {
+        "day": 1,
+        "time": "21:30",
+        "name": "返回酒店休息",
+        "district": null,
+        "transit": null,
+        "minutes": null,
+        "reservation": null,
+        "tips": null,
+        "quote": "21:30 返回酒店休息"
+      }
+    ]
+  },
+  "spots": [
+    {
+      "name": "重庆人民大礼堂",
+      "district": null,
+      "ticket": null,
+      "hours": null,
+      "reservation": null,
+      "durationMinutes": 40,
+      "tips": [
+        "拍照：对称建筑全景、红墙复古风"
+      ],
+      "quotes": [
+        "12:20–13:00 重庆人民大礼堂",
+        "• 拍照：对称建筑全景、红墙复古风"
+      ]
+    },
+    {
+      "name": "佛图关·动漫列车",
+      "district": null,
+      "ticket": null,
+      "hours": null,
+      "reservation": null,
+      "durationMinutes": 40,
+      "tips": [
+        "拍照：轻轨穿花，日系治愈感"
+      ],
+      "quotes": [
+        "14:00–14:40 佛图关·动漫列车",
+        "• 拍照：轻轨穿花，日系治愈感"
+      ]
+    },
+    {
+      "name": "揽胜亭",
+      "district": null,
+      "ticket": null,
+      "hours": null,
+      "reservation": null,
+      "durationMinutes": 30,
+      "tips": [
+        "轻轨穿楼远景最佳机位",
+        "2号口出站上坡到揽胜亭"
+      ],
+      "quotes": [
+        "14:50–15:20 揽胜亭·轻轨同框",
+        "• 拍照：轻轨穿楼远景最佳机位"
+      ]
+    },
+    {
+      "name": "李子坝观景台",
+      "district": null,
+      "ticket": null,
+      "hours": null,
+      "reservation": null,
+      "durationMinutes": 40,
+      "tips": [
+        "就在李子坝站楼下",
+        "正面拍轻轨穿楼，游客经典视角"
+      ],
+      "quotes": [
+        "15:30–16:10 李子坝观景台（顺路补拍，不绕路）",
+        "• 正面拍轻轨穿楼，游客经典视角"
+      ]
+    },
+    {
+      "name": "观音桥·我在重庆大屏",
+      "district": null,
+      "ticket": null,
+      "hours": null,
+      "reservation": null,
+      "durationMinutes": 40,
+      "tips": [
+        "网红大字屏、潮流街拍"
+      ],
+      "quotes": [
+        "16:20–17:00 观音桥·我在重庆大屏",
+        "• 打卡：网红大字屏、潮流街拍"
+      ]
+    },
+    {
+      "name": "大剧院",
+      "district": null,
+      "ticket": null,
+      "hours": null,
+      "reservation": null,
+      "durationMinutes": 40,
+      "tips": [
+        "打卡重庆LALALAND、对岸渝中天际线",
+        "最佳 18:30–19:00 蓝调时刻"
+      ],
+      "quotes": [
+        "18:10–18:50 大剧院·蓝调夜景",
+        "• 打卡：重庆LALALAND、对岸渝中天际线",
+        "• 最佳：18:30–19:00蓝调时刻"
+      ]
+    },
+    {
+      "name": "江北江滩公园",
+      "district": null,
+      "ticket": null,
+      "hours": null,
+      "reservation": null,
+      "durationMinutes": 30,
+      "tips": [
+        "就在大剧院脚下，步行3分钟",
+        "机位：平视洪崖洞+千厮门大桥，水面倒影"
+      ],
+      "quotes": [
+        "19:00–19:30 江北江滩公园",
+        "• 机位：平视洪崖洞+千厮门大桥，水面倒影绝美"
+      ]
+    },
+    {
+      "name": "洪崖洞",
+      "district": null,
+      "ticket": null,
+      "hours": null,
+      "reservation": null,
+      "durationMinutes": 60,
+      "tips": [
+        "拍照：千厮门大桥同框、底层全景、亮灯夜景",
+        "逛吃：好吃街、小吃、文创"
+      ],
+      "quotes": [
+        "19:40–21:30 洪崖洞",
+        "• 拍照：千厮门大桥同框、底层全景、亮灯夜景",
+        "• 逛吃：好吃街、小吃、文创"
+      ]
+    }
+  ],
+  "foods": [],
+  "planning": [
+    {
+      "topic": "交通",
+      "advice": "帖主安排从江北机场坐地铁 10 号线直达市区，认为不堵车。",
+      "quotes": [
+        "地铁：10号线直达市区，不堵车"
+      ]
+    },
+    {
+      "topic": "体力",
+      "advice": "帖主自述一日打卡全部网红机位有点费腿，日行约两万步，最后约 12 点回酒店。",
+      "quotes": [
+        "帮大家试了，一日就能打卡完全部网红机位，时间及路线规划如下，有点费腿就是，日行2w步，最后在洪崖洞吃个饭，差不多12点回酒店，具体行程如下："
+      ]
+    }
+  ],
+  "warnings": [
+    "路线时间、地铁出口和耗时均为帖主个人安排，实际通行时间会受排队、步行速度和地铁运营影响。",
+    "帖主写的是“日行2w步”，属于自述体验，不是实测数据。",
+    "正文、互动数与发布时间为 2026-12-31 采集时页面快照，互动数据可能变化。",
+    "价格、门票、开放时间、预约方式等均为帖主个人说法，未以官方公告核实，出行前请复核。",
+    "距采集已约 8 个月，信息可能已过期。"
+  ],
+  "quotes": [
+    {
+      "field": "route.items[0].quote",
+      "text": "11:00 江北机场到达"
+    },
+    {
+      "field": "route.items[1].quote",
+      "text": "12:20–13:00 重庆人民大礼堂"
+    },
+    {
+      "field": "route.items[2].quote",
+      "text": "13:10–13:50 红岩村大桥"
+    },
+    {
+      "field": "route.items[3].quote",
+      "text": "14:00–14:40 佛图关·动漫列车"
+    },
+    {
+      "field": "route.items[4].quote",
+      "text": "14:50–15:20 揽胜亭·轻轨同框"
+    },
+    {
+      "field": "route.items[5].quote",
+      "text": "15:30–16:10 李子坝观景台（顺路补拍，不绕路）"
+    },
+    {
+      "field": "route.items[6].quote",
+      "text": "16:20–17:00 观音桥·我在重庆大屏"
+    },
+    {
+      "field": "route.items[7].quote",
+      "text": "17:10–18:00 上新街·日落黄金档（4个机位一次走完）"
+    },
+    {
+      "field": "route.items[8].quote",
+      "text": "18:10–18:50 大剧院·蓝调夜景"
+    },
+    {
+      "field": "route.items[9].quote",
+      "text": "19:00–19:30 江北江滩公园"
+    },
+    {
+      "field": "route.items[10].quote",
+      "text": "19:40–21:30 洪崖洞"
+    },
+    {
+      "field": "route.items[11].quote",
+      "text": "21:30 返回酒店休息"
+    },
+    {
+      "field": "spots[0].quotes[0]",
+      "text": "12:20–13:00 重庆人民大礼堂"
+    },
+    {
+      "field": "spots[0].quotes[1]",
+      "text": "• 拍照：对称建筑全景、红墙复古风"
+    },
+    {
+      "field": "spots[1].quotes[0]",
+      "text": "14:00–14:40 佛图关·动漫列车"
+    },
+    {
+      "field": "spots[1].quotes[1]",
+      "text": "• 拍照：轻轨穿花，日系治愈感"
+    },
+    {
+      "field": "spots[2].quotes[0]",
+      "text": "14:50–15:20 揽胜亭·轻轨同框"
+    },
+    {
+      "field": "spots[2].quotes[1]",
+      "text": "• 拍照：轻轨穿楼远景最佳机位"
+    },
+    {
+      "field": "spots[3].quotes[0]",
+      "text": "15:30–16:10 李子坝观景台（顺路补拍，不绕路）"
+    },
+    {
+      "field": "spots[3].quotes[1]",
+      "text": "• 正面拍轻轨穿楼，游客经典视角"
+    },
+    {
+      "field": "spots[4].quotes[0]",
+      "text": "16:20–17:00 观音桥·我在重庆大屏"
+    },
+    {
+      "field": "spots[4].quotes[1]",
+      "text": "• 打卡：网红大字屏、潮流街拍"
+    },
+    {
+      "field": "spots[5].quotes[0]",
+      "text": "18:10–18:50 大剧院·蓝调夜景"
+    },
+    {
+      "field": "spots[5].quotes[1]",
+      "text": "• 打卡：重庆LALALAND、对岸渝中天际线"
+    },
+    {
+      "field": "spots[5].quotes[2]",
+      "text": "• 最佳：18:30–19:00蓝调时刻"
+    },
+    {
+      "field": "spots[6].quotes[0]",
+      "text": "19:00–19:30 江北江滩公园"
+    },
+    {
+      "field": "spots[6].quotes[1]",
+      "text": "• 机位：平视洪崖洞+千厮门大桥，水面倒影绝美"
+    },
+    {
+      "field": "spots[7].quotes[0]",
+      "text": "19:40–21:30 洪崖洞"
+    },
+    {
+      "field": "spots[7].quotes[1]",
+      "text": "• 拍照：千厮门大桥同框、底层全景、亮灯夜景"
+    },
+    {
+      "field": "spots[7].quotes[2]",
+      "text": "• 逛吃：好吃街、小吃、文创"
+    },
+    {
+      "field": "planning[0].quotes[0]",
+      "text": "地铁：10号线直达市区，不堵车"
+    },
+    {
+      "field": "planning[1].quotes[0]",
+      "text": "帮大家试了，一日就能打卡完全部网红机位，时间及路线规划如下，有点费腿就是，日行2w步，最后在洪崖洞吃个饭，差不多12点回酒店，具体行程如下："
+    }
+  ],
+  "images": [
+    {
+      "url": "http://sns-webpic-qc.xhscdn.com/202612310146/8feb966201218893e892bdf906c7c8d1/1040g00831v7emn9liq305n7ga06kdce9jpju19g!nd_dft_wlteh_webp_3",
+      "local": null
+    },
+    {
+      "url": "http://sns-webpic-qc.xhscdn.com/202612310146/330b8147a565507aeaad5700cf0b5871/1040g00831v7emn9liq105n7ga06kdce9nu7r3tg!nd_dft_wlteh_webp_3",
+      "local": null
+    },
+    {
+      "url": "http://sns-webpic-qc.xhscdn.com/202612310146/bb4033b824bb0c4f429a6caa72843558/1040g00831v7emn9liq1g5n7ga06kdce91clj5a8!nd_dft_wlteh_webp_3",
+      "local": null
+    },
+    {
+      "url": "http://sns-webpic-qc.xhscdn.com/202612310146/79eaef848a781fb24fbc89f3feab41ab/1040g00831v7emn9liq0g5n7ga06kdce9klstu0g!nd_dft_wlteh_webp_3",
+      "local": null
+    },
+    {
+      "url": "http://sns-webpic-qc.xhscdn.com/202612310146/8a1c344a17b5970098c548de67864f72/1040g00831v7emn9liq5g5n7ga06kdce9mkh55r0!nd_dft_wlteh_webp_3",
+      "local": null
+    },
+    {
+      "url": "http://sns-webpic-qc.xhscdn.com/202612310146/b30b4af11651d1edf523ecce69a74c04/1040g00831v7emn9liq205n7ga06kdce98akh070!nd_dft_wgth_webp_3",
+      "local": null
+    },
+    {
+      "url": "http://sns-webpic-qc.xhscdn.com/202612310146/ef85f7173969c7bfe3f0a78cc2d213c5/1040g00831v7emn9liq505n7ga06kdce95hbva48!nd_dft_wgth_webp_3",
+      "local": null
+    },
+    {
+      "url": "http://sns-webpic-qc.xhscdn.com/202612310146/84233ff9e2a3785c60c8e59f52529bcd/1040g00831v7emn9liq3g5n7ga06kdce9d39rvq8!nd_dft_wlteh_webp_3",
+      "local": null
+    },
+    {
+      "url": "http://sns-webpic-qc.xhscdn.com/202612310146/26fd42e4ad6bad1930f7ddeb597a686c/1040g00831v7emn9liq4g5n7ga06kdce9ra6q290!nd_dft_wlteh_webp_3",
+      "local": null
+    },
+    {
+      "url": "http://sns-webpic-qc.xhscdn.com/202612310146/83d483720a62b6a920641d1a26590b23/1040g00831v7emn9liq005n7ga06kdce9ofn6vig!nd_dft_wlteh_webp_3",
+      "local": null
+    },
+    {
+      "url": "http://sns-webpic-qc.xhscdn.com/202612310146/9c76f2ce49e1fc68d4cf944bcc32ee76/1040g00831v7emn9liq605n7ga06kdce9hqrtqn0!nd_dft_wlteh_webp_3",
+      "local": null
+    },
+    {
+      "url": "http://sns-webpic-qc.xhscdn.com/202612310146/f856ec219696ad15dae089d65a4b18cc/1040g00831v7emn9liq405n7ga06kdce939ijeq0!nd_dft_wgth_webp_3",
+      "local": null
+    },
+    {
+      "url": "http://sns-webpic-qc.xhscdn.com/202612310146/db5bcab184325b9a839181c02c58faa3/1040g00831v7emn9liq2g5n7ga06kdce9dfl9q8g!nd_dft_wlteh_webp_3",
+      "local": null
+    }
+  ]
+}
