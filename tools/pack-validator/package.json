@@ -1,0 +1,30 @@
+{
+  "name": "pack-validator",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Trip Pack v1 校验器 CLI：validate-pack <包目录|zip|pack.json>",
+  "type": "module",
+  "bin": {
+    "validate-pack": "./dist/cli.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.test.json",
+    "test": "vitest run",
+    "validate": "node ./dist/cli.js"
+  },
+  "dependencies": {
+    "@lvyou/core": "workspace:*",
+    "yauzl": "^3.4.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@types/yauzl": "^3.4.0",
+    "fflate": "^0.8.2",
+    "typescript": "5.9.3",
+    "vitest": "^4.1.12"
+  }
+}

@@ -1,0 +1,7 @@
+packages:
+  - apps/*
+  - packages/*
+  - tools/*
+
+# Windows 上 pnpm 的 junction 无法被 Node/Vitest 正确 realpath，统一使用扁平 node_modules。
+nodeLinker: hoisted
