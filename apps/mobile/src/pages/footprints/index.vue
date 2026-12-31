@@ -377,7 +377,6 @@ onBackPress(() => {
         <view class="section-head">
           <view class="section-title-wrap">
             <text class="section-title">中国足迹</text>
-            <text class="section-caption">离线地图 · 全国 / 省两级</text>
           </view>
           <button class="text-button focus-ring" @click="focusCityList">
             <AppIcon name="list" :size="15" />
@@ -452,7 +451,6 @@ onBackPress(() => {
         <view id="my-cities" class="section-head section-anchor">
           <view class="section-title-wrap">
             <text class="section-title">我的城市</text>
-            <text class="section-caption">{{ cityCards.length }} 个城市有记录</text>
           </view>
         </view>
 
@@ -499,7 +497,6 @@ onBackPress(() => {
           <view class="explore-head">
             <view class="explore-title-wrap">
               <text class="section-title">找一座城市</text>
-              <text class="section-caption">覆盖 337 个内地地级及以上城市</text>
             </view>
             <AppIcon name="search" :size="19" />
           </view>
