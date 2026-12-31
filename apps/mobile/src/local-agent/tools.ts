@@ -481,7 +481,11 @@ export function createLocalAgentTools(
             ok: false,
             summary: isLocalAgentError(error)
               ? error.message
-              : '投喂小红书笔记失败，请稍后重试',
+              : `投喂小红书笔记失败${
+                  error instanceof Error && error.message
+                    ? `：${error.message.slice(0, 300)}`
+                    : '，请稍后重试'
+                }`,
             ...(loginRequired || riskControl
               ? {
                   data: {

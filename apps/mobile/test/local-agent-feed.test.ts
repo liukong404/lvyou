@@ -160,6 +160,15 @@ function validOutput() {
   };
 }
 
+function ocrOutput() {
+  return {
+    images: [
+      { index: 1, label: '夜景路线', text: '洪崖洞夜景' },
+      { index: 2, label: '沿江地图', text: '沿江步行路线' },
+    ],
+  };
+}
+
 describe('本地投喂提示词与图片', () => {
   it('提示词包含已有实体、正文和图片序号', () => {
     const note = sampleNote();
@@ -186,7 +195,7 @@ describe('LocalGraphFeedService', () => {
   it('读取笔记、视觉抽取、校验并写入本地图库，返回 done 任务', async () => {
     const xhs = fakeXhs();
     const graph = makeGraph();
-    const model = fakeModel([JSON.stringify(validOutput())]);
+    const model = fakeModel([JSON.stringify(ocrOutput()), JSON.stringify(validOutput())]);
     const fetcher = {
       fetch: vi.fn(async (url: string) => `data:image/jpeg;base64,${url.endsWith('1.jpg') ? 'AAAA' : 'BBBB'}`),
     };
@@ -210,14 +219,19 @@ describe('LocalGraphFeedService', () => {
     expect(result.summary).toContain('写入本地图库');
     expect(graph.records()).toHaveLength(1);
     expect(fetcher.fetch).toHaveBeenCalledTimes(2);
-    const messages = model.chat.mock.calls[0]![0];
-    expect(messages[1]!.images).toHaveLength(2);
-    expect(messages[1]!.content).toContain('spot:重庆:洪崖洞');
+    expect(model.chat).toHaveBeenCalledTimes(2);
+    const ocrMessages = model.chat.mock.calls[0]![0];
+    expect(ocrMessages[1]!.images).toHaveLength(2);
+    expect(ocrMessages[1]!.content).toContain('图片文字读取');
+    const finalMessages = model.chat.mock.calls[1]![0];
+    expect(finalMessages[1]!.images).toBeUndefined();
+    expect(finalMessages[1]!.content).toContain('spot:重庆:洪崖洞');
+    expect(finalMessages[1]!.content).toContain('洪崖洞夜景');
     const draft = model.chat.mock.calls.length > 0 ? graph.records()[0]!.draft : null;
     expect(draft?.images).toEqual(
       expect.arrayContaining([
         { index: 1, label: '夜景路线', text: '洪崖洞夜景' },
-        { index: 2 },
+        { index: 2, label: '沿江地图', text: '沿江步行路线' },
       ]),
     );
   });
@@ -231,7 +245,7 @@ describe('LocalGraphFeedService', () => {
       routeCount: 2,
       source: 'base',
     });
-    const model = fakeModel([JSON.stringify(validOutput())]);
+    const model = fakeModel([JSON.stringify(ocrOutput()), JSON.stringify(validOutput())]);
     const service = new LocalGraphFeedService({
       xhs: xhs.service,
       graph: graph.graph,
@@ -246,10 +260,47 @@ describe('LocalGraphFeedService', () => {
     expect(graph.commit).not.toHaveBeenCalled();
   });
 
+  it('超过 4 张图时按轮读取图片文字，最后做纯文本抽取', async () => {
+    const note = sampleNote();
+    note.images = Array.from(
+      { length: 6 },
+      (_, index) => `https://sns-webpic-qc.xhscdn.com/${index + 1}.jpg`,
+    );
+    const xhs = fakeXhs(note);
+    const graph = makeGraph();
+    const batchOutput = (start: number, end: number) => ({
+      images: Array.from({ length: end - start + 1 }, (_, offset) => ({
+        index: start + offset,
+        label: `图${start + offset}`,
+        text: `文字${start + offset}`,
+      })),
+    });
+    const model = fakeModel([
+      JSON.stringify(batchOutput(1, 4)),
+      JSON.stringify(batchOutput(5, 6)),
+      JSON.stringify(validOutput()),
+    ]);
+    const service = new LocalGraphFeedService({
+      xhs: xhs.service,
+      graph: graph.graph,
+      getModel: () => ({ client: model.client, config: model.config }),
+      imageFetcher: { fetch: async () => 'data:image/jpeg;base64,AAAA' },
+    });
+    const result = await service.feed({ noteId });
+    expect(result.routeCount).toBe(1);
+    expect(model.chat).toHaveBeenCalledTimes(3);
+    expect(model.chat.mock.calls[0]![0][1]!.images).toHaveLength(4);
+    expect(model.chat.mock.calls[1]![0][1]!.images).toHaveLength(2);
+    expect(model.chat.mock.calls[2]![0][1]!.images).toBeUndefined();
+    const draft = graph.records()[0]!.draft;
+    expect(draft.images.map((image) => image.index)).toEqual([1, 2, 3, 4, 5, 6]);
+    expect(draft.images[5]).toMatchObject({ index: 6, label: '图6', text: '文字6' });
+  });
+
   it('xhslink 短链先本地解析，再把 xsec 参数交给笔记读取', async () => {
     const xhs = fakeXhs();
     const graph = makeGraph();
-    const model = fakeModel([JSON.stringify(validOutput())]);
+    const model = fakeModel([JSON.stringify(ocrOutput()), JSON.stringify(validOutput())]);
     const resolveLink = vi.fn(async () => ({
       noteId,
       xsecToken: 'tok=',
@@ -280,7 +331,11 @@ describe('LocalGraphFeedService', () => {
     const graph = makeGraph();
     const invalid = validOutput();
     invalid.routes[0]!.stops[0]!.ref = 'spot:重庆:不存在';
-    const model = fakeModel([JSON.stringify(invalid), JSON.stringify(validOutput())]);
+    const model = fakeModel([
+      JSON.stringify(ocrOutput()),
+      JSON.stringify(invalid),
+      JSON.stringify(validOutput()),
+    ]);
     const service = new LocalGraphFeedService({
       xhs: xhs.service,
       graph: graph.graph,
@@ -292,8 +347,8 @@ describe('LocalGraphFeedService', () => {
     });
     const result = await service.feed({ noteId });
     expect(result.routeCount).toBe(1);
-    expect(model.chat).toHaveBeenCalledTimes(2);
-    const secondPrompt = model.chat.mock.calls[1]![0][1]!.content;
+    expect(model.chat).toHaveBeenCalledTimes(3);
+    const secondPrompt = model.chat.mock.calls[2]![0][1]!.content;
     expect(secondPrompt).toContain('上次输出未通过校验');
     expect(graph.commit).toHaveBeenCalledTimes(2);
   });
@@ -324,10 +379,26 @@ describe('LocalGraphFeedService', () => {
     });
   });
 
+  it('未知异常会带出阶段信息，便于真机定位', async () => {
+    const xhs = fakeXhs();
+    xhs.readNote.mockRejectedValueOnce(new Error('parse failed'));
+    const graph = makeGraph();
+    const model = fakeModel([JSON.stringify(ocrOutput()), JSON.stringify(validOutput())]);
+    const service = new LocalGraphFeedService({
+      xhs: xhs.service,
+      graph: graph.graph,
+      getModel: () => ({ client: model.client, config: model.config }),
+    });
+    await expect(service.feed({ noteId })).rejects.toMatchObject({
+      code: 'UPSTREAM',
+      message: expect.stringContaining('读取笔记'),
+    });
+  });
+
   it('工具成功时把 done 任务放进 data，供助手展示路线库已更新卡片', async () => {
     const xhs = fakeXhs();
     const graph = makeGraph();
-    const model = fakeModel([JSON.stringify(validOutput())]);
+    const model = fakeModel([JSON.stringify(ocrOutput()), JSON.stringify(validOutput())]);
     const service = new LocalGraphFeedService({
       xhs: xhs.service,
       graph: graph.graph,

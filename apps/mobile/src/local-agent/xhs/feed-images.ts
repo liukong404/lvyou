@@ -12,6 +12,7 @@ export interface XhsImageFetcher {
   fetch(url: string, signal?: AbortSignalLike): Promise<string>;
 }
 
+/** 总图片上限；实际视觉请求由 feed.ts 按每轮最多 4 张分批，避免单次大包被中止。 */
 const MAX_FEED_IMAGES = 12;
 const IMAGE_HEADERS: Record<string, string> = {
   'user-agent':

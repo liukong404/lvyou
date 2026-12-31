@@ -2,8 +2,8 @@
   "name": "lvyou",
   "appid": "__UNI__LVYOU",
   "description": "一个会用很多年的旅行记录 App",
-  "versionName": "0.3.1",
-  "versionCode": "13",
+  "versionName": "0.3.3",
+  "versionCode": "15",
   "transformPx": false,
   "vueVersion": "3",
   "uniStatistics": {
