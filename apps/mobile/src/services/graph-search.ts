@@ -76,6 +76,8 @@ export interface GraphRoute {
   foods: GraphFood[];
   consensus: number;
   transitMinutes: number;
+  /** 入库时间（ISO 8601）；随包路线没有独立入库时间时回退到快照 generatedAt。 */
+  addedAt: string;
 }
 
 export interface GraphCity {
@@ -127,7 +129,12 @@ export interface GraphCityFood {
   routeName: string;
   /** 美食热度：被多少条路线提到（同一路线只计一次）。 */
   mentions: number;
+  /** 该美食所有来源路线中最新的入库时间（ISO 8601）。 */
+  latestAt: string;
 }
+
+export type GraphRouteSort = 'hot' | 'latest';
+export type GraphFoodSort = 'priority' | 'heat' | 'latest';
 
 const baseGraphSnapshot = rawSnapshot as unknown as GraphSnapshot;
 const baseGraphIndex = rawIndex as unknown as GraphBaseIndex;
@@ -232,6 +239,7 @@ function normalizeRoute(value: unknown): GraphRoute | null {
     consensus: typeof value.consensus === 'number' && Number.isFinite(value.consensus) ? value.consensus : 0,
     transitMinutes:
       typeof value.transitMinutes === 'number' && Number.isFinite(value.transitMinutes) ? value.transitMinutes : 0,
+    addedAt: stringOrNull(value.addedAt) ?? '',
   };
 }
 
@@ -401,9 +409,30 @@ export function findRoute(routeId: string): GraphRoute | undefined {
 }
 
 export function popularRoutes(city: string): GraphRoute[] {
-  return [...routesForCity(city)].sort(
-    (a, b) => b.consensus - a.consensus || b.stops.length - a.stops.length || a.name.localeCompare(b.name, 'zh-CN'),
-  );
+  return sortRoutes(routesForCity(city), 'hot');
+}
+
+function compareHotRoutes(a: GraphRoute, b: GraphRoute): number {
+  return b.consensus - a.consensus || b.stops.length - a.stops.length || a.name.localeCompare(b.name, 'zh-CN');
+}
+
+/** 路线排序：hot 按共识，latest 按入库时间倒序（旧数据回退 fallbackTime）。 */
+export function sortRoutes(
+  routes: readonly GraphRoute[],
+  sort: GraphRouteSort,
+  fallbackTime = '',
+): GraphRoute[] {
+  return [...routes].sort((a, b) => {
+    if (sort === 'latest') {
+      const timeDiff = (b.addedAt || fallbackTime).localeCompare(a.addedAt || fallbackTime);
+      if (timeDiff) return timeDiff;
+    }
+    return compareHotRoutes(a, b);
+  });
+}
+
+export function routesForListing(city: string, sort: GraphRouteSort): GraphRoute[] {
+  return sortRoutes(routesForCity(city), sort, baseGraphSnapshot.generatedAt);
 }
 
 function haystack(route: GraphRoute): string {
@@ -506,11 +535,17 @@ export function foodsForDay(route: GraphRoute, preferences: string[]): GraphFood
     .slice(0, 3);
 }
 
-/** 按城市聚合美食节点：去重、保留来源路线，并按推荐优先级排序。 */
-export function foodsForCity(city: string, keyword = ''): GraphCityFood[] {
+/** 按城市聚合美食节点：去重、保留最新来源路线，并按指定方式排序。 */
+export function foodsForCity(
+  city: string,
+  keyword = '',
+  sort: GraphFoodSort = 'priority',
+): GraphCityFood[] {
   const words = keyword.trim().split(/\s+/).filter(Boolean);
   const byId = new Map<string, GraphCityFood>();
-  for (const route of popularRoutes(city)) {
+  const cityRoutes = popularRoutes(city);
+  for (const route of cityRoutes) {
+    const addedAt = route.addedAt || baseGraphSnapshot.generatedAt;
     const seenInRoute = new Set<string>();
     for (const food of route.foods) {
       const key = food.id || `${food.name}|${food.branch ?? ''}`;
@@ -519,6 +554,15 @@ export function foodsForCity(city: string, keyword = ''): GraphCityFood[] {
       const existing = byId.get(key);
       if (existing) {
         existing.mentions += 1;
+        if (addedAt && addedAt > existing.latestAt) {
+          existing.latestAt = addedAt;
+          existing.food = food;
+          existing.articleId = route.articleId;
+          existing.articleTitle = route.articleTitle;
+          existing.articleUrl = route.articleUrl;
+          existing.routeId = route.id;
+          existing.routeName = route.name;
+        }
         continue;
       }
       byId.set(key, {
@@ -529,10 +573,11 @@ export function foodsForCity(city: string, keyword = ''): GraphCityFood[] {
         routeId: route.id,
         routeName: route.name,
         mentions: 1,
+        latestAt: addedAt,
       });
     }
   }
-  return [...byId.values()]
+  const matched = [...byId.values()]
     .filter((item) => {
       if (words.length === 0) return true;
       const hay = [
@@ -544,13 +589,34 @@ export function foodsForCity(city: string, keyword = ''): GraphCityFood[] {
         item.articleTitle ?? '',
       ].join(' ');
       return words.every((word) => hay.includes(word));
-    })
-    .sort(
-      (a, b) =>
-        (a.food.priority ?? 9) - (b.food.priority ?? 9) ||
+    });
+  return sortCityFoods(matched, sort);
+}
+
+/** 美食排序：priority 保持推荐优先级，heat 按热度，latest 按最新来源路线入库时间。 */
+export function sortCityFoods(
+  items: readonly GraphCityFood[],
+  sort: GraphFoodSort,
+): GraphCityFood[] {
+  return [...items].sort((a, b) => {
+    if (sort === 'latest') {
+      const timeDiff = b.latestAt.localeCompare(a.latestAt);
+      if (timeDiff) return timeDiff;
+      return b.mentions - a.mentions || a.food.name.localeCompare(b.food.name, 'zh-Hans-CN');
+    }
+    if (sort === 'heat') {
+      return (
         b.mentions - a.mentions ||
-        a.food.name.localeCompare(b.food.name, 'zh-Hans-CN'),
+        (a.food.priority ?? 9) - (b.food.priority ?? 9) ||
+        a.food.name.localeCompare(b.food.name, 'zh-Hans-CN')
+      );
+    }
+    return (
+      (a.food.priority ?? 9) - (b.food.priority ?? 9) ||
+      b.mentions - a.mentions ||
+      a.food.name.localeCompare(b.food.name, 'zh-Hans-CN')
     );
+  });
 }
 
 export function searchGraphRoutes(input: GraphSearchInput): GraphSearchResult {

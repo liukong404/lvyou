@@ -11,7 +11,7 @@ import {
   displaySourceTitle,
   foodDisplayName,
   foodsForCity,
-  popularRoutes,
+  routesForListing,
   routeDisplayName,
   searchGraphRoutes,
   transitLabel,
@@ -19,7 +19,9 @@ import {
 import type {
   GraphCityFood,
   GraphDayPlan,
+  GraphFoodSort,
   GraphRoute,
+  GraphRouteSort,
   GraphSearchResult,
 } from '../../services/graph-search';
 import {
@@ -42,15 +44,17 @@ const preferences = ref<string[]>(['food']);
 const base = ref<string | null>(null);
 const results = ref<GraphSearchResult | null>(null);
 const searched = ref(false);
+const routeSort = ref<GraphRouteSort>('latest');
+const foodSort = ref<GraphFoodSort>('latest');
 loadFavoriteRouteIds();
 
 const cityBaseAreas = computed(() => baseAreasForCity(city.value));
 const plan = computed<GraphDayPlan[]>(() => results.value?.plan ?? []);
 const showResults = computed(() => searched.value && plan.value.length > 0);
 const showEmpty = computed(() => searched.value && plan.value.length === 0);
-const popular = computed<GraphRoute[]>(() => popularRoutes(city.value).slice(0, 6));
+const listedRoutes = computed<GraphRoute[]>(() => routesForListing(city.value, routeSort.value).slice(0, 6));
 const cityFoods = computed<GraphCityFood[]>(() =>
-  foodsForCity(city.value, foodQuery.value),
+  foodsForCity(city.value, foodQuery.value, foodSort.value),
 );
 const searchPlaceholder = computed(() =>
   mode.value === 'foods' ? '搜索美食或区域' : '搜索景点、美食、路线',
@@ -371,9 +375,25 @@ function foodsPreview(route: GraphRoute): string {
 
       <template v-else>
         <view class="section-head">
-          <text class="section-title">热门路线</text>
+          <text class="section-title">{{ routeSort === 'latest' ? '最新路线' : '热门路线' }}</text>
+          <view class="sort-switch" role="tablist" aria-label="路线排序">
+            <button
+              class="sort-btn focus-ring"
+              :class="{ active: routeSort === 'latest' }"
+              @click="routeSort = 'latest'"
+            >
+              最新
+            </button>
+            <button
+              class="sort-btn focus-ring"
+              :class="{ active: routeSort === 'hot' }"
+              @click="routeSort = 'hot'"
+            >
+              热门
+            </button>
+          </view>
         </view>
-        <view v-for="route in popular" :key="route.id" class="route-card" @click="openRoute(route.id)">
+        <view v-for="route in listedRoutes" :key="route.id" class="route-card" @click="openRoute(route.id)">
           <view class="route-card-head">
             <text class="route-card-day">Day{{ route.day ?? '' }}</text>
             <text class="route-card-name">{{ routeDisplayName(route.name) }}</text>
@@ -407,6 +427,22 @@ function foodsPreview(route: GraphRoute): string {
       <template v-else>
         <view class="section-head">
           <text class="section-title">美食</text>
+          <view class="sort-switch" role="tablist" aria-label="美食排序">
+            <button
+              class="sort-btn focus-ring"
+              :class="{ active: foodSort === 'latest' }"
+              @click="foodSort = 'latest'"
+            >
+              最新
+            </button>
+            <button
+              class="sort-btn focus-ring"
+              :class="{ active: foodSort === 'heat' }"
+              @click="foodSort = 'heat'"
+            >
+              热度
+            </button>
+          </view>
         </view>
         <view v-if="cityFoods.length" class="food-list">
           <view
@@ -609,6 +645,35 @@ function foodsPreview(route: GraphRoute): string {
 .section-title {
   font-size: var(--text-headline);
   font-weight: 600;
+}
+
+.sort-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+}
+
+.sort-btn {
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: var(--radius-pill);
+  color: var(--text-2);
+  background: transparent;
+  font-size: var(--text-caption);
+  font-weight: 600;
+}
+
+.sort-btn.active {
+  color: var(--primary);
+  background: var(--surface);
+  box-shadow: var(--shadow-soft);
 }
 
 .day-card {

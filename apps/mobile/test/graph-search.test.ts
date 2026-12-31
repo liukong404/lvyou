@@ -4,6 +4,8 @@ import {
   displaySourceTitle,
   foodsForCity,
   popularRoutes,
+  sortCityFoods,
+  sortRoutes,
 } from '../src/services/graph-search.js';
 
 describe('displaySourceTitle', () => {
@@ -77,5 +79,50 @@ describe.skipIf(!hasGraph)('foodsForCity', () => {
           .includes(sample.food.name),
       ),
     ).toBe(true);
+  });
+
+  it('按热度与最新来源时间排序，并保留入库时间', () => {
+    const city = cities()[0]!.name;
+    const sample = foodsForCity(city)[0]!;
+    const older = {
+      ...sample,
+      food: { ...sample.food, id: 'food:older', name: '旧店' },
+      mentions: 5,
+      latestAt: '2026-01-01T00:00:00.000Z',
+    };
+    const newer = {
+      ...sample,
+      food: { ...sample.food, id: 'food:newer', name: '新店' },
+      mentions: 1,
+      latestAt: '2027-01-01T00:00:00.000Z',
+    };
+    expect(sortCityFoods([older, newer], 'heat')[0]!.food.name).toBe('旧店');
+    expect(sortCityFoods([older, newer], 'latest')[0]!.food.name).toBe('新店');
+
+    const hot = foodsForCity(city, '', 'heat');
+    const mentions = hot.map((item) => item.mentions);
+    expect([...mentions].sort((a, b) => b - a)).toEqual(mentions);
+    const latest = foodsForCity(city, '', 'latest');
+    expect(latest.every((item) => item.latestAt)).toBe(true);
+    const times = latest.map((item) => item.latestAt);
+    expect([...times].sort().reverse()).toEqual(times);
+  });
+});
+
+describe.skipIf(!hasGraph)('sortRoutes', () => {
+  it('按入库时间倒序排列路线，旧数据使用回退时间', () => {
+    const city = cities()[0]!.name;
+    const sample = popularRoutes(city)[0]!;
+    const older = { ...sample, id: 'older', addedAt: '2026-01-01T00:00:00.000Z' };
+    const newer = { ...sample, id: 'newer', addedAt: '2027-01-01T00:00:00.000Z' };
+    expect(sortRoutes([older, newer], 'latest').map((route) => route.id)).toEqual([
+      'newer',
+      'older',
+    ]);
+
+    const noTime = { ...sample, id: 'no-time', addedAt: '' };
+    expect(
+      sortRoutes([noTime, older], 'latest', '2026-06-01T00:00:00.000Z').map((route) => route.id),
+    ).toEqual(['no-time', 'older']);
   });
 });

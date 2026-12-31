@@ -815,6 +815,7 @@ function buildLocalRoute(
   draft: LocalGraphDraft,
   route: DraftRoute,
   maps: Maps,
+  addedAt: string,
 ): GraphRoute {
   const stops: GraphStop[] = route.stops.map((stop) => {
     const entity = maps.entities.get(stop.ref);
@@ -859,6 +860,7 @@ function buildLocalRoute(
     foods,
     consensus: 0,
     transitMinutes: 0,
+    addedAt,
   };
 }
 
@@ -899,7 +901,9 @@ export function buildMergedSnapshot(
   for (const record of localArticles) {
     const city = record.draft.article.city;
     const list = routesByCity[city] ?? [];
-    for (const route of record.draft.routes) list.push(buildLocalRoute(record.draft, route, maps));
+    for (const route of record.draft.routes) {
+      list.push(buildLocalRoute(record.draft, route, maps, record.addedAt));
+    }
     routesByCity[city] = list;
   }
 

@@ -68,6 +68,7 @@ const baseRoute: GraphRoute = {
   ],
   consensus: 1,
   transitMinutes: 0,
+  addedAt: '2026-01-01T00:00:00.000Z',
 };
 
 const baseIndex: GraphBaseIndex = {
@@ -212,6 +213,9 @@ describe('本地图库快照重建', () => {
       priority: 0,
     });
     expect(merged.generatedAt).toBe('2027-01-01T03:00:00.000Z');
+    expect(merged.routes.重庆!.find((route) => route.id === added.id)?.addedAt).toBe(
+      '2027-01-01T03:00:00.000Z',
+    );
     expect(merged.stats.routes).toBe(2);
     expect(merged.baseAreas.重庆?.find((area) => area.name === '解放碑')?.foodCount).toBeGreaterThanOrEqual(3);
     // 原快照不被污染
