@@ -56,6 +56,20 @@ function cut(text: string, max: number): string {
   return text.length > max ? `${text.slice(0, max)}…` : text;
 }
 
+function verificationUrlFor(args: Record<string, unknown>): string {
+  const rawUrl = typeof args.url === 'string' ? args.url.trim() : '';
+  if (/^https?:\/\//i.test(rawUrl)) return rawUrl;
+  const noteId = typeof args.noteId === 'string' ? args.noteId.trim() : '';
+  if (/^[0-9a-fA-F]{24}$/.test(noteId)) {
+    return `https://www.xiaohongshu.com/explore/${noteId}`;
+  }
+  const keyword = typeof args.keyword === 'string' ? args.keyword.trim() : '';
+  if (keyword) {
+    return `https://www.xiaohongshu.com/search_result?keyword=${encodeURIComponent(keyword)}`;
+  }
+  return 'https://www.xiaohongshu.com/';
+}
+
 interface NodeRow {
   id: string;
   name: string;
@@ -291,12 +305,23 @@ export function createLocalAgentTools(
           } catch (error) {
             const loginRequired =
               isLocalAgentError(error) && error.code === 'LOGIN_REQUIRED';
+            const riskControl =
+              isLocalAgentError(error) && error.code === 'RISK_CONTROL';
             return {
               ok: false,
               summary: isLocalAgentError(error)
                 ? error.message
                 : '小红书搜索失败，请稍后重试',
-              ...(loginRequired ? { data: { loginRequired: true } } : {}),
+              ...(loginRequired || riskControl
+                ? {
+                    data: {
+                      ...(loginRequired ? { loginRequired: true } : {}),
+                      ...(riskControl
+                        ? { riskControl: true, verificationUrl: verificationUrlFor(args) }
+                        : {}),
+                    },
+                  }
+                : {}),
             };
           }
         },
@@ -304,13 +329,13 @@ export function createLocalAgentTools(
       {
         name: 'read_xhs_note',
         description:
-          '读取一篇小红书笔记的标题、正文、互动数据与来源链接。参数传搜索结果里的 url（推荐）或 noteId；需要登录态才能稳定读取完整正文。未登录时返回 loginRequired。',
+          '读取一篇小红书笔记的标题、正文、互动数据与来源链接。参数传搜索结果里的 url（推荐）、完整链接、xhslink.com 短链或 noteId；需要登录态才能稳定读取完整正文。未登录时返回 loginRequired；遇人机校验返回 riskControl 与人工验证地址。',
         parameters: {
           type: 'object',
           properties: {
             url: {
               type: 'string',
-              description: '小红书笔记完整链接（可使用 search_xhs 返回的 url）',
+              description: '小红书完整链接、xhslink.com 短链或分享文案（可使用 search_xhs 返回的 url）',
             },
             noteId: { type: 'string', description: '笔记 noteId；与 url 二选一' },
             xsecToken: { type: 'string', description: '可选，搜索结果的 xsecToken' },
@@ -367,12 +392,23 @@ export function createLocalAgentTools(
           } catch (error) {
             const loginRequired =
               isLocalAgentError(error) && error.code === 'LOGIN_REQUIRED';
+            const riskControl =
+              isLocalAgentError(error) && error.code === 'RISK_CONTROL';
             return {
               ok: false,
               summary: isLocalAgentError(error)
                 ? error.message
                 : '小红书笔记读取失败，请稍后重试',
-              ...(loginRequired ? { data: { loginRequired: true } } : {}),
+              ...(loginRequired || riskControl
+                ? {
+                    data: {
+                      ...(loginRequired ? { loginRequired: true } : {}),
+                      ...(riskControl
+                        ? { riskControl: true, verificationUrl: verificationUrlFor(args) }
+                        : {}),
+                    },
+                  }
+                : {}),
             };
           }
         },
@@ -384,13 +420,13 @@ export function createLocalAgentTools(
     tools.push({
       name: 'feed_xhs_note',
       description:
-        '把一篇小红书攻略笔记投喂进图库：读取正文和逐图，使用视觉模型抽取路线、地点、美食与原文依据，校验后写入本机图库并重建搜索快照。用户发来小红书笔记链接、分享文案，或明确要求“投喂/入库/收进图库”时调用；一次只处理一篇。未登录返回 loginRequired；没有模型或笔记已在图库时会如实返回。',
+        '把一篇小红书攻略笔记投喂进图库：支持完整链接、分享文案与 xhslink.com 短链（工具在本机解析跳转并保留 xsec_token），读取正文和逐图，使用视觉模型抽取路线、地点、美食与原文依据，校验后写入本机图库并重建搜索快照。用户发来小红书笔记链接、分享文案，或明确要求“投喂/入库/收进图库”时调用；一次只处理一篇。未登录返回 loginRequired；遇人机校验返回 riskControl 与人工验证地址；没有模型或笔记已在图库时会如实返回。',
       parameters: {
         type: 'object',
         properties: {
           url: {
             type: 'string',
-            description: '小红书笔记完整链接（或来自 search_xhs 的链接）',
+            description: '小红书完整链接、xhslink.com 短链或分享文案（或来自 search_xhs 的链接）',
           },
           noteId: {
             type: 'string',
@@ -439,12 +475,23 @@ export function createLocalAgentTools(
         } catch (error) {
           const loginRequired =
             isLocalAgentError(error) && error.code === 'LOGIN_REQUIRED';
+          const riskControl =
+            isLocalAgentError(error) && error.code === 'RISK_CONTROL';
           return {
             ok: false,
             summary: isLocalAgentError(error)
               ? error.message
               : '投喂小红书笔记失败，请稍后重试',
-            ...(loginRequired ? { data: { loginRequired: true } } : {}),
+            ...(loginRequired || riskControl
+              ? {
+                  data: {
+                    ...(loginRequired ? { loginRequired: true } : {}),
+                    ...(riskControl
+                      ? { riskControl: true, verificationUrl: verificationUrlFor(args) }
+                      : {}),
+                  },
+                }
+              : {}),
           };
         }
       },

@@ -70,7 +70,14 @@ function fakeXhs(note = sampleNote()) {
     hasMore: false,
     notes: [],
   }));
-  const readNote = vi.fn(async () => note);
+  const readNote = vi.fn(
+    async (_args: {
+      url?: string;
+      noteId?: string;
+      xsecToken?: string;
+      xsecSource?: string;
+    }) => note,
+  );
   return {
     search,
     readNote,
@@ -237,6 +244,35 @@ describe('LocalGraphFeedService', () => {
     expect(xhs.readNote).not.toHaveBeenCalled();
     expect(model.chat).not.toHaveBeenCalled();
     expect(graph.commit).not.toHaveBeenCalled();
+  });
+
+  it('xhslink 短链先本地解析，再把 xsec 参数交给笔记读取', async () => {
+    const xhs = fakeXhs();
+    const graph = makeGraph();
+    const model = fakeModel([JSON.stringify(validOutput())]);
+    const resolveLink = vi.fn(async () => ({
+      noteId,
+      xsecToken: 'tok=',
+      xsecSource: 'app_share',
+      url: `https://www.xiaohongshu.com/explore/${noteId}?xsec_token=tok%3D&xsec_source=app_share`,
+    }));
+    const service = new LocalGraphFeedService({
+      xhs: xhs.service,
+      graph: graph.graph,
+      getModel: () => ({ client: model.client, config: model.config }),
+      imageFetcher: { fetch: async () => 'data:image/jpeg;base64,AAAA' },
+      resolveLink,
+    });
+    const result = await service.feed({ url: 'https://xhslink.com/o/4DbLposiHdZ' });
+    expect(result.duplicate).toBe(false);
+    expect(resolveLink).toHaveBeenCalledWith('https://xhslink.com/o/4DbLposiHdZ', undefined);
+    expect(xhs.readNote.mock.calls[0]![0]).toMatchObject({
+      noteId,
+      xsecToken: 'tok=',
+      xsecSource: 'app_share',
+      url: `https://www.xiaohongshu.com/explore/${noteId}?xsec_token=tok%3D&xsec_source=app_share`,
+    });
+    expect(graph.records()).toHaveLength(1);
   });
 
   it('首次抽取引用不存在实体时带错误反馈修复一轮', async () => {

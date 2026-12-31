@@ -1,6 +1,7 @@
 import { LocalAgentError } from './errors';
 import { findProvider, providerIdForBaseUrl } from './providers';
 import type { KeyValueStorage } from './storage';
+import { parseHttpUrl } from './url';
 
 export interface LocalLlmConfig {
   provider: string;
@@ -49,20 +50,20 @@ export function normalizeModelBaseUrl(value: unknown): string {
   if (raw.length > MAX_BASE_URL_LENGTH) {
     throw new LocalAgentError('BAD_REQUEST', '模型服务地址过长');
   }
-  let parsed: URL;
-  try {
-    parsed = new URL(raw);
-  } catch {
-    throw new LocalAgentError('BAD_REQUEST', '模型服务地址无效');
-  }
-  if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
+  const scheme = /^([a-z][a-z0-9+.-]*):\/\//i.exec(raw)?.[1]?.toLowerCase();
+  if (scheme && scheme !== 'http' && scheme !== 'https') {
     throw new LocalAgentError('BAD_REQUEST', '模型服务地址只支持 http/https');
   }
-  if (parsed.username || parsed.password) {
+  const parsed = parseHttpUrl(raw);
+  if (!parsed) {
+    throw new LocalAgentError('BAD_REQUEST', '模型服务地址无效');
+  }
+  if (parsed.hasCredentials) {
     throw new LocalAgentError('BAD_REQUEST', '模型服务地址不能包含账号密码');
   }
   const pathname = parsed.pathname.replace(/\/+$/, '');
-  return `${parsed.protocol}//${parsed.host}${pathname}`;
+  const port = parsed.port ? `:${parsed.port}` : '';
+  return `${parsed.protocol}://${parsed.hostname}${port}${pathname}`;
 }
 
 function validateModel(value: unknown, fallback: string | null): string {

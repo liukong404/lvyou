@@ -1,5 +1,6 @@
 import type { AbortSignalLike } from '../abort';
 import { isAbortError, isLocalAgentError, LocalAgentError } from '../errors';
+import { parseHttpUrl } from '../url';
 import { prepareImageDataUrl } from '../../services/chat-images';
 
 export interface FeedImage {
@@ -31,17 +32,15 @@ function allowedImageHost(host: string): boolean {
 
 /** 只允许下载小红书图片域名；http CDN 地址升级为 https。 */
 export function normalizeXhsImageUrl(rawUrl: string): string {
-  let url: URL;
-  try {
-    url = new URL(rawUrl);
-  } catch {
+  const url = parseHttpUrl(rawUrl);
+  if (!url) {
     throw new LocalAgentError('BAD_REQUEST', '图片地址格式不正确');
   }
-  if (url.protocol === 'http:') url.protocol = 'https:';
-  if (url.protocol !== 'https:' || url.username || url.password || !allowedImageHost(url.hostname)) {
+  if (url.hasCredentials || !allowedImageHost(url.hostname)) {
     throw new LocalAgentError('BAD_REQUEST', '只允许下载小红书图片域名');
   }
-  return url.toString();
+  const port = url.port ? `:${url.port}` : '';
+  return `https://${url.hostname}${port}${url.pathname}${url.search}`;
 }
 
 function abortError(): Error {

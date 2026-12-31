@@ -2,6 +2,29 @@
 
 > 记录实现里程碑与文档变更；日期为 Asia/Shanghai（2026-12-30 / 2026-12-31 / 2027-01-01）。
 
+## 2027-01-01（续 2）— 0.3.1：xhslink 短链本地解析、人机校验人工验证入口、品牌图标恢复
+
+### Added / Changed
+
+- **短链本地解析**：新增 `local-agent/xhs/link.ts`。`xhslink.com` 短链由 Android 原生 `HttpURLConnection` 关闭自动重定向并读取 `Location`，解析出 noteId 与 `xsec_token/xsec_source`；支持分享文案、完整链接、登录页 redirectPath（多层编码）。`read_xhs_note` 和 `feed_xhs_note` 均可直接接收短链。
+- **JSCore 无 URL 的兼容修复**：新增 `local-agent/url.ts` 手写 URL 解析，替换短链、图片地址、验证页和自定义模型地址中的 `new URL()`；这与项目此前网关地址修复的原因一致。
+- **人机校验人工处理**：`RISK_CONTROL` 不再只是文本报错。工具返回 `riskControl + verificationUrl`，助手会弹出“需要人工验证”对话框，并在消息中保留“打开小红书验证”按钮；新增 `pages/xhs-verify` 受限 WebView 页面，只允许打开小红书域名，用户自行完成人机校验后返回重试。不自动绕过验证码。
+- **品牌图标/名称恢复**：0.3.0 因从默认 HBuilder 基底重打包，桌面图标与名称变回 HBuilder；0.3.1 用 apktool 把旧品牌图标与 `app_name=lvyou` 迁移到当前 5.39 基底，生成 `tools/apk-debug/branded-base.apk` 并作为后续重打包基底（APK 不入 Git）。
+- **提示词约束**：用户发来短链/笔记链接时必须直接调用 `feed_xhs_note`，不要先用标题搜索其他笔记（此前模型会搜到同标题的另一篇并触发风控）。
+- 版本 `0.3.1`（versionCode 13）；APK 109,823,368 B（2027-01-01 03:31，compiler 5.39）。
+
+### Verified
+
+- `vue-tsc --noEmit` 通过；App **14 个测试文件、71 个测试**通过（新增短链解析/跳转限制/redirectPath 与风险提示 6 例，短链投喂 1 例）。
+- `build:app`、`build:h5` 通过；MuMu 0.3.1 已安装，“我的”页版本 0.3.1、桌面图标与名称 lvyou 确认。
+- 用用户提供的真实短链 `https://xhslink.com/o/4DbLposiHdZ` 在 MuMu 调试包内实测解析成功，得到 `noteId=6b33b5a000000000040195e5`、`xsec_source=app_share`、token；临时调试代码已删除。早期真机截图已确认图片上传可用。
+
+### Not verified / 已知缺口
+
+- 真实人机校验页面的完整流程（打开 WebView、人工完成验证、返回重试后接口是否恢复）尚未在真机实测；验证页面不是绕过风控的保证。
+- 真实已登录小红书的短链投喂端到端（读正文/图片、视觉抽取、写入、重开恢复）仍待小米 15 实测；真实模型输出质量与风控频率仍需观察。
+- 图片仍压缩为 data URL 存 `uni` 存储；API Key 仍为明文存储；品牌基底 `tools/apk-debug/branded-base.apk` 是本地未跟踪文件，克隆仓库后需按文档重新生成。
+
 ## 2027-01-01（续）— 0.3.0：本地投喂闭环、AppBar/版本/相机修复与 areaFoods 修复
 
 ### Added / Changed

@@ -4,7 +4,8 @@ import type { LlmChatClient } from './llm';
 import type { LocalLlmConfig } from './model-config';
 import type { LocalGraphContext, LocalGraphDraft, LocalGraphLookup, LocalGraphCommitResult } from '../services/graph-local';
 import type { XhsToolService } from './xhs/service';
-import { parseXhsNoteUrl } from './xhs/service';
+import { resolveXhsLink } from './xhs/link';
+import type { ResolvedXhsLink } from './xhs/link';
 import type { XhsNote } from './xhs/types';
 import { UniXhsImageFetcher, downloadFeedImages } from './xhs/feed-images';
 import type { FeedImage, XhsImageFetcher } from './xhs/feed-images';
@@ -48,6 +49,7 @@ export interface LocalGraphFeedDeps {
   graph: LocalGraphFeedPort;
   getModel: () => LocalFeedModel | null;
   imageFetcher?: XhsImageFetcher;
+  resolveLink?: (input: string, signal?: AbortSignalLike) => Promise<ResolvedXhsLink>;
   now?: () => number;
   sleep?: (ms: number) => Promise<void>;
 }
@@ -258,17 +260,33 @@ export class LocalGraphFeedService {
   private readonly now: () => number;
   private readonly sleep: (ms: number) => Promise<void>;
   private readonly fetcher: XhsImageFetcher;
+  private readonly resolveLink: (
+    input: string,
+    signal?: AbortSignalLike,
+  ) => Promise<ResolvedXhsLink>;
 
   constructor(private readonly deps: LocalGraphFeedDeps) {
     this.now = deps.now ?? (() => Date.now());
     this.sleep = deps.sleep ?? ((ms) => new Promise((resolve) => setTimeout(resolve, ms)));
     this.fetcher = deps.imageFetcher ?? new UniXhsImageFetcher();
+    this.resolveLink =
+      deps.resolveLink ??
+      ((input, signal) => resolveXhsLink(input, signal ? { signal } : {}));
   }
 
   async feed(args: LocalFeedArgs, signal?: AbortSignalLike): Promise<LocalFeedResult> {
     const inputUrl = args.url?.trim() ?? '';
     let noteId = args.noteId?.trim() ?? '';
-    if (!noteId && inputUrl) noteId = parseXhsNoteUrl(inputUrl).noteId;
+    let resolvedUrl = inputUrl;
+    let xsecToken = args.xsecToken?.trim() ?? '';
+    let xsecSource = args.xsecSource?.trim() ?? '';
+    if (inputUrl) {
+      const link = await this.resolveLink(inputUrl, signal);
+      noteId ||= link.noteId;
+      resolvedUrl = link.url;
+      xsecToken ||= link.xsecToken;
+      xsecSource ||= link.xsecSource;
+    }
     if (!noteId) {
       throw new LocalAgentError('BAD_REQUEST', '需要提供小红书笔记链接或 noteId');
     }
@@ -277,7 +295,7 @@ export class LocalGraphFeedService {
       return duplicateResult(
         existing,
         noteId,
-        inputUrl || `https://www.xiaohongshu.com/explore/${noteId}`,
+        resolvedUrl || `https://www.xiaohongshu.com/explore/${noteId}`,
         this.now(),
       );
     }
@@ -287,10 +305,10 @@ export class LocalGraphFeedService {
     }
     const note = await this.deps.xhs.readNote(
       {
-        ...(inputUrl ? { url: inputUrl } : {}),
+        ...(resolvedUrl ? { url: resolvedUrl } : {}),
         noteId,
-        ...(args.xsecToken?.trim() ? { xsecToken: args.xsecToken.trim() } : {}),
-        ...(args.xsecSource?.trim() ? { xsecSource: args.xsecSource.trim() } : {}),
+        ...(xsecToken ? { xsecToken } : {}),
+        ...(xsecSource ? { xsecSource } : {}),
       },
       signal,
     );

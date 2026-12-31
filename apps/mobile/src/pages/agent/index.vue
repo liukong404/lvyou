@@ -53,6 +53,7 @@ interface ChatMessage {
   action?: MessageAction;
   retryText?: string;
   retryImages?: AgentImageAttachment[];
+  verificationUrl?: string;
 }
 
 interface ToolExecutionDetail {
@@ -92,6 +93,7 @@ const showConnection = ref(false);
 const connected = ref(true);
 const checking = ref(false);
 const connectionError = ref('');
+const verificationPrompted = new Set<string>();
 
 const modelProviders = ref<ModelProviderPreset[]>([]);
 const modelConfig = ref<ModelConfigView | null>(null);
@@ -546,6 +548,7 @@ function buildMessages(detail: AgentSessionDetail): ChatMessage[] {
   const detailsByCall = new Map<string, ToolExecutionDetail>();
   const jobsByRun = new Map<string, GraphFeedJob>();
   const plansByRun = new Map<string, AgentRoutePlan>();
+  const verificationByRun = new Map<string, string>();
   for (const raw of detail.entries) {
     const runId = typeof raw.runId === 'string' ? raw.runId : '';
     if (raw.type === 'message' && raw.visibility === 'internal') {
@@ -588,6 +591,12 @@ function buildMessages(detail: AgentSessionDetail): ChatMessage[] {
       if (isRecord(raw.data)) {
         const job = jobFromToolData(raw.data);
         if (job) jobsByRun.set(runId, job);
+        if (
+          raw.data.riskControl === true &&
+          typeof raw.data.verificationUrl === 'string'
+        ) {
+          verificationByRun.set(runId, raw.data.verificationUrl);
+        }
         if (raw.data.type === 'route-plan' && isRecord(raw.data.plan)) {
           plansByRun.set(runId, raw.data.plan as unknown as AgentRoutePlan);
         }
@@ -616,9 +625,12 @@ function buildMessages(detail: AgentSessionDetail): ChatMessage[] {
       if (job) message.job = job;
       const plan = plansByRun.get(runId);
       if (plan) message.plan = plan;
+      const verificationUrl = verificationByRun.get(runId);
+      if (verificationUrl) message.verificationUrl = verificationUrl;
       detailsByRun.delete(runId);
       jobsByRun.delete(runId);
       plansByRun.delete(runId);
+      verificationByRun.delete(runId);
     }
     list.push(message);
   }
@@ -814,6 +826,23 @@ function applyToolResult(event: AgentEvent, runId: string): void {
   const job = jobFromToolData(data);
   if (job) {
     bubble.job = job;
+  }
+  if (data.riskControl === true && typeof data.verificationUrl === 'string') {
+    const verificationUrl = data.verificationUrl;
+    bubble.verificationUrl = verificationUrl;
+    const promptKey = `${key}|${verificationUrl}`;
+    if (!verificationPrompted.has(promptKey)) {
+      verificationPrompted.add(promptKey);
+      uni.showModal({
+        title: '需要人工验证',
+        content: '小红书要求人机校验。打开页面完成验证后返回助手重试。',
+        confirmText: '打开验证',
+        cancelText: '稍后',
+        success: (result) => {
+          if (result.confirm) openXhsVerification(verificationUrl);
+        },
+      });
+    }
   }
   scrollToBottom();
 }
@@ -1096,6 +1125,14 @@ function goExplore(): void {
   uni.reLaunch({ url: '/pages/explore/index' });
 }
 
+function openXhsVerification(url?: string): void {
+  if (!url) return;
+  uni.navigateTo({
+    url: `/pages/xhs-verify/index?url=${encodeURIComponent(url)}`,
+    fail: () => uni.showToast({ title: '无法打开验证页面', icon: 'none' }),
+  });
+}
+
 onLoad((query) => {
   if (query?.settings) showConnection.value = true;
 });
@@ -1366,6 +1403,19 @@ onUnmounted(() => {
                     </template>
                   </view>
                 </view>
+              </view>
+
+              <view
+                v-if="message.role === 'assistant' && message.verificationUrl"
+                class="message-action"
+              >
+                <button
+                  class="action-button focus-ring"
+                  @click="openXhsVerification(message.verificationUrl)"
+                >
+                  <AppIcon name="external-link" :size="14" />
+                  <text>打开小红书验证</text>
+                </button>
               </view>
 
               <view v-if="message.role === 'error' && message.action" class="message-action">

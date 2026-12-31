@@ -1,5 +1,5 @@
 import type { AbortSignalLike } from '../abort';
-import { LocalAgentError } from '../errors';
+import { isLocalAgentError, LocalAgentError } from '../errors';
 import {
   clearAndroidXhsCookie,
   getAndroidXhsLoginSupport,
@@ -8,6 +8,7 @@ import {
 import { LocalXhsClient } from './client';
 import { cookieHasSession } from './cookie';
 import { LocalXhsSigner } from './signer';
+import { resolveXhsLink } from './link';
 import type { XhsNote, XhsSearchResult, XhsSort } from './types';
 
 export interface LocalXhsSessionStatus {
@@ -132,7 +133,26 @@ export class LocalXhsService implements XhsToolService {
     let xsecToken = args.xsecToken?.trim() ?? '';
     let xsecSource = args.xsecSource?.trim() ?? '';
     if (!noteId && args.url) {
-      const parsed = parseXhsNoteUrl(args.url);
+      let parsed: ReturnType<typeof parseXhsNoteUrl>;
+      try {
+        parsed = parseXhsNoteUrl(args.url);
+      } catch (error) {
+        // read_xhs_note 也支持 xhslink 短链：只解析一次跳转，再按完整笔记阅读。
+        if (
+          isLocalAgentError(error) &&
+          error.code === 'BAD_REQUEST' &&
+          /xhslink/i.test(args.url)
+        ) {
+          const resolved = await resolveXhsLink(args.url, signal ? { signal } : {});
+          parsed = {
+            noteId: resolved.noteId,
+            xsecToken: resolved.xsecToken,
+            xsecSource: resolved.xsecSource,
+          };
+        } else {
+          throw error;
+        }
+      }
       noteId = parsed.noteId;
       xsecToken ||= parsed.xsecToken;
       xsecSource ||= parsed.xsecSource;

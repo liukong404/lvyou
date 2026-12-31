@@ -279,7 +279,7 @@ describe('小红书本地工具与服务', () => {
     });
     expect(getNote).toHaveBeenCalledWith(noteId, 'abc=', 'pc_search', {});
     await expect(
-      service.readNote({ url: 'https://xhslink.com/a/abc' }),
+      service.readNote({ url: 'https://example.com/not-xhs' }),
     ).rejects.toMatchObject({ code: 'BAD_REQUEST' });
   });
 });
