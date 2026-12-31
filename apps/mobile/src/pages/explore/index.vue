@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
+import { onReachBottom } from '@dcloudio/uni-app';
 import AppBar from '../../components/AppBar.vue';
 import AppIcon from '../../components/AppIcon.vue';
 import AppTabBar from '../../components/AppTabBar.vue';
@@ -46,16 +47,24 @@ const results = ref<GraphSearchResult | null>(null);
 const searched = ref(false);
 const routeSort = ref<GraphRouteSort>('latest');
 const foodSort = ref<GraphFoodSort>('latest');
+const ROUTE_PAGE_SIZE = 6;
+const FOOD_PAGE_SIZE = 8;
+const visibleRouteCount = ref(ROUTE_PAGE_SIZE);
+const visibleFoodCount = ref(FOOD_PAGE_SIZE);
 loadFavoriteRouteIds();
 
 const cityBaseAreas = computed(() => baseAreasForCity(city.value));
 const plan = computed<GraphDayPlan[]>(() => results.value?.plan ?? []);
 const showResults = computed(() => searched.value && plan.value.length > 0);
 const showEmpty = computed(() => searched.value && plan.value.length === 0);
-const listedRoutes = computed<GraphRoute[]>(() => routesForListing(city.value, routeSort.value).slice(0, 6));
-const cityFoods = computed<GraphCityFood[]>(() =>
+const allListedRoutes = computed<GraphRoute[]>(() => routesForListing(city.value, routeSort.value));
+const listedRoutes = computed<GraphRoute[]>(() => allListedRoutes.value.slice(0, visibleRouteCount.value));
+const allCityFoods = computed<GraphCityFood[]>(() =>
   foodsForCity(city.value, foodQuery.value, foodSort.value),
 );
+const cityFoods = computed<GraphCityFood[]>(() => allCityFoods.value.slice(0, visibleFoodCount.value));
+const hasMoreRoutes = computed(() => listedRoutes.value.length < allListedRoutes.value.length);
+const hasMoreFoods = computed(() => cityFoods.value.length < allCityFoods.value.length);
 const searchPlaceholder = computed(() =>
   mode.value === 'foods' ? '搜索美食或区域' : '搜索景点、美食、路线',
 );
@@ -64,6 +73,7 @@ const searchButtonText = computed(() => (mode.value === 'foods' ? '搜美食' : 
 function runSearch(): void {
   if (mode.value === 'foods') {
     foodQuery.value = keyword.value.trim();
+    resetFoods();
     return;
   }
   results.value = searchGraphRoutes({
@@ -103,6 +113,9 @@ function selectCity(name: string): void {
   base.value = null;
   results.value = null;
   searched.value = false;
+  foodQuery.value = '';
+  resetRoutes();
+  resetFoods();
 }
 
 function clearSearch(): void {
@@ -110,13 +123,56 @@ function clearSearch(): void {
   foodQuery.value = '';
   results.value = null;
   searched.value = false;
+  resetRoutes();
+  resetFoods();
 }
 
 function setMode(value: ExploreMode): void {
   if (mode.value === value) return;
   mode.value = value;
+  resetRoutes();
+  resetFoods();
   if (value === 'foods') foodQuery.value = keyword.value.trim();
 }
+
+function resetRoutes(): void {
+  visibleRouteCount.value = ROUTE_PAGE_SIZE;
+}
+
+function resetFoods(): void {
+  visibleFoodCount.value = FOOD_PAGE_SIZE;
+}
+
+function setRouteSort(value: GraphRouteSort): void {
+  if (routeSort.value === value) return;
+  routeSort.value = value;
+  resetRoutes();
+}
+
+function setFoodSort(value: GraphFoodSort): void {
+  if (foodSort.value === value) return;
+  foodSort.value = value;
+  resetFoods();
+}
+
+function loadMoreRoutes(): void {
+  if (!hasMoreRoutes.value) return;
+  visibleRouteCount.value += ROUTE_PAGE_SIZE;
+}
+
+function loadMoreFoods(): void {
+  if (!hasMoreFoods.value) return;
+  visibleFoodCount.value += FOOD_PAGE_SIZE;
+}
+
+onReachBottom(() => {
+  if (mode.value === 'foods') {
+    loadMoreFoods();
+    return;
+  }
+  if (searched.value) return;
+  loadMoreRoutes();
+});
 
 function foodSource(item: GraphCityFood): string {
   return displaySourceTitle(item.articleTitle || item.routeName);
@@ -380,14 +436,14 @@ function foodsPreview(route: GraphRoute): string {
             <button
               class="sort-btn focus-ring"
               :class="{ active: routeSort === 'latest' }"
-              @click="routeSort = 'latest'"
+              @click="setRouteSort('latest')"
             >
               最新
             </button>
             <button
               class="sort-btn focus-ring"
               :class="{ active: routeSort === 'hot' }"
-              @click="routeSort = 'hot'"
+              @click="setRouteSort('hot')"
             >
               热门
             </button>
@@ -421,6 +477,10 @@ function foodsPreview(route: GraphRoute): string {
             </button>
           </view>
         </view>
+        <button v-if="hasMoreRoutes" class="show-all-btn focus-ring" @click="loadMoreRoutes">
+          <AppIcon name="chevron-down" :size="16" />
+          <text>加载更多路线</text>
+        </button>
       </template>
       </template>
 
@@ -431,26 +491,27 @@ function foodsPreview(route: GraphRoute): string {
             <button
               class="sort-btn focus-ring"
               :class="{ active: foodSort === 'latest' }"
-              @click="foodSort = 'latest'"
+              @click="setFoodSort('latest')"
             >
               最新
             </button>
             <button
               class="sort-btn focus-ring"
               :class="{ active: foodSort === 'heat' }"
-              @click="foodSort = 'heat'"
+              @click="setFoodSort('heat')"
             >
               热度
             </button>
           </view>
         </view>
-        <view v-if="cityFoods.length" class="food-list">
-          <view
-            v-for="item in cityFoods"
-            :key="item.food.id || `${item.food.name}-${item.food.branch ?? ''}`"
-            class="food-card"
-            @click="openRoute(item.routeId)"
-          >
+        <template v-if="cityFoods.length">
+          <view class="food-list">
+            <view
+              v-for="item in cityFoods"
+              :key="item.food.id || `${item.food.name}-${item.food.branch ?? ''}`"
+              class="food-card"
+              @click="openRoute(item.routeId)"
+            >
             <view class="food-card-head">
               <view class="food-card-icon">
                 <AppIcon name="utensils-crossed" :size="16" />
@@ -480,8 +541,13 @@ function foodsPreview(route: GraphRoute): string {
                 <text>原文</text>
               </button>
             </view>
+            </view>
           </view>
-        </view>
+          <button v-if="hasMoreFoods" class="show-all-btn focus-ring" @click="loadMoreFoods">
+            <AppIcon name="chevron-down" :size="16" />
+            <text>加载更多美食</text>
+          </button>
+        </template>
         <StateView
           v-else
           kind="empty"
@@ -903,6 +969,22 @@ function foodsPreview(route: GraphRoute): string {
   color: var(--text-3);
   font-size: var(--text-micro);
   line-height: var(--leading-micro);
+}
+
+.show-all-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  width: 100%;
+  min-height: 48px;
+  margin: var(--space-1) 0 var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--primary);
+  font-size: var(--text-caption);
+  font-weight: 600;
 }
 
 .food-list {

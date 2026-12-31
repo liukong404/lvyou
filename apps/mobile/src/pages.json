@@ -4,7 +4,8 @@
       "path": "pages/explore/index",
       "style": {
         "navigationBarTitleText": "探索",
-        "navigationStyle": "custom"
+        "navigationStyle": "custom",
+        "onReachBottomDistance": 120
       }
     },
     {
