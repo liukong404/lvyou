@@ -50,6 +50,8 @@ export interface AgentPlanDay {
   routeId: string;
   routeName: string;
   sourceArticleTitle: string | null;
+  sourceArticleId?: string | null;
+  sourceArticleUrl?: string | null;
   note: string | null;
   stops: AgentStop[];
   foods: AgentFood[];
@@ -196,6 +198,8 @@ function normalizePlanDay(value: unknown, index: number): AgentPlanDay | null {
     routeId: value.routeId,
     routeName: value.routeName,
     sourceArticleTitle: stringOrNull(value.sourceArticleTitle),
+    sourceArticleId: stringOrNull(value.sourceArticleId),
+    sourceArticleUrl: stringOrNull(value.sourceArticleUrl),
     note: stringOrNull(value.note),
     stops: stops as AgentStop[],
     foods: foods as AgentFood[],

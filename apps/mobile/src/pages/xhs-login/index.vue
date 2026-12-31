@@ -2,10 +2,10 @@
 import { onMounted, onUnmounted, ref } from 'vue';
 import AppIcon from '../../components/AppIcon.vue';
 import {
-  isGuideGatewayError,
-  loadGuideConfig,
-  saveXhsSessionCookie,
-} from '../../services/guide-gateway';
+  isLocalAgentError,
+  runErrorMessage,
+  verifyLocalXhsSession,
+} from '../../services/agent';
 import { getAndroidXhsLoginSupport, readAndroidXhsCookie } from '../../services/xhs-login';
 
 /* 小红书网页版登录入口：裸 /login 会 404，需要带 redirectPath 才会进入登录页。 */
@@ -41,7 +41,7 @@ async function trySubmit(): Promise<void> {
     return;
   }
   // 进入登录页前就存在的旧登录态（可能已失效）不算本次登录结果。
-  // 只有用户完成网页登录后 Cookie 发生变化，才提交给网关校验。
+  // 只有用户完成网页登录后 Cookie 发生变化，才在本地校验。
   if (ignoreInitialCookie) {
     const initialCookie = cookie;
     ignoreInitialCookie = false;
@@ -51,14 +51,14 @@ async function trySubmit(): Promise<void> {
   if (cookie === baselineCookie || Date.now() < retryAfter) return;
   busy = true;
   try {
-    await saveXhsSessionCookie(loadGuideConfig(), cookie);
+    await verifyLocalXhsSession();
     finished = true;
     stopTimer();
     uni.showToast({ title: '小红书已登录', icon: 'none' });
     setTimeout(back, 400);
   } catch (error) {
-    const code = isGuideGatewayError(error) ? error.code : '';
-    if (code === 'UNAUTHENTICATED' || code === 'RISK_CONTROL') {
+    const code = isLocalAgentError(error) ? error.code : '';
+    if (code === 'LOGIN_REQUIRED' || code === 'RISK_CONTROL') {
       // 同一份失效 Cookie 不重复触发小红书请求；等待网页登录更新 Cookie 后再试。
       baselineCookie = cookie;
     } else {
@@ -68,15 +68,15 @@ async function trySubmit(): Promise<void> {
       warned = true;
       uni.showToast({
         title:
-          code === 'UNAUTHENTICATED'
+          code === 'LOGIN_REQUIRED'
             ? '登录尚未完成，请在小红书页面完成登录'
             : code === 'RISK_CONTROL'
               ? '小红书校验未通过，请稍后重试'
-            : '登录态保存失败，请检查网络后重试',
+              : '登录校验失败，请检查网络后重试',
         icon: 'none',
       });
     }
-    console.warn('[lvyou] 保存小红书登录态失败', error);
+    console.warn('[lvyou] 小红书登录校验失败', runErrorMessage(error));
   } finally {
     busy = false;
   }

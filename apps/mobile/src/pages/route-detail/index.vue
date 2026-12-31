@@ -8,12 +8,21 @@ import {
   findRoute,
   displaySourceTitle,
   foodDisplayName,
+  foodsForCity,
   routeDisplayName,
   transitLabel,
 } from '../../services/graph-search';
-import type { GraphRoute } from '../../services/graph-search';
+import type { GraphFood, GraphRoute } from '../../services/graph-search';
+import {
+  favoriteRouteIds,
+  loadFavoriteRouteIds,
+  toggleFavoriteRoute,
+} from '../../services/favorites';
+import { openPlaceNavigation } from '../../services/navigation';
+import { hasXhsArticleLink, openXhsArticle } from '../../services/source-links';
 
 const route = ref<GraphRoute | null>(null);
+loadFavoriteRouteIds();
 
 onLoad((query) => {
   const raw = typeof query?.routeId === 'string' ? query.routeId : '';
@@ -31,6 +40,48 @@ const stops = computed(() => route.value?.stops ?? []);
 const foods = computed(() => route.value?.foods ?? []);
 const note = computed(() => route.value?.note ?? '');
 const unresolvedCount = computed(() => route.value?.unresolvedStops?.length ?? 0);
+const favorite = computed(
+  () => route.value !== null && favoriteRouteIds.value.includes(route.value.id),
+);
+const foodHeatById = computed(() => {
+  const map = new Map<string, number>();
+  if (!route.value) return map;
+  for (const item of foodsForCity(route.value.city)) {
+    map.set(item.food.id, item.mentions);
+  }
+  return map;
+});
+
+function toggleFavorite(): void {
+  if (!route.value) return;
+  try {
+    const saved = toggleFavoriteRoute(route.value.id);
+    uni.showToast({ title: saved ? '已收藏' : '已取消收藏', icon: 'none' });
+  } catch (error) {
+    uni.showToast({
+      title: error instanceof Error ? error.message : '收藏失败',
+      icon: 'none',
+    });
+  }
+}
+
+function openSource(): void {
+  if (!route.value) return;
+  openXhsArticle(route.value.articleUrl, route.value.articleId);
+}
+
+function navigateStop(name: string): void {
+  if (!route.value) return;
+  openPlaceNavigation(`${name} ${route.value.city}`, route.value.city);
+}
+
+function navigateFood(food: GraphFood): void {
+  if (!route.value) return;
+  openPlaceNavigation(
+    `${foodDisplayName(food)} ${route.value.city}`,
+    route.value.city,
+  );
+}
 
 function goExplore(): void {
   uni.reLaunch({ url: '/pages/explore/index' });
@@ -39,7 +90,18 @@ function goExplore(): void {
 
 <template>
   <view class="page-shell detail-page">
-    <AppBar title="路线" back />
+    <AppBar title="路线" back>
+      <template #actions>
+        <button
+          class="favorite-button focus-ring"
+          :class="{ active: favorite }"
+          :aria-label="favorite ? '取消收藏' : '收藏路线'"
+          @click="toggleFavorite"
+        >
+          <AppIcon name="bookmark" :size="20" />
+        </button>
+      </template>
+    </AppBar>
 
     <view v-if="route" class="page-pad detail-body">
       <view class="detail-head">
@@ -47,7 +109,17 @@ function goExplore(): void {
           <text>Day {{ route.day }}</text>
         </view>
         <text class="detail-title">{{ title }}</text>
-        <text v-if="route.articleTitle" class="detail-source">{{ displaySourceTitle(route.articleTitle) }}</text>
+        <button
+          v-if="route.articleTitle && hasXhsArticleLink(route.articleUrl, route.articleId)"
+          class="detail-source-button focus-ring"
+          @click="openSource"
+        >
+          <text class="detail-source">{{ displaySourceTitle(route.articleTitle) }}</text>
+          <AppIcon name="external-link" :size="14" />
+        </button>
+        <text v-else-if="route.articleTitle" class="detail-source">
+          {{ displaySourceTitle(route.articleTitle) }}
+        </text>
       </view>
 
       <view class="stops">
@@ -73,6 +145,12 @@ function goExplore(): void {
                 {{ foodDisplayName(food) }}
               </text>
             </view>
+            <view class="stop-actions">
+              <button class="stop-nav focus-ring" @click="navigateStop(stop.name)">
+                <AppIcon name="navigation" :size="13" />
+                <text>导航</text>
+              </button>
+            </view>
           </view>
         </view>
       </view>
@@ -83,9 +161,20 @@ function goExplore(): void {
           <text>吃什么</text>
         </view>
         <view v-for="food in foods" :key="food.id" class="food-item">
-          <text class="food-name">{{ foodDisplayName(food) }}</text>
+          <view class="food-title-row">
+            <text class="food-name">{{ foodDisplayName(food) }}</text>
+            <text v-if="foodHeatById.get(food.id)" class="food-heat">
+              热度 {{ foodHeatById.get(food.id) }}
+            </text>
+          </view>
           <text class="food-reason">{{ food.reason }}</text>
           <text v-if="food.recNote" class="food-note">{{ food.recNote }}</text>
+          <view class="food-actions">
+            <button class="stop-nav focus-ring" @click="navigateFood(food)">
+              <AppIcon name="navigation" :size="13" />
+              <text>导航</text>
+            </button>
+          </view>
         </view>
       </view>
 
@@ -109,6 +198,23 @@ function goExplore(): void {
 .detail-page {
   min-height: 100vh;
   padding-bottom: calc(var(--space-10) + env(safe-area-inset-bottom));
+}
+
+.favorite-button {
+  width: 48px;
+  height: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: var(--radius-pill);
+  color: var(--text-2);
+  background: var(--surface-2);
+}
+
+.favorite-button.active {
+  color: #fff;
+  background: var(--primary);
 }
 
 .detail-head {
@@ -141,6 +247,22 @@ function goExplore(): void {
   color: var(--text-3);
   font-size: var(--text-caption);
   line-height: var(--leading-caption);
+}
+
+.detail-source-button .detail-source {
+  color: inherit;
+}
+
+.detail-source-button {
+  min-height: 48px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  border: none;
+  color: var(--primary);
+  background: transparent;
+  text-align: left;
 }
 
 .stops {
@@ -241,6 +363,26 @@ function goExplore(): void {
   line-height: 22px;
 }
 
+.stop-actions,
+.food-actions {
+  margin-top: var(--space-2);
+}
+
+.stop-nav {
+  min-height: 48px;
+  padding: 0 var(--space-3);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  border: none;
+  border-radius: var(--radius-pill);
+  color: var(--text-2);
+  background: var(--surface-2);
+  font-size: var(--text-caption);
+  font-weight: 600;
+}
+
 .foods-section {
   margin-top: var(--space-2);
   padding-top: var(--space-4);
@@ -269,10 +411,29 @@ function goExplore(): void {
   border-bottom: none;
 }
 
+.food-title-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
 .food-name {
+  flex: 1;
+  min-width: 0;
   color: var(--text-1);
   font-size: var(--text-body);
   font-weight: 600;
+}
+
+.food-heat {
+  flex: none;
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-pill);
+  color: var(--primary);
+  background: var(--primary-weak);
+  font-size: var(--text-micro);
+  font-weight: 600;
+  line-height: 20px;
 }
 
 .food-reason {

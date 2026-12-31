@@ -1,14 +1,51 @@
 <script setup lang="ts">
+import { computed } from 'vue';
 import AppIcon from './AppIcon.vue';
 import {
   displaySourceTitle,
+  findRoute,
   foodDisplayName,
+  foodsForCity,
   routeDisplayName,
   transitLabel,
 } from '../services/graph-search';
 import type { AgentPlanDay } from '../services/graph-agent';
+import {
+  favoriteRouteIds,
+  loadFavoriteRouteIds,
+  toggleFavoriteRoute,
+} from '../services/favorites';
+import { hasXhsArticleLink, openXhsArticle } from '../services/source-links';
 
-defineProps<{ day: AgentPlanDay }>();
+const props = defineProps<{ day: AgentPlanDay }>();
+loadFavoriteRouteIds();
+
+const route = computed(() => findRoute(props.day.routeId));
+const favorite = computed(() => favoriteRouteIds.value.includes(props.day.routeId));
+const foodHeatById = computed(() => {
+  const map = new Map<string, number>();
+  const city = route.value?.city;
+  if (!city) return map;
+  for (const item of foodsForCity(city)) map.set(item.food.id, item.mentions);
+  return map;
+});
+
+function openSource(): void {
+  openXhsArticle(props.day.sourceArticleUrl, props.day.sourceArticleId);
+}
+
+function toggleFavorite(): void {
+  try {
+    const saved = toggleFavoriteRoute(props.day.routeId);
+    uni.showToast({ title: saved ? '已收藏' : '已取消收藏', icon: 'none' });
+  } catch (error) {
+    uni.showToast({
+      title: error instanceof Error ? error.message : '收藏失败',
+      icon: 'none',
+    });
+  }
+}
+
 </script>
 
 <template>
@@ -19,7 +56,17 @@ defineProps<{ day: AgentPlanDay }>();
       </view>
       <view class="day-head-text">
         <text class="day-route-name">{{ routeDisplayName(day.routeName) }}</text>
-        <text v-if="day.sourceArticleTitle" class="day-source">{{ displaySourceTitle(day.sourceArticleTitle) }}</text>
+        <button
+          v-if="day.sourceArticleTitle && hasXhsArticleLink(day.sourceArticleUrl, day.sourceArticleId)"
+          class="day-source-button focus-ring"
+          @click="openSource"
+        >
+          <text class="day-source">{{ displaySourceTitle(day.sourceArticleTitle) }}</text>
+          <AppIcon name="external-link" :size="12" />
+        </button>
+        <text v-else-if="day.sourceArticleTitle" class="day-source">
+          {{ displaySourceTitle(day.sourceArticleTitle) }}
+        </text>
       </view>
     </view>
 
@@ -48,12 +95,27 @@ defineProps<{ day: AgentPlanDay }>();
         <text>吃什么</text>
       </view>
       <view v-for="food in day.foods" :key="food.id" class="food-row">
-        <text class="food-name">{{ foodDisplayName(food) }}</text>
+        <view class="food-title-row">
+          <text class="food-name">{{ foodDisplayName(food) }}</text>
+          <text v-if="foodHeatById.get(food.id)" class="food-heat">
+            热度 {{ foodHeatById.get(food.id) }}
+          </text>
+        </view>
         <text v-if="food.recNote" class="food-reason">{{ food.recNote }}</text>
       </view>
     </view>
 
     <text v-if="day.note" class="day-note">{{ day.note }}</text>
+    <view class="day-actions">
+      <button
+        class="day-action focus-ring"
+        :class="{ active: favorite }"
+        @click="toggleFavorite"
+      >
+        <AppIcon name="bookmark" :size="14" />
+        <text>{{ favorite ? '已收藏' : '收藏' }}</text>
+      </button>
+    </view>
   </view>
 </template>
 
@@ -101,6 +163,23 @@ defineProps<{ day: AgentPlanDay }>();
   color: var(--text-3);
   font-size: var(--text-micro);
   line-height: var(--leading-micro);
+}
+
+.day-source-button .day-source {
+  color: inherit;
+}
+
+.day-source-button {
+  align-self: flex-start;
+  min-height: 36px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  border: none;
+  color: var(--primary);
+  background: transparent;
+  text-align: left;
 }
 
 .stops {
@@ -200,10 +279,29 @@ defineProps<{ day: AgentPlanDay }>();
   padding: var(--space-1) 0;
 }
 
+.food-title-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
 .food-name {
+  flex: 1;
+  min-width: 0;
   color: var(--text-1);
   font-size: var(--text-caption);
   font-weight: 600;
+}
+
+.food-heat {
+  flex: none;
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-pill);
+  color: var(--primary);
+  background: var(--primary-weak);
+  font-size: var(--text-micro);
+  font-weight: 600;
+  line-height: 20px;
 }
 
 .food-reason {
@@ -218,5 +316,34 @@ defineProps<{ day: AgentPlanDay }>();
   color: var(--text-3);
   font-size: var(--text-micro);
   line-height: var(--leading-micro);
+}
+
+.day-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.day-action {
+  flex: none;
+  min-height: 36px;
+  padding: 0 var(--space-3);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  border: none;
+  border-radius: var(--radius-pill);
+  color: var(--text-2);
+  background: var(--surface-2);
+  font-size: var(--text-caption);
+  font-weight: 600;
+}
+
+.day-action.active {
+  color: var(--primary);
+  background: var(--primary-weak);
 }
 </style>

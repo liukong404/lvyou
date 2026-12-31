@@ -32,6 +32,7 @@ Thumbs.db
 # temp
 .tmp/
 tmp/
+scratch/
 
 # user-run Xiaohongshu collection session scratch files (may contain local gateway tokens)
 research/xhs-notes/_work/
@@ -45,6 +46,11 @@ TREK-main.zip
 data/graph/
 apps/mobile/src/static/data/
 apps/mobile/src/data/graph-snapshot.json
+apps/mobile/src/data/graph-index.json
 
 # local package-manager cache
 .npm-cache/
+
+# local debug APKs (distributed directly, not through Git)
+*.apk
+*.apk.*

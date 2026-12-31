@@ -8,18 +8,6 @@ import AppTabBar from '../../components/AppTabBar.vue';
 import ChatMarkdown from '../../components/ChatMarkdown.vue';
 import GraphDayCard from '../../components/GraphDayCard.vue';
 import StateView from '../../components/StateView.vue';
-import {
-  GuideGatewayError,
-  getGuideHealth,
-  getXhsSession,
-  isGuideGatewayError,
-  loadGuideConfig,
-  normalizeGuideEndpoint,
-  saveGuideConfig,
-} from '../../services/guide-gateway';
-import type { GuideGatewayConfig, GuideHealth } from '../../services/guide-gateway';
-import { isDeveloperMode } from '../../services/developer-mode';
-import { getGraphFeedJob, syncGraphSnapshot } from '../../services/graph-agent';
 import type { AgentRoutePlan, GraphFeedJob, GraphFeedStatus } from '../../services/graph-agent';
 import {
   abortAgentRun,
@@ -28,6 +16,7 @@ import {
   deleteAgentSession,
   getAgentEvents,
   getAgentSession,
+  getLocalAgentHealth,
   getModelConfig,
   listAgentSessions,
   listModelProviders,
@@ -38,12 +27,14 @@ import {
   sendAgentMessage,
 } from '../../services/agent';
 import type {
+  AgentImageAttachment,
   AgentEvent,
   AgentSessionDetail,
   AgentSessionMeta,
   ModelConfigView,
   ModelProviderPreset,
 } from '../../services/agent';
+import { MAX_CHAT_IMAGES, pickChatImages } from '../../services/chat-images';
 import { plainPreview, stripEmoji } from '../../utils/chat-text';
 
 type MessageRole = 'user' | 'assistant' | 'error' | 'notice';
@@ -53,6 +44,7 @@ interface ChatMessage {
   id: string;
   role: MessageRole;
   text: string;
+  images?: AgentImageAttachment[];
   plan?: AgentRoutePlan;
   job?: GraphFeedJob;
   details?: ToolExecutionDetail[];
@@ -60,6 +52,7 @@ interface ChatMessage {
   streaming?: boolean;
   action?: MessageAction;
   retryText?: string;
+  retryImages?: AgentImageAttachment[];
 }
 
 interface ToolExecutionDetail {
@@ -77,7 +70,7 @@ const TOOL_LABELS: Record<string, string> = {
   search_routes: '正在规划路线',
   search_graph: '正在检索图库',
   get_route: '正在读取路线',
-  feed_xhs_note: '正在提交投喂任务',
+  feed_xhs_note: '正在读取并写入本地图库',
   get_feed_job: '正在查询投喂进度',
   load_skill: '正在加载技能说明',
   search_xhs: '正在搜索小红书',
@@ -88,29 +81,17 @@ const TOOL_TITLES: Record<string, string> = {
   search_routes: '规划路线',
   search_graph: '检索图库',
   get_route: '读取路线',
-  feed_xhs_note: '提交投喂',
+  feed_xhs_note: '投喂笔记',
   get_feed_job: '查询投喂进度',
   load_skill: '加载技能',
   search_xhs: '搜索小红书',
   read_xhs_note: '读取小红书笔记',
 };
 
-const initialConfig = loadGuideConfig();
-const activeConfig = ref<GuideGatewayConfig>({ ...initialConfig });
-const endpointInput = ref(initialConfig.endpoint);
-const tokenInput = ref('');
-const hasSavedToken = computed(() => activeConfig.value.token.trim().length > 0);
-const connectionDirty = computed(() => {
-  const endpoint = normalizeGuideEndpoint(endpointInput.value) ?? endpointInput.value.trim();
-  return endpoint !== activeConfig.value.endpoint || tokenInput.value.trim().length > 0;
-});
-const developerMode = ref(isDeveloperMode());
-const showConnection = ref(developerMode.value && !hasSavedToken.value);
-const connected = ref(false);
+const showConnection = ref(false);
+const connected = ref(true);
 const checking = ref(false);
-const connectionBusy = ref(false);
 const connectionError = ref('');
-const health = ref<GuideHealth | null>(null);
 
 const modelProviders = ref<ModelProviderPreset[]>([]);
 const modelConfig = ref<ModelConfigView | null>(null);
@@ -128,53 +109,85 @@ const sessionsError = ref('');
 const showSessions = ref(false);
 const renamingId = ref<string | null>(null);
 const renameInput = ref('');
+const sessionGroups = computed(() => {
+  const groups = [
+    { label: '今天', items: [] as AgentSessionMeta[] },
+    { label: '昨天', items: [] as AgentSessionMeta[] },
+    { label: '7 天内', items: [] as AgentSessionMeta[] },
+    { label: '30 天内', items: [] as AgentSessionMeta[] },
+    { label: '更早', items: [] as AgentSessionMeta[] },
+  ];
+  const now = new Date();
+  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  for (const session of sessions.value) {
+    const timestamp = Date.parse(session.updatedAt);
+    const days = Number.isNaN(timestamp)
+      ? Number.POSITIVE_INFINITY
+      : Math.floor((startOfToday - timestamp) / 86_400_000);
+    if (days <= 0) groups[0]!.items.push(session);
+    else if (days === 1) groups[1]!.items.push(session);
+    else if (days <= 7) groups[2]!.items.push(session);
+    else if (days <= 30) groups[3]!.items.push(session);
+    else groups[4]!.items.push(session);
+  }
+  return groups.filter((group) => group.items.length > 0);
+});
 
 const activeSessionId = ref<string | null>(null);
 const messages = ref<ChatMessage[]>([]);
 const loadingSession = ref(false);
 const input = ref('');
+const pickedImages = ref<AgentImageAttachment[]>([]);
 const sending = ref(false);
 const runningRunId = ref<string | null>(null);
 const aborting = ref(false);
 const streamingTool = ref('');
 const eventError = ref('');
-const xhsLoginRequired = ref(false);
 const scrollTarget = ref('');
 
 let cursor = 0;
 let pollTimer: ReturnType<typeof setTimeout> | null = null;
-const jobTimers = new Set<ReturnType<typeof setTimeout>>();
 let disposed = false;
 
-const hasModel = computed(() => health.value?.llmConfigured === true);
 const selectedModelProvider = computed(
   () => modelProviders.value.find((item) => item.id === modelProvider.value) ?? null,
 );
 const modelOptions = computed(() => selectedModelProvider.value?.models ?? []);
+const modelSupportsImages = computed(() => {
+  const current = modelConfig.value;
+  if (!current?.configured) return false;
+  const provider = modelProviders.value.find((item) => item.id === current.provider);
+  if (!provider) return true;
+  const option = provider.models.find((item) => item.id === current.model);
+  return option ? option.vision : true;
+});
 const modelCurrentText = computed(() => {
-  if (!connected.value) return '连接后可配置';
   if (modelBusy.value) return '保存中';
   if (modelLoading.value) return '正在读取';
   const current = modelConfig.value;
   if (!current?.configured) return '未配置';
   return `${current.providerName ?? '模型'} · ${current.model ?? ''}`;
 });
-const connectionSubtitle = computed(() => {
-  if (checking.value) return '正在连接';
-  if (!connected.value) return hasSavedToken.value ? '连接失败' : '未连接';
-  return hasModel.value ? '已连接 · 模型已配置' : '已连接 · 基础模式';
-});
 const running = computed(() => runningRunId.value !== null);
 const canSend = computed(
-  () => connected.value && !running.value && !sending.value && input.value.trim().length > 0,
+  () =>
+    connected.value &&
+    !running.value &&
+    !sending.value &&
+    (input.value.trim().length > 0 || pickedImages.value.length > 0),
+);
+const canAttach = computed(
+  () =>
+    !running.value &&
+    !sending.value &&
+    pickedImages.value.length < MAX_CHAT_IMAGES,
 );
 const composerPlaceholder = computed(() => {
   if (running.value) return aborting.value ? '正在停止' : '助手正在回复';
-  return '问路线，或粘贴小红书分享链接';
+  return '问路线、景点或美食';
 });
 
 function messageOf(error: unknown): string {
-  if (isGuideGatewayError(error)) return error.message;
   if (error instanceof Error && error.message) return error.message;
   return '操作未完成，请稍后重试。';
 }
@@ -185,6 +198,48 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 function nextId(): string {
   return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+}
+
+function imageAttachmentsOf(value: unknown): AgentImageAttachment[] {
+  if (!Array.isArray(value)) return [];
+  const images: AgentImageAttachment[] = [];
+  for (const item of value) {
+    if (!isRecord(item) || typeof item.dataUrl !== 'string') continue;
+    if (!item.dataUrl.startsWith('data:image/')) continue;
+    images.push({ dataUrl: item.dataUrl });
+  }
+  return images.slice(0, MAX_CHAT_IMAGES);
+}
+
+async function pickImages(): Promise<void> {
+  if (!canAttach.value) return;
+  if (!modelConfig.value?.configured) {
+    uni.showToast({ title: '请先配置支持图片的模型', icon: 'none' });
+    return;
+  }
+  if (!modelSupportsImages.value) {
+    uni.showToast({ title: '当前模型不支持图片，请更换模型', icon: 'none' });
+    return;
+  }
+  try {
+    const images = await pickChatImages(MAX_CHAT_IMAGES - pickedImages.value.length);
+    if (images.length > 0) {
+      pickedImages.value = [...pickedImages.value, ...images].slice(0, MAX_CHAT_IMAGES);
+    }
+  } catch (error) {
+    uni.showToast({ title: messageOf(error), icon: 'none' });
+  }
+}
+
+function removePickedImage(index: number): void {
+  pickedImages.value = pickedImages.value.filter((_, position) => position !== index);
+}
+
+function previewImages(images: AgentImageAttachment[], index: number): void {
+  const urls = images.map((image) => image.dataUrl);
+  const current = urls[index];
+  if (!current) return;
+  uni.previewImage({ urls, current });
 }
 
 function toolLabel(name: string): string {
@@ -309,37 +364,18 @@ function stopPolling(): void {
   }
 }
 
-function clearJobTimers(): void {
-  for (const timer of jobTimers) clearTimeout(timer);
-  jobTimers.clear();
-}
-
 async function refreshHealth(markError = true): Promise<boolean> {
   if (checking.value) return connected.value;
-  if (!activeConfig.value.token.trim()) {
-    connected.value = false;
-    health.value = null;
-    if (markError) {
-      connectionError.value = developerMode.value
-        ? '请先填写网关访问令牌。'
-        : '旅行服务暂时无法连接，请稍后重试。';
-    }
-    return false;
-  }
   checking.value = true;
   if (markError) connectionError.value = '';
   try {
-    const result = await getGuideHealth(activeConfig.value);
-    if (!result.ok) {
-      throw new GuideGatewayError('NOT_READY', '旅行服务尚未就绪，请稍后重试。', { retryable: true });
-    }
-    health.value = result;
+    const result = await getLocalAgentHealth();
+    if (!result.ok) throw new Error('本地助手初始化失败，请重试。');
     connected.value = true;
     connectionError.value = '';
     return true;
   } catch (error) {
     connected.value = false;
-    health.value = null;
     connectionError.value = messageOf(error);
     return false;
   } finally {
@@ -348,14 +384,10 @@ async function refreshHealth(markError = true): Promise<boolean> {
 }
 
 async function loadSessions(): Promise<void> {
-  if (!activeConfig.value.token.trim()) {
-    sessions.value = [];
-    return;
-  }
   sessionsBusy.value = true;
   sessionsError.value = '';
   try {
-    sessions.value = await listAgentSessions(activeConfig.value);
+    sessions.value = await listAgentSessions();
   } catch (error) {
     sessionsError.value = messageOf(error);
   } finally {
@@ -364,12 +396,11 @@ async function loadSessions(): Promise<void> {
 }
 
 async function loadModelSettings(): Promise<void> {
-  if (!activeConfig.value.token.trim()) return;
   modelLoading.value = true;
   try {
     const [providers, current] = await Promise.all([
-      listModelProviders(activeConfig.value),
-      getModelConfig(activeConfig.value),
+      listModelProviders(),
+      getModelConfig(),
     ]);
     modelProviders.value = providers;
     modelConfig.value = current;
@@ -411,7 +442,7 @@ function selectModelName(id: string): void {
 }
 
 async function saveModelSettings(): Promise<void> {
-  if (modelBusy.value || !connected.value) return;
+  if (modelBusy.value) return;
   const provider = modelProvider.value.trim();
   if (!provider) {
     modelError.value = '请选择模型供应商。';
@@ -437,7 +468,7 @@ async function saveModelSettings(): Promise<void> {
   modelBusy.value = true;
   modelError.value = '';
   try {
-    const saved = await saveModelConfig(activeConfig.value, {
+    const saved = await saveModelConfig({
       provider,
       model: modelId,
       ...(isCustom ? { baseUrl } : {}),
@@ -447,7 +478,6 @@ async function saveModelSettings(): Promise<void> {
     modelKeyInput.value = '';
     await refreshHealth(false);
     showConnection.value = false;
-    await loadSessions();
     uni.showToast({ title: '模型已保存', icon: 'none' });
   } catch (error) {
     modelError.value = messageOf(error);
@@ -457,31 +487,23 @@ async function saveModelSettings(): Promise<void> {
 }
 
 function openConnection(): void {
-  endpointInput.value = activeConfig.value.endpoint;
   connectionError.value = '';
   showSessions.value = false;
   showConnection.value = true;
-  if (connected.value) void loadModelSettings();
+  void loadModelSettings();
 }
 
 function closeConnection(): void {
-  if (!connected.value || !developerMode.value) return;
-  tokenInput.value = '';
   connectionError.value = '';
   showConnection.value = false;
 }
 
 function toggleConnection(): void {
-  if (!developerMode.value) return;
   if (showConnection.value) closeConnection();
   else openConnection();
 }
 
 function retryConnection(): void {
-  if (developerMode.value) {
-    openConnection();
-    return;
-  }
   void (async () => {
     const ok = await refreshHealth(true);
     if (!ok) return;
@@ -501,50 +523,8 @@ function toggleSessions(): void {
   void loadSessions();
 }
 
-async function saveConnection(): Promise<void> {
-  if (connectionBusy.value) return;
-  const endpoint = normalizeGuideEndpoint(endpointInput.value);
-  if (!endpoint) {
-    connectionError.value = '网关地址无效，请填写类似 http://192.168.1.20:38765 的地址。';
-    showConnection.value = true;
-    return;
-  }
-  const token = tokenInput.value.trim() || activeConfig.value.token;
-  if (!token) {
-    connectionError.value = '请填写网关启动时输出的访问令牌。';
-    showConnection.value = true;
-    return;
-  }
-  connectionBusy.value = true;
-  connectionError.value = '';
-  try {
-    const saved = saveGuideConfig({ endpoint, token });
-    activeConfig.value = saved;
-    endpointInput.value = saved.endpoint;
-    tokenInput.value = '';
-    const ok = await refreshHealth(false);
-    if (!ok) {
-      showConnection.value = true;
-      return;
-    }
-    resetConversation();
-    await loadModelSettings();
-    if (health.value?.llmConfigured) {
-      showConnection.value = false;
-      await loadSessions();
-      if (sessions.value.length > 0) await openSession(sessions.value[0]!.id);
-    }
-  } catch (error) {
-    connectionError.value = messageOf(error);
-    showConnection.value = true;
-  } finally {
-    connectionBusy.value = false;
-  }
-}
-
 function resetConversation(): void {
   stopPolling();
-  clearJobTimers();
   activeSessionId.value = null;
   messages.value = [];
   cursor = 0;
@@ -552,7 +532,6 @@ function resetConversation(): void {
   aborting.value = false;
   streamingTool.value = '';
   eventError.value = '';
-  xhsLoginRequired.value = false;
 }
 
 function newSession(): void {
@@ -618,9 +597,15 @@ function buildMessages(detail: AgentSessionDetail): ChatMessage[] {
     if (raw.type !== 'message' || raw.visibility === 'internal') continue;
     const role = raw.role === 'user' ? 'user' : raw.role === 'assistant' ? 'assistant' : null;
     const content = typeof raw.content === 'string' ? raw.content : '';
+    const images = raw.role === 'user' ? imageAttachmentsOf(raw.images) : [];
     if (!role) continue;
     if (role === 'assistant' && !content.trim()) continue;
-    const message: ChatMessage = { id: String(raw.id ?? nextId()), role, text: content };
+    const message: ChatMessage = {
+      id: String(raw.id ?? nextId()),
+      role,
+      text: content,
+      ...(images.length > 0 ? { images } : {}),
+    };
     if (role === 'assistant') {
       const tools = detailsByRun.get(runId);
       if (tools && tools.length > 0) {
@@ -672,50 +657,12 @@ function buildMessages(detail: AgentSessionDetail): ChatMessage[] {
   return list;
 }
 
-/** 兼容未保存工具 data 的旧会话：从投喂工具参数/摘要中找出任务 ID，拉取最新状态。 */
-async function restoreLegacyJobs(list: ChatMessage[]): Promise<void> {
-  for (const message of list) {
-    if (message.role !== 'assistant' || message.job || !message.details?.length) continue;
-    let jobId = '';
-    for (const detail of message.details) {
-      if (detail.name !== 'feed_xhs_note' && detail.name !== 'get_feed_job') continue;
-      if (detail.arguments) {
-        try {
-          const parsed: unknown = JSON.parse(detail.arguments);
-          if (
-            isRecord(parsed) &&
-            typeof parsed.jobId === 'string' &&
-            /^[a-f0-9]{32}$/.test(parsed.jobId)
-          ) {
-            jobId = parsed.jobId;
-            break;
-          }
-        } catch {
-          // 参数不是 JSON 时继续尝试从结果摘要中提取。
-        }
-      }
-      const match = /\b[a-f0-9]{32}\b/.exec(detail.summary ?? '');
-      if (match?.[0]) {
-        jobId = match[0];
-        break;
-      }
-    }
-    if (!jobId) continue;
-    try {
-      message.job = await getGraphFeedJob(activeConfig.value, jobId);
-    } catch {
-      // 任务查询失败不影响会话其余内容展示。
-    }
-  }
-}
-
 async function openSession(id: string): Promise<void> {
   if (activeSessionId.value === id && !showSessions.value && messages.value.length > 0) {
     showSessions.value = false;
     return;
   }
   stopPolling();
-  clearJobTimers();
   showSessions.value = false;
   showConnection.value = false;
   loadingSession.value = true;
@@ -723,10 +670,9 @@ async function openSession(id: string): Promise<void> {
   streamingTool.value = '';
   aborting.value = false;
   try {
-    const detail = await getAgentSession(activeConfig.value, id);
+    const detail = await getAgentSession(id);
     activeSessionId.value = id;
     const restored = buildMessages(detail);
-    await restoreLegacyJobs(restored);
     messages.value = restored;
     cursor = detail.cursor;
     if (detail.running) {
@@ -735,7 +681,6 @@ async function openSession(id: string): Promise<void> {
     } else {
       runningRunId.value = null;
     }
-    watchRestoredJobs();
     scrollToBottom();
   } catch (error) {
     eventError.value = messageOf(error);
@@ -749,6 +694,16 @@ function startRename(session: AgentSessionMeta): void {
   renameInput.value = session.title || session.preview || '新对话';
 }
 
+function openSessionMenu(session: AgentSessionMeta): void {
+  uni.showActionSheet({
+    itemList: ['重命名', '删除'],
+    success: (response) => {
+      if (response.tapIndex === 0) startRename(session);
+      else if (response.tapIndex === 1) confirmDelete(session);
+    },
+  });
+}
+
 function cancelRename(): void {
   renamingId.value = null;
   renameInput.value = '';
@@ -759,7 +714,7 @@ async function saveRename(): Promise<void> {
   const title = renameInput.value.trim();
   if (!id || !title) return;
   try {
-    const updated = await renameAgentSession(activeConfig.value, id, title);
+    const updated = await renameAgentSession(id, title);
     sessions.value = sessions.value.map((item) => (item.id === id ? updated : item));
     cancelRename();
   } catch (error) {
@@ -780,7 +735,7 @@ function confirmDelete(session: AgentSessionMeta): void {
 
 async function removeSession(id: string): Promise<void> {
   try {
-    await deleteAgentSession(activeConfig.value, id);
+    await deleteAgentSession(id);
     sessions.value = sessions.value.filter((item) => item.id !== id);
     if (activeSessionId.value === id) resetConversation();
   } catch (error) {
@@ -834,54 +789,10 @@ function isJobActive(job: GraphFeedJob | undefined): boolean {
   return Boolean(job && ['queued', 'reading', 'extracting', 'storing'].includes(job.status));
 }
 
-/** 为当前消息列表中的活跃投喂任务挂上轮询；必须遍历响应式数组，写入才会触发视图更新。 */
-function watchRestoredJobs(): void {
-  for (const message of messages.value) {
-    if (message.job && isJobActive(message.job)) watchJob(message);
-  }
-}
-
 function jobIcon(status: GraphFeedStatus): IconName {
   if (status === 'done') return 'check';
   if (status === 'failed') return 'circle-alert';
   return 'loader-circle';
-}
-
-function watchJob(message: ChatMessage): void {
-  const job = message.job;
-  if (!job || !isJobActive(job)) return;
-  const jobId = job.id;
-  const poll = async (): Promise<void> => {
-    if (disposed) return;
-    try {
-      const latest = await getGraphFeedJob(activeConfig.value, jobId);
-      message.job = latest;
-      if (isJobActive(latest)) {
-        const timer = setTimeout(() => {
-          jobTimers.delete(timer);
-          void poll();
-        }, 1500);
-        jobTimers.add(timer);
-        return;
-      }
-      if (latest.status === 'done') {
-        try {
-          await syncGraphSnapshot(activeConfig.value);
-        } catch (error) {
-          console.warn('[lvyou] 投喂完成后同步快照失败，稍后进入探索页时会重试', error);
-        }
-      }
-    } catch (error) {
-      console.warn('[lvyou] 查询投喂任务失败，稍后重试', error);
-      if (disposed) return;
-      const timer = setTimeout(() => {
-        jobTimers.delete(timer);
-        void poll();
-      }, 2500);
-      jobTimers.add(timer);
-    }
-  };
-  void poll();
 }
 
 function jobFromToolData(data: Record<string, unknown>): GraphFeedJob | null {
@@ -894,7 +805,6 @@ function jobFromToolData(data: Record<string, unknown>): GraphFeedJob | null {
 function applyToolResult(event: AgentEvent, runId: string): void {
   const data = event.data;
   if (!isRecord(data)) return;
-  if (typeof data.loginRequired === 'boolean') xhsLoginRequired.value = data.loginRequired;
   const key = runId || runningRunId.value || '';
   if (!key) return;
   const bubble = ensureStreamingBubble(key);
@@ -904,7 +814,6 @@ function applyToolResult(event: AgentEvent, runId: string): void {
   const job = jobFromToolData(data);
   if (job) {
     bubble.job = job;
-    watchJob(bubble);
   }
   scrollToBottom();
 }
@@ -1021,7 +930,7 @@ function startPolling(sessionId: string, fromCursor: number): void {
   const tick = async (): Promise<void> => {
     if (disposed) return;
     try {
-      const page = await getAgentEvents(activeConfig.value, sessionId, cursor);
+      const page = await getAgentEvents(sessionId, cursor);
       if (disposed || activeSessionId.value !== sessionId) return;
       cursor = Math.max(cursor, page.cursor);
       for (const event of page.events) handleEvent(event, sessionId);
@@ -1047,22 +956,46 @@ function startPolling(sessionId: string, fromCursor: number): void {
 
 async function sendMessage(): Promise<void> {
   const text = input.value.trim();
-  if (!text || sending.value || running.value || !connected.value) return;
+  const images = pickedImages.value.map((image) => ({ ...image }));
+  if (
+    (!text && images.length === 0) ||
+    sending.value ||
+    running.value ||
+    !connected.value
+  ) {
+    return;
+  }
+  if (images.length > 0) {
+    if (!modelConfig.value?.configured) {
+      uni.showToast({ title: '请先配置支持图片的模型', icon: 'none' });
+      return;
+    }
+    if (!modelSupportsImages.value) {
+      uni.showToast({ title: '当前模型不支持图片，请更换模型', icon: 'none' });
+      return;
+    }
+  }
   sending.value = true;
   eventError.value = '';
   input.value = '';
+  pickedImages.value = [];
   const localId = `local-${nextId()}`;
-  messages.value.push({ id: localId, role: 'user', text });
+  messages.value.push({
+    id: localId,
+    role: 'user',
+    text,
+    ...(images.length > 0 ? { images } : {}),
+  });
   scrollToBottom();
   try {
     let sessionId = activeSessionId.value;
     if (!sessionId) {
-      const created = await createAgentSession(activeConfig.value);
+      const created = await createAgentSession();
       sessionId = created.id;
       activeSessionId.value = sessionId;
       sessions.value = [created, ...sessions.value];
     }
-    const handle = await sendAgentMessage(activeConfig.value, sessionId, text);
+    const handle = await sendAgentMessage(sessionId, text, images);
     cursor = handle.cursor;
     runningRunId.value = handle.runId;
     const bubble = ensureStreamingBubble(handle.runId);
@@ -1072,7 +1005,14 @@ async function sendMessage(): Promise<void> {
   } catch (error) {
     removeMessage(localId);
     input.value = text;
-    addMessage({ role: 'error', text: messageOf(error), action: 'client-retry', retryText: text });
+    pickedImages.value = images;
+    addMessage({
+      role: 'error',
+      text: messageOf(error),
+      action: 'client-retry',
+      retryText: text,
+      ...(images.length > 0 ? { retryImages: images } : {}),
+    });
   } finally {
     sending.value = false;
   }
@@ -1082,7 +1022,7 @@ async function stopRun(): Promise<void> {
   if (!activeSessionId.value || !running.value || aborting.value) return;
   aborting.value = true;
   try {
-    await abortAgentRun(activeConfig.value, activeSessionId.value);
+    await abortAgentRun(activeSessionId.value);
   } catch (error) {
     aborting.value = false;
     eventError.value = messageOf(error);
@@ -1094,9 +1034,11 @@ async function handleAction(message: ChatMessage): Promise<void> {
   if (!action) return;
   if (action === 'client-retry') {
     const text = message.retryText ?? '';
+    const images = (message.retryImages ?? []).map((image) => ({ ...image }));
     removeMessage(message.id);
-    if (text) {
-      input.value = text;
+    input.value = text;
+    pickedImages.value = images;
+    if (text || images.length > 0) {
       await sendMessage();
     }
     return;
@@ -1112,8 +1054,8 @@ async function handleAction(message: ChatMessage): Promise<void> {
   try {
     const handle =
       action === 'continue'
-        ? await continueAgentRun(activeConfig.value, sessionId)
-        : await retryAgentRun(activeConfig.value, sessionId);
+        ? await continueAgentRun(sessionId)
+        : await retryAgentRun(sessionId);
     cursor = handle.cursor;
     runningRunId.value = handle.runId;
     const bubble = ensureStreamingBubble(handle.runId);
@@ -1128,13 +1070,11 @@ async function openActiveSession(): Promise<void> {
   const id = activeSessionId.value;
   if (!id) return;
   stopPolling();
-  clearJobTimers();
   loadingSession.value = true;
   eventError.value = '';
   try {
-    const detail = await getAgentSession(activeConfig.value, id);
+    const detail = await getAgentSession(id);
     const restored = buildMessages(detail);
-    await restoreLegacyJobs(restored);
     messages.value = restored;
     cursor = detail.cursor;
     streamingTool.value = '';
@@ -1145,7 +1085,6 @@ async function openActiveSession(): Promise<void> {
     } else {
       runningRunId.value = null;
     }
-    watchRestoredJobs();
   } catch (error) {
     eventError.value = messageOf(error);
   } finally {
@@ -1153,50 +1092,20 @@ async function openActiveSession(): Promise<void> {
   }
 }
 
-function formatTime(value: string): string {
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return '';
-  const now = new Date();
-  const pad = (part: number): string => String(part).padStart(2, '0');
-  if (date.getFullYear() === now.getFullYear() && date.getMonth() === now.getMonth() && date.getDate() === now.getDate()) {
-    return `${pad(date.getHours())}:${pad(date.getMinutes())}`;
-  }
-  return `${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
-}
-
 function goExplore(): void {
   uni.reLaunch({ url: '/pages/explore/index' });
 }
 
-function openXhsLogin(): void {
-  uni.navigateTo({ url: '/pages/xhs-login/index' });
-}
-
 onLoad((query) => {
-  developerMode.value = isDeveloperMode();
-  if (query?.settings && developerMode.value) showConnection.value = true;
+  if (query?.settings) showConnection.value = true;
 });
 
 onShow(() => {
-  developerMode.value = isDeveloperMode();
-  if (!developerMode.value) showConnection.value = false;
   void (async () => {
-    if (!activeConfig.value.token.trim()) {
-      connected.value = false;
-      return;
-    }
     const ok = await refreshHealth(false);
     if (ok) {
       await loadSessions();
       void loadModelSettings();
-      if (xhsLoginRequired.value) {
-        try {
-          const session = await getXhsSession(activeConfig.value);
-          if (session.configured) xhsLoginRequired.value = false;
-        } catch {
-          // 登录态检查失败不阻塞对话；下次搜索工具会重新给出提示。
-        }
-      }
     }
   })();
 });
@@ -1204,70 +1113,42 @@ onShow(() => {
 onUnmounted(() => {
   disposed = true;
   stopPolling();
-  clearJobTimers();
 });
 
 </script>
 
 <template>
   <view class="page-shell mobile-frame agent-page">
-    <AppBar title="旅行助手" :subtitle="connectionSubtitle">
-      <template #actions>
-        <button class="icon-button focus-ring" aria-label="会话列表" @click="toggleSessions">
-          <AppIcon name="list" :size="21" />
+    <AppBar title="">
+      <template #left>
+        <button class="icon-button focus-ring" aria-label="对话列表" @click="toggleSessions">
+          <AppIcon name="list" :size="23" />
         </button>
-        <button
-          v-if="developerMode"
-          class="icon-button focus-ring"
-          aria-label="连接设置"
-          @click="toggleConnection"
-        >
-          <AppIcon name="server" :size="21" />
+      </template>
+      <template #actions>
+        <button class="icon-button focus-ring" aria-label="新建对话" @click="newSession">
+          <AppIcon name="plus" :size="23" />
+        </button>
+        <button class="icon-button focus-ring" aria-label="模型设置" @click="toggleConnection">
+          <AppIcon name="sliders" :size="22" />
         </button>
       </template>
     </AppBar>
 
-    <view v-if="showConnection" class="connection-panel">
-      <view class="connection-field">
-        <text class="field-label">网关地址</text>
-        <input
-          v-model="endpointInput"
-          class="field-input"
-          placeholder="http://192.168.1.20:38765"
-          confirm-type="done"
-          :disabled="connectionBusy"
-        />
-      </view>
-      <view class="connection-field">
-        <text class="field-label">访问令牌</text>
-        <input
-          v-model="tokenInput"
-          class="field-input"
-          password
-          :placeholder="hasSavedToken ? '已保存，留空保持不变' : '网关启动时输出的访问令牌'"
-          confirm-type="done"
-          :disabled="connectionBusy"
-        />
-      </view>
-      <text v-if="connectionError" class="connection-error">{{ connectionError }}</text>
-      <view v-if="!connected || connectionDirty" class="panel-actions">
-        <button
-          class="connection-primary focus-ring"
-          :class="{ busy: connectionBusy }"
-          :disabled="connectionBusy"
-          @click="saveConnection"
-        >
-          <AppIcon v-if="connectionBusy" name="loader-circle" :size="16" class="spin" />
-          <text>{{ connectionBusy ? '连接中' : '保存并连接' }}</text>
-        </button>
-      </view>
-      <view class="model-section">
-        <view class="model-head">
-          <text class="model-section-title">模型</text>
+    <view v-if="showConnection" class="sheet-mask" @click="closeConnection"></view>
+    <view v-if="showConnection" class="connection-panel model-sheet">
+      <view class="sheet-head">
+        <view class="sheet-title-wrap">
+          <text class="sheet-title">模型设置</text>
           <text class="model-current">{{ modelCurrentText }}</text>
         </view>
-        <template v-if="connected">
-          <view class="connection-field">
+        <button class="row-action focus-ring" aria-label="关闭模型设置" @click="closeConnection">
+          <AppIcon name="x" :size="20" />
+        </button>
+      </view>
+      <text v-if="connectionError" class="connection-error">{{ connectionError }}</text>
+      <view v-if="connected" class="model-section">
+        <view class="connection-field">
             <text class="field-label">供应商</text>
             <scroll-view scroll-x class="model-scroll" :show-scrollbar="false">
               <view class="model-chips">
@@ -1337,14 +1218,14 @@ onUnmounted(() => {
               <AppIcon v-if="modelBusy" name="loader-circle" :size="16" class="spin" />
               <text>{{ modelBusy ? '保存中' : '保存模型' }}</text>
             </button>
-          </view>
-        </template>
+        </view>
       </view>
     </view>
 
+    <view v-if="showSessions" class="session-mask" @click="showSessions = false"></view>
     <view v-if="showSessions" class="sessions-panel">
       <view class="sessions-head">
-        <text class="sessions-title">会话</text>
+        <text class="sessions-title">对话</text>
         <button class="new-session-button focus-ring" @click="newSession">
           <AppIcon name="plus" :size="16" />
           <text>新对话</text>
@@ -1354,34 +1235,32 @@ onUnmounted(() => {
       <view v-if="sessionsBusy && sessions.length === 0" class="sessions-hint">正在加载</view>
       <view v-else-if="sessions.length === 0" class="sessions-hint">还没有会话</view>
       <scroll-view v-else scroll-y class="sessions-list">
-        <view
-          v-for="item in sessions"
-          :key="item.id"
-          class="session-row"
-          :class="{ active: item.id === activeSessionId }"
-        >
-          <view v-if="renamingId === item.id" class="rename-row">
-            <input v-model="renameInput" class="rename-input" :maxlength="80" />
-            <button class="row-action focus-ring" aria-label="保存标题" @click="saveRename">
-              <AppIcon name="check" :size="18" />
-            </button>
-            <button class="row-action focus-ring" aria-label="取消重命名" @click="cancelRename">
-              <AppIcon name="x" :size="18" />
-            </button>
+        <view v-for="group in sessionGroups" :key="group.label" class="session-group">
+          <text class="session-group-title">{{ group.label }}</text>
+          <view
+            v-for="item in group.items"
+            :key="item.id"
+            class="session-row"
+            :class="{ active: item.id === activeSessionId }"
+          >
+            <view v-if="renamingId === item.id" class="rename-row">
+              <input v-model="renameInput" class="rename-input" :maxlength="80" />
+              <button class="row-action focus-ring" aria-label="保存标题" @click="saveRename">
+                <AppIcon name="check" :size="18" />
+              </button>
+              <button class="row-action focus-ring" aria-label="取消重命名" @click="cancelRename">
+                <AppIcon name="x" :size="18" />
+              </button>
+            </view>
+            <template v-else>
+              <button class="session-main focus-ring" @click="openSession(item.id)">
+                <text class="session-title">{{ plainPreview(item.title) || '新对话' }}</text>
+              </button>
+              <button class="row-action focus-ring" aria-label="会话操作" @click="openSessionMenu(item)">
+                <AppIcon name="ellipsis" :size="18" />
+              </button>
+            </template>
           </view>
-          <template v-else>
-            <button class="session-main focus-ring" @click="openSession(item.id)">
-              <text class="session-title">{{ plainPreview(item.title) || '新对话' }}</text>
-              <text class="session-preview">{{ plainPreview(item.preview) || '暂无消息' }}</text>
-              <text class="session-time">{{ formatTime(item.updatedAt) }}</text>
-            </button>
-            <button class="row-action focus-ring" aria-label="重命名会话" @click="startRename(item)">
-              <AppIcon name="pencil" :size="16" />
-            </button>
-            <button class="row-action focus-ring" aria-label="删除会话" @click="confirmDelete(item)">
-              <AppIcon name="trash-2" :size="16" />
-            </button>
-          </template>
         </view>
       </scroll-view>
     </view>
@@ -1389,12 +1268,10 @@ onUnmounted(() => {
     <template v-if="connected">
       <scroll-view scroll-y class="messages" :scroll-into-view="scrollTarget" scroll-with-animation>
         <view class="message-list">
-          <StateView
-            v-if="messages.length === 0"
-            kind="empty"
-            title="开始一段旅行对话"
-            description="描述目的地、天数和偏好，或粘贴小红书分享链接投喂攻略"
-          />
+          <view v-if="messages.length === 0" class="empty-state">
+            <image class="empty-logo" src="/static/brand/logo-256.png" mode="aspectFit" />
+            <text class="empty-greeting">你好，想去哪里？</text>
+          </view>
 
           <view
             v-for="message in messages"
@@ -1404,9 +1281,26 @@ onUnmounted(() => {
             :class="message.role"
           >
             <view v-if="message.role === 'assistant'" class="assistant-mark">
-              <AppIcon name="sparkles" :size="16" />
+              <image class="assistant-logo" src="/static/brand/logo-256.png" mode="aspectFit" />
             </view>
             <view class="bubble" :class="[message.role, { streaming: message.streaming }]">
+              <view
+                v-if="message.images && message.images.length"
+                class="message-images"
+                :class="{
+                  single: message.images.length === 1,
+                  'has-text': Boolean(message.text),
+                }"
+              >
+                <image
+                  v-for="(image, imageIndex) in message.images"
+                  :key="imageIndex"
+                  class="message-image"
+                  :src="image.dataUrl"
+                  mode="aspectFill"
+                  @click="previewImages(message.images ?? [], imageIndex)"
+                />
+              </view>
               <view
                 v-if="message.streaming && !message.text && !message.plan && !message.job"
                 class="typing"
@@ -1541,19 +1435,40 @@ onUnmounted(() => {
         <text>{{ eventError }}</text>
       </view>
 
-      <view v-if="xhsLoginRequired" class="xhs-banner">
-        <view class="xhs-banner-copy">
-          <AppIcon name="book-open" :size="16" />
-          <text>需要登录小红书才能搜索</text>
-        </view>
-        <button class="xhs-banner-action focus-ring" @click="openXhsLogin">
-          <text>登录</text>
-          <AppIcon name="chevron-right" :size="14" />
-        </button>
-      </view>
-
       <view class="composer">
+        <view v-if="pickedImages.length" class="composer-attachments">
+          <view
+            v-for="(image, index) in pickedImages"
+            :key="index"
+            class="attachment-item"
+          >
+            <image
+              class="attachment-image"
+              :src="image.dataUrl"
+              mode="aspectFill"
+              @click="previewImages(pickedImages, index)"
+            />
+            <button
+              class="attachment-remove focus-ring"
+              :disabled="running || sending"
+              aria-label="移除图片"
+              @click="removePickedImage(index)"
+            >
+              <view class="attachment-remove-badge">
+                <AppIcon name="x" :size="13" />
+              </view>
+            </button>
+          </view>
+        </view>
         <view class="composer-box">
+          <button
+            class="attach-button focus-ring"
+            :disabled="!canAttach"
+            aria-label="上传图片"
+            @click="pickImages"
+          >
+            <AppIcon name="image" :size="21" />
+          </button>
           <textarea
             v-model="input"
             class="composer-input"
@@ -1591,12 +1506,12 @@ onUnmounted(() => {
 
     <view v-else-if="!showConnection" class="disconnected">
       <StateView
-        kind="offline"
-        title="旅行服务暂时不可用"
-        :description="connectionError || '请检查网络后重试'"
+        kind="error"
+        title="本地助手暂不可用"
+        :description="connectionError || '请稍后重试'"
       />
       <button class="primary-action focus-ring" @click="retryConnection">
-        {{ developerMode ? '打开连接设置' : '重试' }}
+        重试
       </button>
     </view>
 
@@ -1629,40 +1544,62 @@ onUnmounted(() => {
   background: var(--surface-2);
 }
 
-.connection-panel,
-.sessions-panel {
-  flex: none;
-  margin: 0 var(--space-4) var(--space-3);
-  padding: var(--space-4);
+.connection-panel {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 101;
+  max-height: 84vh;
+  margin: 0;
+  padding: var(--space-4) var(--space-4) calc(var(--space-5) + env(safe-area-inset-bottom));
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
   background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
+  border-top: 1px solid var(--border);
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
   box-shadow: var(--shadow-soft);
 }
 
-.connection-panel {
-  max-height: 58vh;
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
-}
-
 .model-section {
-  margin-top: var(--space-4);
-  padding-top: var(--space-4);
-  border-top: 1px solid var(--border);
+  margin-top: var(--space-3);
 }
 
-.model-head {
+.sheet-mask,
+.session-mask {
+  position: fixed;
+  inset: 0;
+  background: var(--overlay);
+}
+
+.sheet-mask {
+  z-index: 100;
+}
+
+.session-mask {
+  z-index: 110;
+}
+
+.sheet-head {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
-  gap: var(--space-3);
-  margin-bottom: var(--space-3);
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
 }
 
-.model-section-title {
+.sheet-title-wrap {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sheet-title {
   color: var(--text-1);
-  font-size: var(--text-body);
+  font-size: var(--text-headline);
+  line-height: var(--leading-headline);
   font-weight: 600;
 }
 
@@ -1709,9 +1646,19 @@ onUnmounted(() => {
 }
 
 .sessions-panel {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 111;
+  width: min(84vw, 320px);
+  padding: calc(var(--space-4) + env(safe-area-inset-top)) var(--space-3)
+    calc(var(--space-5) + env(safe-area-inset-bottom));
   display: flex;
   flex-direction: column;
-  max-height: 52vh;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  box-shadow: var(--shadow-soft);
 }
 
 .connection-field {
@@ -1811,19 +1758,36 @@ onUnmounted(() => {
 }
 
 .sessions-list {
-  max-height: 40vh;
+  flex: 1;
+  min-height: 0;
+}
+
+.session-group {
+  margin-bottom: var(--space-4);
+}
+
+.session-group-title {
+  display: block;
+  padding: 0 var(--space-2) var(--space-1);
+  color: var(--text-3);
+  font-size: var(--text-caption);
+  line-height: var(--leading-caption);
 }
 
 .session-row {
   display: flex;
   align-items: center;
   gap: var(--space-1);
-  padding: var(--space-2) 0;
-  border-top: 1px solid var(--border);
+  padding: 2px var(--space-1);
+  border-radius: var(--radius-md);
+}
+
+.session-row.active {
+  background: var(--surface-2);
 }
 
 .session-row.active .session-title {
-  color: var(--primary);
+  color: var(--text-1);
 }
 
 .session-main {
@@ -1846,22 +1810,6 @@ onUnmounted(() => {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.session-preview {
-  max-width: 100%;
-  color: var(--text-3);
-  font-size: var(--text-micro);
-  line-height: var(--leading-micro);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.session-time {
-  color: var(--text-3);
-  font-size: var(--text-micro);
-  line-height: var(--leading-micro);
 }
 
 .row-action {
@@ -1911,6 +1859,28 @@ onUnmounted(() => {
   gap: var(--space-3);
 }
 
+.empty-state {
+  min-height: 52vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+}
+
+.empty-logo {
+  width: 72px;
+  height: 72px;
+  border-radius: var(--radius-pill);
+}
+
+.empty-greeting {
+  color: var(--text-1);
+  font-size: var(--text-title);
+  line-height: var(--leading-title);
+  font-weight: 600;
+}
+
 .message-row {
   display: flex;
   align-items: flex-start;
@@ -1923,14 +1893,18 @@ onUnmounted(() => {
 
 .assistant-mark {
   flex: none;
-  width: 32px;
-  height: 32px;
+  width: 28px;
+  height: 28px;
   display: flex;
   align-items: center;
   justify-content: center;
+  margin-top: 2px;
+}
+
+.assistant-logo {
+  width: 28px;
+  height: 28px;
   border-radius: var(--radius-pill);
-  background: var(--primary-weak);
-  color: var(--primary);
 }
 
 .bubble {
@@ -1951,10 +1925,11 @@ onUnmounted(() => {
 
 .bubble.assistant {
   flex: 1;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-bottom-left-radius: var(--radius-sm);
-  box-shadow: var(--shadow-soft);
+  padding: var(--space-2) 0;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
 }
 
 .bubble.error,
@@ -1966,6 +1941,37 @@ onUnmounted(() => {
 
 .bubble.error {
   border-color: color-mix(in srgb, var(--error) 35%, var(--border));
+}
+
+.message-images {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  max-width: 240px;
+}
+
+.message-images.has-text {
+  margin-bottom: var(--space-2);
+}
+
+.message-images.single {
+  max-width: 200px;
+}
+
+.bubble.user .message-images {
+  margin-left: auto;
+}
+
+.message-image {
+  width: 112px;
+  height: 112px;
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+}
+
+.message-images.single .message-image {
+  width: 180px;
+  height: 180px;
 }
 
 .message-text {
@@ -2273,57 +2279,84 @@ onUnmounted(() => {
   line-height: var(--leading-micro);
 }
 
-.xhs-banner {
-  flex: none;
-  margin: 0 var(--space-4) var(--space-2);
-  padding: var(--space-2) var(--space-3);
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  border-radius: var(--radius-md);
-  background: var(--primary-weak);
-  color: var(--text-1);
-}
-.xhs-banner-copy {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  font-size: var(--text-caption);
-  line-height: var(--leading-caption);
-  color: var(--text-1);
-}
-.xhs-banner-action {
-  flex: none;
-  min-height: 36px;
-  padding: 0 var(--space-3);
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  border-radius: var(--radius-pill);
-  background: var(--primary);
-  color: #fff;
-  font-size: var(--text-caption);
-  font-weight: 600;
-}
-
 .composer {
   flex: none;
   padding: var(--space-3) var(--space-4) var(--space-3);
-  border-top: 1px solid var(--border);
   background: var(--bg);
+}
+
+.composer-attachments {
+  display: flex;
+  gap: var(--space-2);
+  padding: 0 var(--space-1) var(--space-2);
+  overflow-x: auto;
+}
+
+.attachment-item {
+  position: relative;
+  flex: none;
+  width: 72px;
+  height: 72px;
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+}
+
+.attachment-image {
+  width: 72px;
+  height: 72px;
+  border-radius: var(--radius-md);
+}
+
+.attachment-remove {
+  position: absolute;
+  top: -10px;
+  right: -10px;
+  width: 48px;
+  height: 48px;
+  padding: 6px 6px 0 0;
+  display: inline-flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  border: none;
+  background: transparent;
+}
+
+.attachment-remove-badge {
+  width: 20px;
+  height: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-pill);
+  color: #fff;
+  background: rgba(0, 0, 0, 0.62);
 }
 
 .composer-box {
   display: flex;
   align-items: flex-end;
   gap: var(--space-2);
-  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-1);
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   box-shadow: var(--shadow-soft);
+}
+
+.attach-button {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: transparent;
+  color: var(--text-3);
+}
+
+.attach-button[disabled] {
+  opacity: 0.45;
 }
 
 .composer-input {

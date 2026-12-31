@@ -1,6 +1,101 @@
 # CHANGELOG — lvyou
 
-> 记录实现里程碑与文档变更；日期为 Asia/Shanghai（2026-12-30 / 2026-12-31）。
+> 记录实现里程碑与文档变更；日期为 Asia/Shanghai（2026-12-30 / 2026-12-31 / 2027-01-01）。
+
+## 2027-01-01（续）— 0.3.0：本地投喂闭环、AppBar/版本/相机修复与 areaFoods 修复
+
+### Added / Changed
+
+- **App 本地投喂闭环**：新增 `feed_xhs_note` 工具；`LocalGraphFeedService` 读小红书正文与逐图（App 端下载 CDN 图片并压缩为 data URL）、调用视觉模型按图库契约抽取、带校验错误自动修复一轮、本地校验/按 noteId 去重、写入 `lvyou.graph.local-articles.v1` 并重建内存搜索快照；助手展示“路线库已更新”卡片，探索/助手/收藏立即使用新路线。
+- **本地图库覆盖层**：`services/graph-local.ts` 移植 `tools/graph/ingest.mjs` 的领域校验和 `export-app.mjs` 的路线卡/美食/区域/共识合并逻辑；`tools/graph/export-app.mjs` 额外导出 `graph-index.json`（文章去重、实体、层级、claims），由 APK 打包、不入 Git。
+- **XHS 图片读取**：`local-agent/xhs/feed-images.ts` 校验小红书图片域名、升级 https、限制 12 张；App 端下载/压缩，单张失败跳过并返回图片警告，全部失败时退化为仅正文抽取（提示里明确）。
+- **基础图库修复**：`tools/graph/lib.mjs` 的 `areaFoods` 查询改为把直接位于区域内/子区域的 food 纳入；重导快照后区域站点的 foodsHere 有数据，探索页住宿区域 chips 出现（重庆：不限/解放碑/观音桥）。
+- **AppBar 安全区**：`AppBar.vue` 改用 `max(env(safe-area-inset-top), var(--status-bar-height))`；MuMu 上路线详情收藏按钮/助手顶栏不再与系统状态栏重叠。
+- **版本与相机**：我的页版本改为构建期从 `manifest.json` 读取（HBuilder 调试基座的 appVersion 返回基座版本 15.39，不能用）；助手图片入口 sourceType 扩展为相册+相机，设备上选择器已验证出现“拍摄/从相册选择/取消”。
+- 版本 `0.3.0`（versionCode 12）；APK 105,696,117 B（2027-01-01 02:48，compiler 5.39）。
+
+### Verified
+
+- `vue-tsc --noEmit` 通过；App **13 个测试文件、64 个测试**通过（新增 `graph-local.test.ts` 5 例、`local-agent-feed.test.ts` 7 例）。
+- `build:app`、`build:h5` 通过；MuMu 清数据安装 0.3.0 后“我的”页版本显示 0.3.0、模型未配置/小红书未登录；探索页住宿区域 chips 正常。
+- 0.2.7 MuMu：探索/路线详情/助手顶栏不压状态栏；0.2.6/0.2.7 MuMu：路线/美食/收藏夹紧凑按钮，收藏强杀重开保留；0.2.9 MuMu：图片选择器含拍摄/相册。
+
+### Not verified / 已知缺口
+
+- **真实模型、真实已登录小红书的投喂闭环尚未在真机实测**：本次重点是代码与离线测试闭环；云端视觉模型抽取、小红书真实登录态搜索/读笔记/图片 CDN 下载、投喂后强杀重开恢复需用户小米 15 验证。
+- 本地草稿/图片仍存 `uni` 存储（data URL 会增长）；API Key 仍是应用私有存储明文；小红书登录状态只检查 Cookie 存在性；不绕过风控、不保证每条笔记抽取都合格。
+- 系统 `geo:` 地图选择器、H5 图片上传与视觉模型请求仍未在真机/真实服务验证；记事本/天气未加入（不是当前闭环必需项）。
+- APK、`data/graph/`、快照与索引不入 Git；本轮改动随后提交并 push（以 Git 历史为准）。
+
+## 2027-01-01 — T34 二期：图片上传、本地小红书登录/纯 JS 签名、美食热度、原文与收藏夹、系统导航、无模型直说与 0.2.6
+
+### Added / Changed
+
+- **修复 App 运行时缺 AbortController**：新增 `local-agent/abort.ts`，运行时/LLM/工具改用本地信号；`main.ts` 仅在缺失时补全局。MuMu 已实测。
+- **修复 SDK 版本弹窗**：`@dcloudio/*` 编译器由 5.41 alpha 固定到 5.39 稳定版（`3.0.0-5030920261208003`），与 HBuilder base 5.39 对齐；构建输出 `编译器版本：5.39`。HBuilder 调试基座会缓存 `www`，`install -r` 不刷新，必须卸载或清应用数据（会清本机模型 Key、会话、小红书登录态）；正式发布需独立/正式打包。
+- **无模型行为**：助手不再按问候/路线/小红书链接/图片做兜底，也不再自动规划；只回复“尚未配置模型，请先在模型设置中配置模型。”，不写工具结果、不画路线；我的页显示“模型未配置”。`planLocalRoutes` 仅用于探索页与有模型时的 `search_routes` 工具。
+- **图片上传**：助手输入区支持相册选图、缩略图、移除/预览；App 端 `uni.compressImage` + `plus.io` 转 data URL，H5 canvas 重采样；最多 4 张、单张 data URL ≤ 3,000,000 字符；图片随会话保存，并在 OpenAI-compatible 请求中作为多模态 `content` 数组发送；`continue`/`retry` 重放带图。
+- **本地小红书**：我的页恢复“小红书”卡片与本地登录/退出；登录页用本地搜索校验；Cookie 只留 App 的 WebView CookieManager，不上传网关。新增纯 JS 签名（vendored `xhshow-js` 1.0.0，MIT；`crypto-js` + `buffer` + `runtime-globals` 修补 App 不可用的 `crypto.getRandomValues`）、本地 `search_xhs` / `read_xhs_note` 工具（上游固定 `page_size=20`）、LOGIN_REQUIRED/RISK_CONTROL 错误映射。旧混淆签名包不再进入 App；见 `apps/mobile/src/local-agent/xhs/NOTICE.md`。
+- **探索页美食**：新增“路线 / 美食”切换；`foodsForCity` 聚合去重图库美食（当前重庆 13 个），卡片展示菜名/分店、区域、推荐语、来源，点击进入来源路线详情；路线模式保持原行为。
+- **美食热度**：卡片/路线详情/助手路线卡显示“热度 N”，= 该美食被多少条路线提到（同路线去重），不是小红书点赞数。当前重庆最高 6。
+- **原文跳转**：`tools/graph/export-app.mjs` 新增导出 `articleUrl`（来自图库文章 `url`）；App 重新导出快照并同步 static 副本。路线卡、美食卡、收藏夹、路线详情与助手路线卡提供“原文”/可点击来源；`guide-a/b/c` 等截图来源无 URL 时自动隐藏。MuMu 已验证 Chrome 打开小红书原页。
+- **路线收藏与收藏夹页**：`services/favorites.ts` 本地持久化路线 ID（`lvyou.favorites.routes.v1`，最多 200、去重）；探索页热门/日卡、路线详情 AppBar、助手路线卡可收藏/取消；新增 `pages/favorites/index.vue`，从我的页“收藏夹”进入，支持导航、原文、取消收藏。
+- **通用导航**：`services/navigation.ts` 在 Android 用 `geo:0,0?q=地点+城市`，由系统让用户选择高德/百度/系统地图等已安装应用（不硬编码厂商）；H5 才用高德网页兜底。路线级导航已按用户反馈移除；路线卡只保留收藏/原文；导航只保留在美食卡和路线详情里的具体站点/美食。当前图库无 POI 坐标，所以打开的是地图地点搜索/确认页，不是带坐标的逐向导航。
+- 版本 `0.2.6`（versionCode 8）。
+
+### Verified
+
+- `vue-tsc --noEmit` 通过；App 11 个测试文件 52 个测试通过（新增本地 XHS/签名、图片消息、运行时无模型提示、美食聚合/热度、收藏、原文链接与导航 URI 测试）。
+- `build:app`、`build:h5` 通过；根目录 `lvyou-debug-signed-local.apk`（105,677,137 B，2027-01-01 02:16，compiler 5.39）。
+- 0.2.6 将路线卡/美食卡/收藏夹/助手路线卡的操作按钮改为靠右的紧凑胶囊（36px 高，不再占满整行）。
+- MuMu 实测：0.2.0 清数据后 SDK 弹窗消失、AbortController 修复、我的页小红书入口/登录页；0.2.1 无模型只提示配置模型且我的页显示“模型未配置”；0.2.4 探索页美食/热度、路线收藏与收藏夹页、原文打开 Chrome 小红书页，以及美食卡/路线详情导航；0.2.5 已验证路线卡仅收藏/原文（无路线级导航）。0.2.6 已构建，紧凑按钮尚未做设备走查。
+
+### Not verified / 已知缺口
+
+- 未做真实模型 Key 调用；未做真实视觉模型的图片请求与真机图片选择/压缩/预览/重开会话；图片 data URL 存会话会持续占本地存储，未做清理/独立文件方案。
+- 未用真实已登录小红书账号实测 `search_xhs` / `read_xhs_note`；纯 JS 签名版本（4.2.6 / mns0301）能否被线上完全接受待验证；`getStatus` 只判断 Cookie 存在性，不校验服务端有效性；短链不支持。
+- 小米 15 上 0.2.6 的视觉/功能验收未做；H5 构建通过但 XHS 不支持、图片上传未走查；用户手机装 0.2.6 前必须卸载/清数据以刷新 HBuilder `www` 缓存。
+- 系统地图选择器未在真机验证（MuMu 无地图 App）；图库没有 POI 坐标，导航只能打开地点搜索/确认页；`guide-a/b/c` 截图来源没有原文 URL，按钮隐藏；收藏强杀重开持久化未做设备测试。
+- API Key 仍为应用私有存储明文，需 Android Keystore/安全存储；最终正式打包需解决 HBuilder 调试基座缓存。
+- 所有代码改动未提交、未推送；APK 未提交。下一步见 `docs/交接-2027-01-01-T34二期-图片上传与本地小红书登录.md`。
+
+## 2026-12-31（续 11）— T34 一期：本地模型配置、本地 Agent 与 DeepSeek 手机端式对话
+
+### Added
+
+- **本地 Agent 核心** `apps/mobile/src/local-agent/`：供应商预设、`uni` 本地键值存储、本地模型配置、技能注册、会话树/事件存储、`uni.request` OpenAI-compatible 客户端、确定性路线规划、5 个本地图库工具、6 步运行时与单例 facade。
+- **模型配置**：供应商/模型/Base URL/API Key/超时保存在设备本地（`lvyou.model-config.v1`），不写日志、不出现在返回值；`services/agent.ts` 改为本地 re-export，助手页不再调用 `/v1/agent/*`。
+- **本地工具**：`list_cities`、`search_routes`、`search_graph`、`get_route`、`load_skill`；路线规划复用 `graph-search`，支持城市、天数、住宿片区和偏好解析。一期不暴露小红书工具。
+- **会话与运行时**：meta/entries/events + 索引持久化，保留 id/parentId 会话树；停止/继续/重试/fork/重命名/删除；App 重启把未完成运行标记为 interrupted。事件每会话保留最近 500 条。
+- **助手页改版（参考 DeepSeek 手机端）**：左侧会话抽屉（今天/昨天/7 天内/30 天内/更早）、无标题极简顶栏、品牌 Logo 空态问候、助手消息去气泡、底部大圆角输入框、模型设置底部 Sheet；模型设置入口不再依赖开发者模式。未加入一期不可用的图片/附件入口。
+- **网关依赖清理**：助手页移除网关连接/令牌/健康检查/旧投喂轮询；探索页去掉网关快照同步；我的页改本地助手/本地模型状态并暂时隐藏小红书卡片。
+
+### Verified
+
+- `vue-tsc --noEmit` 通过；App 单测 7 文件 29 个通过（新增会话存储、模型配置、LLM 客户端、运行时、本地工具/规划 5 个文件）。
+- `build:h5`、`build:app` 通过；重新打包并签名根目录 `lvyou-debug-signed-local.apk`（105,645,287 B）。新调试签名与旧包不同，安装前需卸载旧版。
+- 本地无模型 fallback：路线请求运行确定性规划；小红书链接明确返回“本地版本还不能读取小红书链接”，不伪装成功。基础模式 `basic-*` 工具结果不进入模型 tool 上下文。
+
+### Not verified / 已知缺口
+
+- 未用真实 API Key 调用模型；未做小米 15 真机安装/视觉走查；API Key 仍为应用私有存储明文，尚未升级系统安全存储。
+- 二期小红书本地登录/搜索/读笔记/投喂/图库重建未做；`pages/xhs-login` 与 `guide-gateway.ts` 保留但助手/我的页已无入口。
+- 旧 T33 会话里的投喂任务卡仅静态显示；已移除网关轮询，二期需要本地队列重新接入。
+- 代码全部未提交、未推送；APK 未提交。
+
+## 2026-12-31（续 10）— T34 纯单机 App 决策与上下文交接
+
+### Changed / Added
+
+- 拉取远程分支 `wip/t33-app-agent-2026-12-31`（HEAD `a23285e`）；本机 `.git` 写入与 dist 构建需 `danger-full-access`，Git 访问需 `-c http.sslBackend=openssl`（hosts 将 GitHub 指到 127.0.0.1 的 ghx 代理）。
+- 重新构建并本地启动 `tools/xhs-guide` 网关（`dist` 原缺分支新增文件）；数据目录 `.tmp/xhs-guide-local`，端口 38765。
+- 从用户旧 APK `lvyou-debug-signed.apk.1` 恢复被 gitignore 的本地数据：`apps/mobile/src/data/graph-snapshot.json`、`apps/mobile/src/static/data/`、`data/graph/`（快照 2026-12-31T09:58:37Z，17 条路线）。
+- 产出热点联调版 APK `lvyou-debug-signed-hotspot.apk`（根目录未跟踪；内置 `http://10.129.213.133:38765`，新调试签名与旧包不同，安装前需卸载旧版）；仅用于真机联调，**不是目标形态**。
+- **用户拍板纯单机 App**：不依赖电脑/热点/隧道/服务器；把网关能力迁入 App，分两期（一期本地模型配置+Agent 运行时+图库工具/路线规划；二期小红书能力）。新增 `docs/ADR-0015-纯单机App与网关能力迁入.md` 与 `docs/交接-2026-12-31-T34-单机App迁移与上下文切回.md`；`AGENTS.md` v1.9、新增 T34、决策日志已记录。
+
+### Not done
+
+- 未修改任何功能代码；T34 一期尚未开工；未提交、未推送。Cloudflare Quick Tunnel 启动被用户拒绝，未使用；MuMu 未安装。
 
 ## 2026-12-31（续 9）— T33 App 内投喂/历史恢复闭环、品牌 Logo 与内置图库数据
 

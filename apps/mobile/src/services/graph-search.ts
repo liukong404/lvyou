@@ -5,6 +5,23 @@
  */
 import { shallowRef } from 'vue';
 import rawSnapshot from '../data/graph-snapshot.json';
+import rawIndex from '../data/graph-index.json';
+import {
+  buildMergedSnapshot,
+  collectGraphContext,
+  loadLocalGraphState,
+  saveLocalGraphState,
+  validateLocalGraphDraft,
+} from './graph-local';
+import type {
+  GraphBaseIndex,
+  LocalArticleRecord,
+  LocalGraphCommitResult,
+  LocalGraphContext,
+  LocalGraphDraft,
+  LocalGraphLookup,
+  LocalGraphState,
+} from './graph-local';
 
 export interface GraphTransit {
   mode: string;
@@ -52,6 +69,7 @@ export interface GraphRoute {
   city: string;
   articleId: string | null;
   articleTitle: string | null;
+  articleUrl: string | null;
   note: string | null;
   unresolvedStops: unknown[] | null;
   stops: GraphStop[];
@@ -100,7 +118,23 @@ export interface GraphSearchResult {
   keyword: string;
 }
 
-const graphSnapshotState = shallowRef<GraphSnapshot>(rawSnapshot as unknown as GraphSnapshot);
+export interface GraphCityFood {
+  food: GraphFood;
+  articleId: string | null;
+  articleTitle: string | null;
+  articleUrl: string | null;
+  routeId: string;
+  routeName: string;
+  /** 美食热度：被多少条路线提到（同一路线只计一次）。 */
+  mentions: number;
+}
+
+const baseGraphSnapshot = rawSnapshot as unknown as GraphSnapshot;
+const baseGraphIndex = rawIndex as unknown as GraphBaseIndex;
+let localGraphState: LocalGraphState = loadLocalGraphState();
+const graphSnapshotState = shallowRef<GraphSnapshot>(
+  buildMergedSnapshot(baseGraphSnapshot, baseGraphIndex, localGraphState.articles),
+);
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -190,6 +224,7 @@ function normalizeRoute(value: unknown): GraphRoute | null {
     city: value.city,
     articleId: stringOrNull(value.articleId),
     articleTitle: stringOrNull(value.articleTitle),
+    articleUrl: stringOrNull(value.articleUrl),
     note: stringOrNull(value.note),
     unresolvedStops: Array.isArray(value.unresolvedStops) ? value.unresolvedStops : null,
     stops: stops as GraphStop[],
@@ -471,6 +506,53 @@ export function foodsForDay(route: GraphRoute, preferences: string[]): GraphFood
     .slice(0, 3);
 }
 
+/** 按城市聚合美食节点：去重、保留来源路线，并按推荐优先级排序。 */
+export function foodsForCity(city: string, keyword = ''): GraphCityFood[] {
+  const words = keyword.trim().split(/\s+/).filter(Boolean);
+  const byId = new Map<string, GraphCityFood>();
+  for (const route of popularRoutes(city)) {
+    const seenInRoute = new Set<string>();
+    for (const food of route.foods) {
+      const key = food.id || `${food.name}|${food.branch ?? ''}`;
+      if (seenInRoute.has(key)) continue;
+      seenInRoute.add(key);
+      const existing = byId.get(key);
+      if (existing) {
+        existing.mentions += 1;
+        continue;
+      }
+      byId.set(key, {
+        food,
+        articleId: route.articleId,
+        articleTitle: route.articleTitle,
+        articleUrl: route.articleUrl,
+        routeId: route.id,
+        routeName: route.name,
+        mentions: 1,
+      });
+    }
+  }
+  return [...byId.values()]
+    .filter((item) => {
+      if (words.length === 0) return true;
+      const hay = [
+        item.food.name,
+        item.food.branch ?? '',
+        ...item.food.kinds,
+        ...item.food.areas,
+        item.food.recNote ?? '',
+        item.articleTitle ?? '',
+      ].join(' ');
+      return words.every((word) => hay.includes(word));
+    })
+    .sort(
+      (a, b) =>
+        (a.food.priority ?? 9) - (b.food.priority ?? 9) ||
+        b.mentions - a.mentions ||
+        a.food.name.localeCompare(b.food.name, 'zh-Hans-CN'),
+    );
+}
+
 export function searchGraphRoutes(input: GraphSearchInput): GraphSearchResult {
   const keyword = input.keyword.trim();
   const cityRoutes = routesForCity(input.city);
@@ -505,5 +587,80 @@ export function searchGraphRoutes(input: GraphSearchInput): GraphSearchResult {
     candidateCount: matched.length,
     cityRouteCount: cityRoutes.length,
     keyword,
+  };
+}
+
+/** 当前图库（随包快照 + 本地投喂文章）的实体与来源索引，供投喂提示词和去重使用。 */
+export function getLocalGraphContext(): LocalGraphContext {
+  return collectGraphContext(baseGraphIndex, localGraphState.articles);
+}
+
+export function findExistingGraphArticle(noteId: string): LocalGraphLookup | null {
+  const clean = noteId.trim();
+  if (!clean) return null;
+  const base = baseGraphIndex.articles.find((article) => article.noteId === clean);
+  if (base) {
+    return {
+      articleId: base.id,
+      title: base.title,
+      routeCount: base.routeCount,
+      source: 'base',
+    };
+  }
+  for (const record of localGraphState.articles) {
+    if (record.draft.article.noteId === clean) {
+      return {
+        articleId: record.draft.article.id,
+        title: record.draft.article.title,
+        routeCount: record.draft.routes.length,
+        source: 'local',
+      };
+    }
+  }
+  return null;
+}
+
+/**
+ * 校验并落盘一份文章草稿，然后重建内存快照。先构建新快照、再写存储、最后切换内存，
+ * 任何一步失败都不会留下“写了一半”的本地图库。
+ */
+export function commitLocalGraphDraft(draft: LocalGraphDraft): LocalGraphCommitResult {
+  const noteId = typeof draft.article?.noteId === 'string' ? draft.article.noteId.trim() : '';
+  if (noteId) {
+    const existing = findExistingGraphArticle(noteId);
+    if (existing) {
+      return {
+        ok: true,
+        duplicate: true,
+        articleId: existing.articleId,
+        routeCount: existing.routeCount,
+        generatedAt: graphSnapshotState.value.generatedAt,
+        stats: graphSnapshotState.value.stats,
+      };
+    }
+  }
+  const normalized = validateLocalGraphDraft(draft, {
+    baseIndex: baseGraphIndex,
+    localArticles: localGraphState.articles,
+  });
+  const record: LocalArticleRecord = {
+    draft: normalized,
+    addedAt: new Date().toISOString(),
+  };
+  const nextState: LocalGraphState = {
+    version: 1,
+    articles: [...localGraphState.articles, record],
+  };
+  const nextSnapshot = buildMergedSnapshot(baseGraphSnapshot, baseGraphIndex, nextState.articles);
+  saveLocalGraphState(nextState);
+  localGraphState = nextState;
+  graphSnapshotState.value = nextSnapshot;
+  return {
+    ok: true,
+    duplicate: false,
+    articleId: normalized.article.id,
+    routeCount: normalized.routes.length,
+    generatedAt: nextSnapshot.generatedAt,
+    stats: nextSnapshot.stats,
   };
 }

@@ -32,6 +32,9 @@ function goBack(): void {
         <AppIcon name="chevron-left" :size="24" />
       </button>
     </view>
+    <view v-else-if="$slots.left" class="appbar-left">
+      <slot name="left" />
+    </view>
     <view class="appbar-title">
       <text class="title-text">{{ title }}</text>
       <text v-if="subtitle" class="subtitle-text">{{ subtitle }}</text>
@@ -44,8 +47,10 @@ function goBack(): void {
 
 <style scoped>
 .appbar {
-  min-height: calc(var(--appbar-height) + env(safe-area-inset-top));
-  padding-top: env(safe-area-inset-top);
+  /* Android App 的 WebView 不提供 env(safe-area-inset-top)；uni-app 会注入 --status-bar-height。 */
+  --appbar-safe-top: max(env(safe-area-inset-top, 0px), var(--status-bar-height, 0px));
+  min-height: calc(var(--appbar-height) + var(--appbar-safe-top));
+  padding-top: var(--appbar-safe-top);
   display: flex;
   align-items: center;
   gap: var(--space-2);

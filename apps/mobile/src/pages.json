@@ -29,6 +29,13 @@
       }
     },
     {
+      "path": "pages/favorites/index",
+      "style": {
+        "navigationBarTitleText": "收藏夹",
+        "navigationStyle": "custom"
+      }
+    },
+    {
       "path": "pages/xhs-login/index",
       "style": {
         "navigationBarTitleText": "登录小红书",

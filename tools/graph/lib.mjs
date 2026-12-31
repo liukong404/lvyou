@@ -192,8 +192,12 @@ export function areaFoods(db, query) {
        )
        SELECT n.*,
          (SELECT COUNT(DISTINCT x.article_id) FROM edges x WHERE x.type = 'RECOMMENDS' AND x.dst = n.id AND x.article_id <> '') AS rec_count
-       FROM nodes n JOIN sub ON n.id = sub.id
+       FROM nodes n
        WHERE n.type = 'food'
+         AND EXISTS (
+           SELECT 1 FROM edges e JOIN sub s ON e.dst = s.id
+           WHERE e.src = n.id AND e.type = 'IN_AREA'
+         )
        ORDER BY rec_count DESC, n.name`,
     )
     .all(area.id)

@@ -44,6 +44,12 @@ try {
       )
       .all(city);
     const consensusMap = new Map(consensusRows.map((r) => [r.id, r.c / totalArticles]));
+    const articleUrlById = new Map(
+      db
+        .prepare(`SELECT id, url FROM articles WHERE city = ?`)
+        .all(city)
+        .map((row) => [row.id, row.url ?? null]),
+    );
 
     const routeOut = routes.map((route) => {
       const foods = foodsForRoute(db, route);
@@ -72,6 +78,7 @@ try {
         city: route.city,
         articleId: route.articleId,
         articleTitle: route.articleTitle,
+        articleUrl: route.articleId ? articleUrlById.get(route.articleId) ?? null : null,
         note: route.note ?? null,
         unresolvedStops: route.unresolvedStops ?? null,
         stops,
@@ -120,8 +127,80 @@ try {
   const out = path.join(targetRoot, 'apps', 'mobile', 'src', 'data', 'graph-snapshot.json');
   fs.mkdirSync(path.dirname(out), { recursive: true });
   fs.writeFileSync(out, JSON.stringify(snapshot, null, 2));
+  const routeCountByArticle = new Map();
+  for (const list of Object.values(routesByCity)) {
+    for (const route of list) {
+      if (route.articleId) {
+        routeCountByArticle.set(route.articleId, (routeCountByArticle.get(route.articleId) ?? 0) + 1);
+      }
+    }
+  }
+  const safeParse = (text, fallback) => {
+    try {
+      return text ? JSON.parse(text) : fallback;
+    } catch {
+      return fallback;
+    }
+  };
+  const aliasesByNode = new Map();
+  for (const row of db.prepare(`SELECT alias, node_id FROM aliases ORDER BY node_id, alias`).all()) {
+    const list = aliasesByNode.get(row.node_id) ?? [];
+    list.push(row.alias);
+    aliasesByNode.set(row.node_id, list);
+  }
+  const articles = db
+    .prepare(`SELECT id, note_id, title, url, city FROM articles ORDER BY id`)
+    .all()
+    .map((row) => ({
+      id: row.id,
+      noteId: row.note_id ?? null,
+      title: row.title,
+      url: row.url ?? null,
+      city: row.city ?? null,
+      routeCount: routeCountByArticle.get(row.id) ?? 0,
+    }));
+  const entities = db
+    .prepare(
+      `SELECT id, type, name, city, district, kinds_json, props_json
+       FROM nodes WHERE type NOT IN ('route', 'article') ORDER BY type, id`,
+    )
+    .all()
+    .map((row) => {
+      const props = safeParse(row.props_json, {});
+      return {
+        id: row.id,
+        type: row.type,
+        name: row.name,
+        city: row.city ?? null,
+        district: row.district ?? null,
+        kinds: safeParse(row.kinds_json, []),
+        aliases: aliasesByNode.get(row.id) ?? [],
+        branch: props.branch ?? null,
+        role: props.role ?? null,
+        brand: props.brand ?? null,
+      };
+    });
+  const hierarchy = db
+    .prepare(`SELECT DISTINCT src, dst FROM edges WHERE type = 'IN_AREA' ORDER BY src, dst`)
+    .all()
+    .map((row) => ({ child: row.src, parent: row.dst }));
+  const claims = db
+    .prepare(`SELECT node_id AS ref, value FROM claims ORDER BY id`)
+    .all();
+  const index = {
+    generatedAt: snapshot.generatedAt,
+    articles,
+    entities,
+    hierarchy,
+    claims,
+  };
+  const indexPath = path.join(targetRoot, 'apps', 'mobile', 'src', 'data', 'graph-index.json');
+  fs.writeFileSync(indexPath, JSON.stringify(index, null, 2));
   const routeCount = Object.values(routesByCity).reduce((sum, list) => sum + list.length, 0);
   console.log(`App 图快照已导出：${path.relative(targetRoot, out)}`);
+  console.log(
+    `App 图库索引已导出：${path.relative(targetRoot, indexPath)}（文章 ${articles.length} / 实体 ${entities.length} / 层级 ${hierarchy.length} / claims ${claims.length}）`,
+  );
   console.log(`城市 ${cities.length} 个 / 路线 ${routeCount} 条 / 文章 ${totalStats.articles} 篇 / 节点 ${totalStats.nodes} 个 / 关系 ${totalStats.edges} 条`);
 } finally {
   db.close();
