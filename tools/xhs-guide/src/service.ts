@@ -126,20 +126,29 @@ export class GuideService {
     return this.deps.session.clear();
   }
 
-  async verifySession(): Promise<{ ok: true; session: SessionStatus }> {
-    await this.deps.client.verifySession();
+  async verifySession(cookieOverride?: string | null): Promise<{ ok: true; session: SessionStatus }> {
+    if (cookieOverride === undefined) await this.deps.client.verifySession();
+    else await this.deps.client.verifySession(cookieOverride);
     return { ok: true, session: this.sessionStatus() };
   }
 
-  async search(keyword: string, sort: XhsSort, page: number, pageSize: number): Promise<XhsSearchResult> {
-    return this.deps.client.search(keyword, sort, page, pageSize);
+  async search(
+    keyword: string,
+    sort: XhsSort,
+    page: number,
+    pageSize: number,
+    cookieOverride?: string | null,
+  ): Promise<XhsSearchResult> {
+    return cookieOverride === undefined
+      ? this.deps.client.search(keyword, sort, page, pageSize)
+      : this.deps.client.search(keyword, sort, page, pageSize, cookieOverride);
   }
 
   async resolveLink(input: string) {
     return resolveNoteUrl(input, { fetchImpl: this.fetchImpl, timeoutMs: this.deps.config.requestTimeoutMs });
   }
 
-  async getNote(ref: NoteRef): Promise<XhsNote> {
+  async getNote(ref: NoteRef, cookieOverride?: string | null): Promise<XhsNote> {
     if (ref.library) {
       const root = this.requireLibraryDir();
       const noteId = ref.noteId?.trim() ?? '';
@@ -147,10 +156,17 @@ export class GuideService {
       return readLibraryNote(root, ref.batchId, noteId);
     }
     const link = await this.resolveRef(ref);
-    const cookie = this.deps.session.getCookie();
+    const cookie = cookieOverride === undefined ? this.deps.session.getCookie() : cookieOverride;
     if (cookie && cookieHasSession(cookie)) {
       try {
-        return await this.deps.client.getNote(link.noteId, link.xsecToken, link.xsecSource || 'pc_search');
+        return cookieOverride === undefined
+          ? await this.deps.client.getNote(link.noteId, link.xsecToken, link.xsecSource || 'pc_search')
+          : await this.deps.client.getNote(
+              link.noteId,
+              link.xsecToken,
+              link.xsecSource || 'pc_search',
+              cookieOverride,
+            );
       } catch (error) {
         if (!isGuideError(error)) throw error;
         try {
@@ -173,11 +189,15 @@ export class GuideService {
     });
   }
 
-  async downloadNoteImages(ref: NoteRef, limit = 20): Promise<{ note: XhsNote; images: NoteImageFile[] }> {
+  async downloadNoteImages(
+    ref: NoteRef,
+    limit = 20,
+    cookieOverride?: string | null,
+  ): Promise<{ note: XhsNote; images: NoteImageFile[] }> {
     if (!Number.isInteger(limit) || limit < 1 || limit > 50) {
       throw new GuideError('BAD_REQUEST', 'limit 必须是 1-50 的整数');
     }
-    const note = await this.getNote(ref);
+    const note = await this.getNote(ref, cookieOverride);
     const images: NoteImageFile[] = [];
     const cache = new Map<string, string>();
     let lastError: unknown;

@@ -2,6 +2,53 @@
 
 > 记录实现里程碑与文档变更；日期为 Asia/Shanghai（2026-12-30 / 2026-12-31）。
 
+## 2026-12-31（续 9）— T33 App 内投喂/历史恢复闭环、品牌 Logo 与内置图库数据
+
+### Added
+
+- **品牌 Logo**：新增 `tools/brand/generate_logo.py`、`docs/brand/`（`logo-1024.png`、`logo-rounded-512.png`、`logo.svg`、`logo-wordmark.png`）与 App 静态资源 `apps/mobile/src/static/brand/`。设计为暖象牙底 + 松绿定位针 + 针内三节点路线折线 + 陶土红终点，对应“旅行搜索 + 攻略图数据库”。自用 APK 用 apktool 解码 HBuilderX 基底，替换 `res/drawable-*/icon.png` 与 `app_name=lvyou` 后重打包签名；模拟器桌面已确认新图标与名称。
+- **App 自用包内置图库数据**：`apps/mobile/src/static/data/graph/` 打入 `graph.db`（307,200 B）、`registry.json`、7 篇文章 JSON、`plans/demo-chongqing.json` 与一份 `graph-snapshot.json`；首次启动解包后设备可访问。**数据库与快照只随 APK 分发、不入 Git**：`.gitignore` 排除 `data/graph/`、`apps/mobile/src/static/data/`、`apps/mobile/src/data/graph-snapshot.json`。
+- **历史投喂任务卡恢复修复**：新增 `watchRestoredJobs()`；`openSession` 与 `openActiveSession` 均对 `messages.value` 响应式数组挂 job 轮询（修复对赋值前原始对象赋值不触发 Vue 更新的问题），`openActiveSession` 同时补齐旧会话任务恢复。
+
+### Verified（2026-12-31）
+
+- App 探索页：“热门路线”出现“下浩里—龙门浩老街”；关键词“红色”的路线方案包含“Day 2 红色景点路线”和“Day 3 下浩里—龙门浩老街”，来源均为刚投喂的《重庆旅游个人真实感受…》。
+- App 新会话投喂新链接（note `69e731b8…`《重庆一日游（打卡版）》，公开页解析）：任务 `7d1fdd7a…` 约 45 秒由 reading→extracting→storing→done，`routeCount=1`；图库快照 16→17 条路线（7 篇文章、124 节点、304 关系、129 说法）。
+- 强杀 App 重开并进入该历史会话：修复后任务卡显示“路线库已更新”；修复前会停在“读取正文与图片”。
+- App 类型检查通过、2 文件 8 单测通过、`build:app`/`build:h5` 通过；最终自用 APK `apps/mobile/dist/android/lvyou-debug-signed.apk`（100,289,912 B，18:16）已安装模拟器；桌面图标与 `lvyou` 名称已截图确认；设备解包目录可见 `static/data/graph/graph.db` 与 `graph-snapshot.json`。
+- 小红书已保存登录态复验返回 401（登录已过期）；新链接投喂走公开页兜底成功，真机使用搜索/助手前需要重新扫码登录。
+
+### Not verified / 下一步
+
+- 小米 15 真机安装与离线/性能/设计走查；正式账号、按用户会话/任务隔离、HTTPS 官方后端；取消/重试与更多真实链接质量；干净正式版（数据库不入库、数据包复现说明）。
+- 代码与文档已提交到新的远程分支（WIP）；`data/graph` 等数据库文件保持本地、未推送。
+
+## 2026-12-31（续 8）— 产品定位改为“旅行搜索引擎 + 图数据库核心”（ADR-0011）
+
+### Added
+
+- **定位归档**：新增 `docs/ADR-0011-旅行搜索引擎与图数据库核心.md`、`docs/交接-2026-12-31-旅行搜索引擎与图数据库.md`；更新 `AGENTS.md`（v1.6）、本文件、`docs/功能需求文档.md` 顶部定位说明。产品主入口从“AI 做攻略工作台”改为“搜索路线 / 路线卡”；图数据库成为核心资产，Trip Pack/足迹/旧工作台保留为次级能力。
+- **图库引擎（`tools/graph/`，全部未提交）**：`schema.sql`、`build.mjs`、`lib.mjs`、`query.mjs`、`planner.mjs`、`harness.mjs`、`mcp-server.mjs`、`export-app.mjs`。SQLite 属性图（nodes/edges/claims/evidence），JSON 事实源（`data/graph/registry.json` + `data/graph/articles/*.json`）。
+- **种子数据**：用户本轮发的 3 张攻略图（`guide-a/b/c`，用户截图来源，非小红书链接）抽取入库：3 篇文章、52 节点、139 关系、27 条说法；含 5 家点名门店与 4 样未标地点小吃；被遮挡站点未入库（记入 unresolvedStops）。
+- **规划 harness**：确定性评估器（偏好 40 / 共识 20 / 美食 15 / 节奏 10 / 住宿 5 − 重复 8）+ 单日路线替换迭代；`--llm` 可选（GRAPH_LLM_* 或 XHS_LLM_*）。
+- **MCP**：`tools/graph/mcp-server.mjs`（stdio）暴露 12 个图查询/规划工具；已冒烟 initialize / tools/list / tools/call（graph_stats、graph_area_foods、graph_plan）。
+- **App 端（未接线）**：`apps/mobile/src/services/graph-search.ts`、`apps/mobile/src/data/graph-snapshot.json`（1 城市 / 9 路线）、`apps/mobile/src/pages/explore/index.vue`、`apps/mobile/src/pages/route-detail/index.vue`。探索页为搜索主入口候选，路线卡展示站点/时间/换乘/看点/吃什么。
+
+### Verified（2026-12-31）
+
+- `node tools/graph/build.mjs`：3 篇文章、52 节点、139 关系、27 说法。
+- CLI 实测：`stats`、`area-foods 观音桥/解放碑/八一路好吃街`、`routes-of 三峡博物馆`、`around 解放碑`、`district-places 渝中区`、`route-foods route:guide-c:day3`。
+- `node tools/graph/harness.mjs --city 重庆 --prompt "3天，少走路，想吃火锅，住解放碑"`：初始 52.11 → 70.19 → 71.92 → 72.5，第 4 轮无改进停止；输出含路线卡与两条待决问题（火锅只覆盖 2/3 天；Day3 推荐店不在当天片区）。
+- `node tools/graph/export-app.mjs`：导出 App 快照成功（1 城市、9 路线、41,896 bytes）。
+
+### Not verified / 下一步
+
+- MCP 主路径已冒烟，错误分支与其余工具未逐一测；`--llm` 路径未配置模型未跑；CLI 的 `search/entity/routes/route` 子命令未逐一验证。
+- App：explore/route-detail 尚未在 `pages.json` 注册、未加 AppTabBar/首页、未 typecheck/H5/App 构建/真机走查。
+- 手机投喂链路（T31）未开始；当前“投喂攻略”按钮跳旧 guide-workbench。
+- 未处理任何真实小红书链接；种子来自用户截图。未 git commit。
+- 详见 `docs/交接-2026-12-31-旅行搜索引擎与图数据库.md`。
+
 ## 2026-12-31（续 7）— T28 本地素材库接入：勾选、手动收藏与下架
 
 ### Added

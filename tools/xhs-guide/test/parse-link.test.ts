@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   extractFirstUrl,
   extractInitialState,
+  fetchPublicNote,
   parseNoteIdOrUrl,
   parsePublicNoteHtml,
   resolveNoteUrl,
@@ -382,6 +383,56 @@ describe('parsePublicNoteHtml', () => {
     expect(catchGuideError(() => parsePublicNoteHtml('<html><body>nothing</body></html>', link)).code).toBe(
       'PARSE_FAILED',
     );
+  });
+});
+
+describe('fetchPublicNote', () => {
+  const link = {
+    noteId: NOTE_ID,
+    xsecToken: 'page-token',
+    xsecSource: 'app_share',
+    url: `${NOTE_URL}?xsec_token=page-token&xsec_source=app_share`,
+  };
+
+  it('桌面请求头只返回空壳时，用移动端精简请求头重试并读取 noteData', async () => {
+    const mobileState = {
+      noteData: {
+        data: {
+          noteData: {
+            noteId: NOTE_ID,
+            title: '移动端页面里的攻略',
+            desc: '解放碑到洪崖洞',
+            user: { userId: 'user-9', nickName: '页面作者' },
+            interactInfo: { likedCount: '12', collectedCount: '3', commentCount: '1', shareCount: '0' },
+            imageList: [{ url: 'https://sns-webpic-qc.xhscdn.com/mobile.jpg' }],
+          },
+        },
+      },
+    };
+    const mock = createFetchMock((_url, _init, callIndex) => {
+      if (callIndex === 0) return new Response('<html><body>login shell</body></html>', { status: 200 });
+      return new Response(`<script>window.__INITIAL_STATE__=${JSON.stringify(mobileState)}</script>`, {
+        status: 200,
+      });
+    });
+
+    const note = await fetchPublicNote(link, { fetchImpl: mock.fetchImpl });
+    expect(note.title).toBe('移动端页面里的攻略');
+    expect(note.author.name).toBe('页面作者');
+    expect(note.images).toEqual(['https://sns-webpic-qc.xhscdn.com/mobile.jpg']);
+    expect(mock.calls).toHaveLength(2);
+    const fallbackHeaders = mock.calls[1]!.init?.headers as Record<string, string>;
+    expect(fallbackHeaders['user-agent']).toContain('Android');
+    expect(fallbackHeaders.cookie).toBeUndefined();
+  });
+
+  it('配置了 Cookie 时解析失败不切换为匿名请求', async () => {
+    const mock = createFetchMock(() => new Response('<html><body>login shell</body></html>', { status: 200 }));
+    const error = await catchGuideErrorAsync(() =>
+      fetchPublicNote(link, { fetchImpl: mock.fetchImpl, cookie: 'a1=fake; web_session=fake' }),
+    );
+    expect(error.code).toBe('PARSE_FAILED');
+    expect(mock.calls).toHaveLength(1);
   });
 });
 

@@ -79,7 +79,7 @@ describe('XhsApiClient.search', () => {
     ['popular', 'popularity_descending'],
   ] as const)('sort=%s 映射为 filters.sort_type=%s，并带上签名头', async (sort, expectedTag) => {
     const { client, mock, signerCalls } = makeClient();
-    const result = await client.search('重庆 攻略', sort, 2, 10);
+    const result = await client.search('重庆 攻略', sort, 2, 20);
 
     expect(mock.calls).toHaveLength(1);
     const call = mock.calls[0]!;
@@ -89,7 +89,7 @@ describe('XhsApiClient.search', () => {
     const body = JSON.parse(String(call.init?.body)) as SearchRequestBody;
     expect(body.keyword).toBe('重庆 攻略');
     expect(body.page).toBe(2);
-    expect(body.page_size).toBe(10);
+    expect(body.page_size).toBe(20);
     expect(body.sort).toBe('general');
     expect(body.filters.filter((filter) => filter.type === 'sort_type')).toEqual([
       { tags: [expectedTag], type: 'sort_type' },
@@ -113,7 +113,7 @@ describe('XhsApiClient.search', () => {
       keyword: '重庆 攻略',
       sort,
       page: 2,
-      pageSize: 10,
+      pageSize: 20,
       hasMore: true,
     });
     expect(result.notes).toHaveLength(1);
@@ -129,6 +129,49 @@ describe('XhsApiClient.search', () => {
       `https://www.xiaohongshu.com/explore/${NOTE_ID}?xsec_token=tok-search&xsec_source=pc_search`,
     );
     expect(note.source).toBe('search');
+  });
+
+  it('上游固定取 20 条，按调用方 pageSize 切片并复用页缓存', async () => {
+    const items = Array.from({ length: 20 }, (_, index) => ({
+      id: (index + 1).toString(16).padStart(24, '0'),
+      model_type: 'note',
+      xsec_token: `tok-${index + 1}`,
+      xsec_source: 'pc_search',
+      note_card: {
+        display_title: `笔记 ${index + 1}`,
+        desc: '',
+        user: { user_id: 'user-1', nickname: '攻略作者' },
+        interact_info: { liked_count: '1' },
+        image_list: [],
+        tag_list: [],
+        time: 1_700_000_000_000,
+        type: 'normal',
+      },
+    }));
+    const mock = createFetchMock(() =>
+      jsonResponse({ success: true, code: 0, data: { has_more: true, items } }),
+    );
+    const client = new XhsApiClient({
+      getCookie: () => TEST_COOKIE,
+      signer: makeSignatureProvider([]),
+      fetchImpl: mock.fetchImpl,
+      minIntervalMs: 0,
+      cacheTtlMs: 60_000,
+      sleep: async () => {},
+    });
+
+    const first = await client.search('重庆', 'general', 1, 5);
+    expect(first.notes).toHaveLength(5);
+    expect(first.notes[0]?.noteId).toBe('000000000000000000000001');
+    const second = await client.search('重庆', 'general', 2, 5);
+    expect(second.notes).toHaveLength(5);
+    expect(second.notes[0]?.noteId).toBe('000000000000000000000006');
+    expect(second.page).toBe(2);
+    expect(second.pageSize).toBe(5);
+    expect(mock.calls).toHaveLength(1);
+    const body = JSON.parse(String(mock.calls[0]?.init?.body)) as SearchRequestBody;
+    expect(body.page).toBe(1);
+    expect(body.page_size).toBe(20);
   });
 
   it('相同参数（关键词裁剪后）命中缓存，不重复请求或签名', async () => {

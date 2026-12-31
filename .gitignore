@@ -18,6 +18,10 @@ coverage/
 !apps/mobile/.env.example
 *.log
 
+# local gateway model config (contains the user's own API key; never commit)
+tools/xhs-guide/config.json
+tools/xhs-guide/config.local.json
+
 # editors / OS
 .vscode/*
 !.vscode/extensions.json
@@ -36,3 +40,11 @@ TripStar-main/
 TREK-main/
 TripStar-main.zip
 TREK-main.zip
+
+# local graph database and app-bundled data copies (never push)
+data/graph/
+apps/mobile/src/static/data/
+apps/mobile/src/data/graph-snapshot.json
+
+# local package-manager cache
+.npm-cache/

@@ -1,6 +1,7 @@
 export type GuideErrorCode =
   | 'BAD_REQUEST'
   | 'UNAUTHENTICATED'
+  | 'CONFLICT'
   | 'RISK_CONTROL'
   | 'NETWORK'
   | 'UPSTREAM'
@@ -18,6 +19,7 @@ export type GuideErrorCode =
 const STATUS_BY_CODE: Record<GuideErrorCode, number> = {
   BAD_REQUEST: 400,
   UNAUTHENTICATED: 401,
+  CONFLICT: 409,
   RISK_CONTROL: 429,
   NETWORK: 502,
   UPSTREAM: 502,

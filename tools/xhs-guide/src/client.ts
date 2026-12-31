@@ -1,6 +1,6 @@
 import { randomBytes } from 'node:crypto';
 import { setTimeout as delay } from 'node:timers/promises';
-import { cookieHasSession, parseCookiePairs, requireSearchCookie } from './cookie.js';
+import { cookieFingerprint, cookieHasSession, parseCookiePairs, requireSearchCookie } from './cookie.js';
 import { GuideError, isGuideError } from './errors.js';
 import { MemoryCache, SerialRateLimiter } from './limiter.js';
 import { parseFeedItems, parseSearchItems } from './parse.js';
@@ -10,6 +10,12 @@ import type { XhsNote, XhsSearchResult, XhsSort } from './types.js';
 const XHS_BASE_URL = 'https://edith.xiaohongshu.com';
 const SEARCH_API = '/api/sns/web/v1/search/notes';
 const FEED_API = '/api/sns/web/v1/feed';
+/**
+ * 实测小红书搜索接口只返回 page_size=20 的结果：
+ * 传 1/3/6/8/10 都会成功返回但 items 为空。因此上游固定请求 20 条，
+ * 再在网关按调用方 page/pageSize 切片和缓存。
+ */
+const UPSTREAM_SEARCH_PAGE_SIZE = 20;
 const SORT_VALUE: Record<XhsSort, string> = {
   general: 'general',
   latest: 'time_descending',
@@ -39,10 +45,15 @@ interface ApiEnvelope {
   data?: Record<string, unknown>;
 }
 
+interface SearchPage {
+  notes: XhsNote[];
+  hasMore: boolean;
+}
+
 export class XhsApiClient {
   private readonly fetchImpl: typeof fetch;
   private readonly limiter: SerialRateLimiter;
-  private readonly searchCache: MemoryCache<XhsSearchResult>;
+  private readonly searchCache: MemoryCache<SearchPage>;
   private readonly noteCache: MemoryCache<XhsNote>;
   private readonly timeoutMs: number;
   private readonly baseUrl: string;
@@ -54,16 +65,27 @@ export class XhsApiClient {
     this.baseUrl = options.baseUrl ?? XHS_BASE_URL;
     this.sleep = options.sleep ?? ((ms) => delay(ms));
     this.limiter = new SerialRateLimiter(options.minIntervalMs ?? 1_200, options.now, this.sleep);
-    this.searchCache = new MemoryCache<XhsSearchResult>(options.cacheTtlMs ?? 180_000, options.now);
+    this.searchCache = new MemoryCache<SearchPage>(options.cacheTtlMs ?? 180_000, options.now);
     this.noteCache = new MemoryCache<XhsNote>(options.cacheTtlMs ?? 180_000, options.now);
   }
 
-  hasSession(): boolean {
-    const cookie = this.options.getCookie();
+  /** 未传 cookie 时使用网关默认会话；传入时按调用方用户的小红书会话访问。 */
+  private resolveCookie(cookieOverride?: string | null): string | null {
+    return cookieOverride === undefined ? this.options.getCookie() : cookieOverride;
+  }
+
+  hasSession(cookieOverride?: string | null): boolean {
+    const cookie = this.resolveCookie(cookieOverride);
     return Boolean(cookie && cookieHasSession(cookie));
   }
 
-  async search(keyword: string, sort: XhsSort = 'general', page = 1, pageSize = 20): Promise<XhsSearchResult> {
+  async search(
+    keyword: string,
+    sort: XhsSort = 'general',
+    page = 1,
+    pageSize = 20,
+    cookieOverride?: string | null,
+  ): Promise<XhsSearchResult> {
     const cleanKeyword = keyword.trim();
     if (!cleanKeyword) throw new GuideError('BAD_REQUEST', '搜索关键词不能为空');
     if (cleanKeyword.length > 80) throw new GuideError('LIMIT', '搜索关键词不能超过 80 个字符');
@@ -73,16 +95,46 @@ export class XhsApiClient {
     }
     if (!Object.hasOwn(SORT_VALUE, sort)) throw new GuideError('BAD_REQUEST', 'sort 只能是 general / latest / popular');
 
-    const cacheKey = `${sort}|${page}|${pageSize}|${cleanKeyword}`;
+    const cookie = this.resolveCookie(cookieOverride);
+    const start = (page - 1) * pageSize;
+    const end = start + pageSize;
+    const firstPage = Math.floor(start / UPSTREAM_SEARCH_PAGE_SIZE) + 1;
+    const lastPage = Math.floor((end - 1) / UPSTREAM_SEARCH_PAGE_SIZE) + 1;
+    const notes: XhsNote[] = [];
+    let hasMore = false;
+    for (let upstreamPage = firstPage; upstreamPage <= lastPage; upstreamPage += 1) {
+      const raw = await this.searchUpstreamPage(cleanKeyword, sort, upstreamPage, cookie, cookieOverride);
+      notes.push(...raw.notes);
+      if (upstreamPage === lastPage) hasMore = raw.hasMore;
+    }
+    const offset = start - (firstPage - 1) * UPSTREAM_SEARCH_PAGE_SIZE;
+    return {
+      keyword: cleanKeyword,
+      sort,
+      page,
+      pageSize,
+      hasMore,
+      notes: notes.slice(offset, offset + pageSize),
+    };
+  }
+
+  private async searchUpstreamPage(
+    keyword: string,
+    sort: XhsSort,
+    upstreamPage: number,
+    cookie: string | null,
+    cookieOverride?: string | null,
+  ): Promise<SearchPage> {
+    const cacheKey = `${cookieFingerprint(cookie ?? '')}|${sort}|${upstreamPage}|${keyword}`;
     const cached = this.searchCache.get(cacheKey);
     if (cached) return cached;
 
     const response = await this.apiPost(
       SEARCH_API,
       {
-        keyword: cleanKeyword,
-        page,
-        page_size: pageSize,
+        keyword,
+        page: upstreamPage,
+        page_size: UPSTREAM_SEARCH_PAGE_SIZE,
         search_id: randomHex(21),
         sort: 'general',
         note_type: 0,
@@ -98,23 +150,26 @@ export class XhsApiClient {
         image_formats: ['jpg', 'webp', 'avif'],
       },
       true,
+      cookieOverride,
     );
     const data = response.data ?? {};
-    const result: XhsSearchResult = {
-      keyword: cleanKeyword,
-      sort,
-      page,
-      pageSize,
+    const page: SearchPage = {
       hasMore: Boolean(data.has_more ?? data.hasMore),
       notes: parseSearchItems(data.items),
     };
-    this.searchCache.set(cacheKey, result);
-    return result;
+    this.searchCache.set(cacheKey, page);
+    return page;
   }
 
-  async getNote(noteId: string, xsecToken = '', xsecSource = 'pc_search'): Promise<XhsNote> {
+  async getNote(
+    noteId: string,
+    xsecToken = '',
+    xsecSource = 'pc_search',
+    cookieOverride?: string | null,
+  ): Promise<XhsNote> {
     if (!/^[0-9a-fA-F]{24}$/.test(noteId)) throw new GuideError('BAD_REQUEST', '小红书笔记 ID 格式不正确');
-    const cacheKey = `${noteId}|${xsecToken}|${xsecSource}`;
+    const cookie = this.resolveCookie(cookieOverride);
+    const cacheKey = `${cookieFingerprint(cookie ?? '')}|${noteId}|${xsecToken}|${xsecSource}`;
     const cached = this.noteCache.get(cacheKey);
     if (cached) return cached;
     const response = await this.apiPost(
@@ -127,6 +182,7 @@ export class XhsApiClient {
         xsec_token: xsecToken,
       },
       true,
+      cookieOverride,
     );
     const note = parseFeedItems(response.data?.items, { noteId, xsecToken, xsecSource });
     if (!note) throw new GuideError('NOT_FOUND', '小红书没有返回这篇笔记，可能已删除或需要重新登录');
@@ -135,14 +191,14 @@ export class XhsApiClient {
   }
 
   /** 用一次最小搜索确认 Cookie 是否仍然有效；不返回任何 Cookie 内容。 */
-  async verifySession(): Promise<{ ok: true }> {
-    await this.search('旅行', 'general', 1, 1);
+  async verifySession(cookieOverride?: string | null): Promise<{ ok: true }> {
+    await this.search('旅行', 'general', 1, 1, cookieOverride);
     return { ok: true };
   }
 
   /** 无需登录的公开页面兜底；有登录态时页面请求也会带上 Cookie。 */
-  async publicPage(noteId: string): Promise<XhsNote | null> {
-    const cookie = this.options.getCookie();
+  async publicPage(noteId: string, cookieOverride?: string | null): Promise<XhsNote | null> {
+    const cookie = this.resolveCookie(cookieOverride);
     const { fetchPublicNote } = await import('./link.js');
     return fetchPublicNote(
       {
@@ -155,8 +211,14 @@ export class XhsApiClient {
     );
   }
 
-  private async apiPost(api: string, data: Record<string, unknown>, requireLogin: boolean): Promise<ApiEnvelope> {
-    const cookie = requireLogin ? requireSearchCookie(this.options.getCookie()) : this.options.getCookie();
+  private async apiPost(
+    api: string,
+    data: Record<string, unknown>,
+    requireLogin: boolean,
+    cookieOverride?: string | null,
+  ): Promise<ApiEnvelope> {
+    const resolved = this.resolveCookie(cookieOverride);
+    const cookie = requireLogin ? requireSearchCookie(resolved) : resolved;
     if (!cookie) throw new GuideError('UNAUTHENTICATED', '需要先配置小红书登录态');
     let lastNetworkError: unknown;
     for (let attempt = 0; attempt < 2; attempt += 1) {

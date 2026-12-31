@@ -2,7 +2,32 @@ import type { TripPack, ValidationIssue } from '@lvyou/core';
 
 /** 本机只保存攻略服务地址与访问令牌；Cookie 永远不写入本地存储。 */
 export const GUIDE_CONFIG_STORAGE_KEY = 'lvyou.guide.gateway.v1';
-export const DEFAULT_GUIDE_ENDPOINT = 'http://127.0.0.1:38765';
+export const USER_ID_STORAGE_KEY = 'lvyou.user.id.v1';
+const USER_ID_PATTERN = /^[A-Za-z0-9_-]{8,64}$/;
+
+let fallbackUserId = '';
+
+/**
+ * 安装级用户标识：只用于网关按用户隔离小红书登录态与数据，
+ * 不包含任何手机硬件信息，也不是小红书账号或密钥。
+ */
+export function getOrCreateUserId(): string {
+  try {
+    const stored = uni.getStorageSync(USER_ID_STORAGE_KEY) as unknown;
+    if (typeof stored === 'string' && USER_ID_PATTERN.test(stored)) return stored;
+  } catch (error) {
+    console.warn('[lvyou] 读取用户标识失败', error);
+  }
+  if (!fallbackUserId) {
+    fallbackUserId = `u${Date.now().toString(36)}${Math.random().toString(36).slice(2, 12)}`;
+  }
+  try {
+    uni.setStorageSync(USER_ID_STORAGE_KEY, fallbackUserId);
+  } catch (error) {
+    console.warn('[lvyou] 保存用户标识失败', error);
+  }
+  return fallbackUserId;
+}
 
 export const GUIDE_REQUEST_TIMEOUTS = {
   health: 8_000,
@@ -12,6 +37,9 @@ export const GUIDE_REQUEST_TIMEOUTS = {
   build: 240_000,
   library: 25_000,
   asset: 30_000,
+  graphChat: 90_000,
+  graphJob: 15_000,
+  graphSnapshot: 30_000,
 } as const;
 
 export type GuideSort = 'general' | 'latest' | 'popular';
@@ -36,7 +64,10 @@ export interface GuideHealth {
   session: GuideSession;
   llmConfigured: boolean;
   llmModel: string | null;
+  llmProvider: string | null;
   amapConfigured: boolean;
+  graphConfigured: boolean;
+  graphReady: boolean;
 }
 
 export interface GuideAuthor {
@@ -255,15 +286,20 @@ export function normalizeGuideEndpoint(input: string): string {
   let value = input.trim();
   if (!value) return '';
   if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(value)) value = `http://${value}`;
-  try {
-    const url = new URL(value);
-    if (url.protocol !== 'http:' && url.protocol !== 'https:') return '';
-    url.hash = '';
-    url.search = '';
-    return url.toString().replace(/\/+$/, '');
-  } catch {
-    return '';
+  // 不用 `new URL()`：uni-app App 端的 service 层跑在独立 JS 引擎里，旧版基座没有
+  // 浏览器全局 URL，构造器会直接抛错并被误判成“地址无效”。这里按 URL 语法手工解析。
+  const match = /^(https?):\/\/([^/?#\s]+)([^?#\s]*)/i.exec(value);
+  if (!match) return '';
+  const scheme = (match[1] ?? '').toLowerCase();
+  const authority = match[2] ?? '';
+  if (!/^(?:\[[0-9a-fA-F:.]+\]|[A-Za-z0-9._-]+)(?::\d{1,5})?$/.test(authority)) return '';
+  const portMatch = /:(\d{1,5})$/.exec(authority);
+  if (portMatch) {
+    const port = Number(portMatch[1]);
+    if (!Number.isInteger(port) || port < 1 || port > 65535) return '';
   }
+  const pathPart = (match[3] ?? '').replace(/\/+$/, '');
+  return `${scheme}://${authority}${pathPart}`;
 }
 
 /** 把网关返回的封面/素材相对地址解析为可请求地址；绝对地址原样保留。 */
@@ -274,21 +310,35 @@ export function resolveGuideResourceUrl(endpoint: string, resource: string): str
   const base = normalizeGuideEndpoint(endpoint);
   if (!base) return value;
   if (value.startsWith('//')) {
-    try {
-      return new URL(value, base).toString();
-    } catch {
-      return value;
-    }
+    const scheme = base.slice(0, base.indexOf(':'));
+    return `${scheme}:${value}`;
   }
-  try {
-    return new URL(value, `${base}/`).toString();
-  } catch {
-    return value;
-  }
+  const originStart = base.indexOf('://') + 3;
+  const pathStart = base.indexOf('/', originStart);
+  const origin = pathStart === -1 ? base : base.slice(0, pathStart);
+  if (value.startsWith('/')) return `${origin}${value}`;
+  if (value.startsWith('?')) return `${base}${value}`;
+  return `${base}/${value}`;
 }
 
+/**
+ * 普通用户不需要、也无法在界面里配置服务地址与访问凭证：发布版在构建时注入
+ * VITE_LVYOU_GATEWAY_ENDPOINT / VITE_LVYOU_GATEWAY_TOKEN，App 启动后自动连接。
+ * 未注入时默认指向本机联调网关（10.0.2.2 仅供 Android 模拟器访问宿主机）。
+ * 设备上保存的手动配置只在开发者模式下用于本地联调，优先级高于内置值。
+ */
+const BUILTIN_GUIDE_ENDPOINT = 'http://10.0.2.2:38765';
+const BUILTIN_DEV_TOKEN = 'walkthrough-token-2026';
+
+export const DEFAULT_GUIDE_ENDPOINT =
+  normalizeGuideEndpoint(String(import.meta.env.VITE_LVYOU_GATEWAY_ENDPOINT ?? '').trim()) ||
+  BUILTIN_GUIDE_ENDPOINT;
+
 export function defaultGuideConfig(): GuideGatewayConfig {
-  return { endpoint: DEFAULT_GUIDE_ENDPOINT, token: '' };
+  return {
+    endpoint: DEFAULT_GUIDE_ENDPOINT,
+    token: String(import.meta.env.VITE_LVYOU_GATEWAY_TOKEN ?? BUILTIN_DEV_TOKEN).trim(),
+  };
 }
 
 export function loadGuideConfig(): GuideGatewayConfig {
@@ -325,7 +375,7 @@ export function saveGuideConfig(input: GuideGatewayConfig): GuideGatewayConfig {
   if (!endpoint) {
     throw new GuideGatewayError(
       'INVALID_ENDPOINT',
-      '攻略服务地址无效。请填写类似 http://192.168.1.20:38765 的地址。',
+      '旅行服务地址无效，请更新 App 后重试。',
     );
   }
   const config: GuideGatewayConfig = { endpoint, token: input.token.trim() };
@@ -375,7 +425,7 @@ function toHttpError(status: number, parsed: unknown): GuideGatewayError {
   if (serverMessage) {
     message = status >= 500 ? `攻略服务暂时不可用：${serverMessage}` : serverMessage;
   } else if (status === 401 || status === 403) {
-    message = '访问令牌无效或缺失。请重新填写攻略服务启动输出中的访问令牌。';
+    message = '旅行服务鉴权失败，请稍后重试或更新 App。';
   } else if (status === 404) {
     message = '攻略服务没有这个接口（HTTP 404）。请确认服务地址正确，并将网关更新到支持该功能的版本。';
   } else if (status === 429) {
@@ -388,13 +438,13 @@ function toHttpError(status: number, parsed: unknown): GuideGatewayError {
   return new GuideGatewayError(code, message, { retryable, status });
 }
 
-interface GuideJsonRequest extends GuideRequestOptions {
+export interface GuideJsonRequest extends GuideRequestOptions {
   method?: 'GET' | 'POST' | 'DELETE';
   body?: unknown;
   timeoutMs: number;
 }
 
-async function requestGuideJson<T>(
+export async function requestGuideJson<T>(
   config: GuideGatewayConfig,
   path: string,
   options: GuideJsonRequest,
@@ -403,14 +453,81 @@ async function requestGuideJson<T>(
   if (!endpoint) {
     throw new GuideGatewayError(
       'INVALID_ENDPOINT',
-      '攻略服务地址无效。请填写类似 http://192.168.1.20:38765 的地址。',
+      '旅行服务地址无效，请更新 App 后重试。',
     );
   }
-  const fetchImpl = typeof fetch === 'function' ? fetch : null;
-  if (!fetchImpl) {
-    throw new GuideGatewayError('FETCH_UNAVAILABLE', '当前环境不支持网络请求，无法连接攻略服务。');
-  }
   const target = `${endpoint}${path.startsWith('/') ? path : `/${path}`}`;
+  const headers: Record<string, string> = {
+    Accept: 'application/json',
+    'X-Lvyou-User': getOrCreateUserId(),
+  };
+  const token = config.token.trim();
+  if (token) headers.Authorization = `Bearer ${token}`;
+  let body: string | undefined;
+  if (options.body !== undefined) {
+    headers['Content-Type'] = 'application/json';
+    body = JSON.stringify(options.body);
+  }
+  const timeoutError = () =>
+    new GuideGatewayError('TIMEOUT', '攻略服务响应超时，请稍后重试。', { retryable: true });
+  const fetchImpl =
+    typeof fetch === 'function' && typeof AbortController === 'function' ? fetch : null;
+
+  if (!fetchImpl) {
+    // App 端的 service 层没有浏览器 fetch / AbortController，改用 uni.request；
+    // H5 与桌面浏览器仍走下面的 fetch 分支。
+    if (typeof uni === 'undefined' || typeof uni.request !== 'function') {
+      throw new GuideGatewayError('FETCH_UNAVAILABLE', '当前环境不支持网络请求，无法连接攻略服务。');
+    }
+    let result: { statusCode: number; data: unknown };
+    try {
+      result = await new Promise<{ statusCode: number; data: unknown }>((resolve, reject) => {
+        uni.request({
+          url: target,
+          method: options.method ?? 'GET',
+          header: headers,
+          ...(body !== undefined ? { data: body } : {}),
+          timeout: options.timeoutMs,
+          success: (response) => resolve({ statusCode: response.statusCode, data: response.data }),
+          fail: (error) => reject(error),
+        });
+      });
+    } catch (error) {
+      const message = String((error as { errMsg?: unknown } | null)?.errMsg ?? '');
+      if (/timeout/i.test(message)) throw timeoutError();
+      throw new GuideGatewayError(
+        'NETWORK',
+        '无法连接旅行服务，请检查网络后重试。',
+        { retryable: true },
+      );
+    }
+    let parsed: unknown = null;
+    let jsonOk = false;
+    if (typeof result.data === 'string') {
+      if (result.data.trim().length > 0) {
+        try {
+          parsed = JSON.parse(result.data) as unknown;
+          jsonOk = true;
+        } catch {
+          jsonOk = false;
+        }
+      }
+    } else if (result.data !== undefined && result.data !== null) {
+      parsed = result.data;
+      jsonOk = true;
+    }
+    if (result.statusCode < 200 || result.statusCode >= 300) {
+      throw toHttpError(result.statusCode, parsed);
+    }
+    if (!jsonOk || !isRecord(parsed)) {
+      throw new GuideGatewayError(
+        'INVALID_RESPONSE',
+        '攻略服务返回的内容无法识别。请确认服务地址指向 lvyou 攻略服务，并检查网关版本是否匹配。',
+      );
+    }
+    return parsed as T;
+  }
+
   const controller = new AbortController();
   let timedOut = false;
   const timer = setTimeout(() => {
@@ -418,19 +535,7 @@ async function requestGuideJson<T>(
     controller.abort();
   }, options.timeoutMs);
 
-  const timeoutError = () =>
-    new GuideGatewayError('TIMEOUT', '攻略服务响应超时，请稍后重试。', { retryable: true });
-
   try {
-    const headers: Record<string, string> = { Accept: 'application/json' };
-    const token = config.token.trim();
-    if (token) headers.Authorization = `Bearer ${token}`;
-    let body: string | undefined;
-    if (options.body !== undefined) {
-      headers['Content-Type'] = 'application/json';
-      body = JSON.stringify(options.body);
-    }
-
     let response: Response;
     try {
       response = await fetchImpl(target, {
@@ -443,7 +548,7 @@ async function requestGuideJson<T>(
       if (timedOut || controller.signal.aborted) throw timeoutError();
       throw new GuideGatewayError(
         'NETWORK',
-        '无法连接攻略服务。请检查服务地址、手机网络，以及攻略服务是否已启动。',
+        '无法连接旅行服务，请检查网络后重试。',
         { retryable: true },
       );
     }
@@ -496,7 +601,10 @@ export async function getGuideHealth(
     session: parseSession(data.session),
     llmConfigured: data.llmConfigured === true,
     llmModel: typeof data.llmModel === 'string' && data.llmModel ? data.llmModel : null,
+    llmProvider: typeof data.llmProvider === 'string' && data.llmProvider ? data.llmProvider : null,
     amapConfigured: data.amapConfigured === true,
+    graphConfigured: data.graphConfigured === true,
+    graphReady: data.graphReady === true,
   };
 }
 
@@ -505,6 +613,44 @@ export async function getGuideSession(
   options: GuideRequestOptions = {},
 ): Promise<GuideSession> {
   const data = await requestGuideJson<unknown>(config, '/v1/session', {
+    timeoutMs: options.timeoutMs ?? GUIDE_REQUEST_TIMEOUTS.session,
+  });
+  return readSessionEnvelope(data);
+}
+
+/** 当前用户自己的小红书登录态（只返回是否登录，不回显 Cookie）。 */
+export async function getXhsSession(
+  config: GuideGatewayConfig,
+  options: GuideRequestOptions = {},
+): Promise<GuideSession> {
+  const data = await requestGuideJson<unknown>(config, '/v1/xhs/session', {
+    timeoutMs: options.timeoutMs ?? GUIDE_REQUEST_TIMEOUTS.session,
+  });
+  return readSessionEnvelope(data);
+}
+
+/** 把 Android WebView 中用户自己登录得到的小红书 Cookie 提交给网关加密保存。 */
+export async function saveXhsSessionCookie(
+  config: GuideGatewayConfig,
+  cookie: string,
+  options: GuideRequestOptions = {},
+): Promise<GuideSession> {
+  const text = cookie.trim();
+  if (!text) throw new GuideGatewayError('BAD_REQUEST', '没有读取到小红书登录态。');
+  const data = await requestGuideJson<unknown>(config, '/v1/xhs/session', {
+    method: 'POST',
+    body: { cookie: text, verify: true },
+    timeoutMs: options.timeoutMs ?? GUIDE_REQUEST_TIMEOUTS.session,
+  });
+  return readSessionEnvelope(data);
+}
+
+export async function clearXhsSession(
+  config: GuideGatewayConfig,
+  options: GuideRequestOptions = {},
+): Promise<GuideSession> {
+  const data = await requestGuideJson<unknown>(config, '/v1/xhs/session', {
+    method: 'DELETE',
     timeoutMs: options.timeoutMs ?? GUIDE_REQUEST_TIMEOUTS.session,
   });
   return readSessionEnvelope(data);

@@ -1,51 +1,30 @@
 {
   "pages": [
     {
-      "path": "pages/footprints/index",
+      "path": "pages/explore/index",
       "style": {
-        "navigationBarTitleText": "足迹",
+        "navigationBarTitleText": "探索",
         "navigationStyle": "custom"
       }
     },
     {
-      "path": "pages/trips/index",
+      "path": "pages/agent/index",
       "style": {
-        "navigationBarTitleText": "行程",
+        "navigationBarTitleText": "助手",
         "navigationStyle": "custom"
       }
     },
     {
-      "path": "pages/map/index",
+      "path": "pages/mine/index",
       "style": {
-        "navigationBarTitleText": "行程地图",
+        "navigationBarTitleText": "我的",
         "navigationStyle": "custom"
       }
     },
     {
-      "path": "pages/food/index",
+      "path": "pages/route-detail/index",
       "style": {
-        "navigationBarTitleText": "美食",
-        "navigationStyle": "custom"
-      }
-    },
-    {
-      "path": "pages/guide/index",
-      "style": {
-        "navigationBarTitleText": "指南",
-        "navigationStyle": "custom"
-      }
-    },
-    {
-      "path": "pages/city-detail/index",
-      "style": {
-        "navigationBarTitleText": "城市",
-        "navigationStyle": "custom"
-      }
-    },
-    {
-      "path": "pages/guide-workbench/index",
-      "style": {
-        "navigationBarTitleText": "做攻略",
+        "navigationBarTitleText": "路线",
         "navigationStyle": "custom"
       }
     },
@@ -53,14 +32,8 @@
       "path": "pages/xhs-login/index",
       "style": {
         "navigationBarTitleText": "登录小红书",
-        "navigationStyle": "default"
-      }
-    },
-    {
-      "path": "pages/settings/index",
-      "style": {
-        "navigationBarTitleText": "设置",
-        "navigationStyle": "custom"
+        "navigationBarBackgroundColor": "#F7F4EE",
+        "navigationBarTextStyle": "black"
       }
     }
   ],

@@ -1,7 +1,15 @@
 import { describe, expect, it } from 'vitest';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { configSummary, loadConfig } from '../src/config.js';
+
+function withConfig(content: string): { file: string; dir: string; cleanup: () => void } {
+  const dir = mkdtempSync(path.join(os.tmpdir(), 'lvyou-config-test-'));
+  const file = path.join(dir, 'config.json');
+  writeFileSync(file, content, 'utf8');
+  return { file, dir, cleanup: () => rmSync(dir, { recursive: true, force: true }) };
+}
 
 describe('loadConfig', () => {
   it('空环境变量时使用默认值', () => {
@@ -117,5 +125,100 @@ describe('loadConfig', () => {
 
   it('空白端口值回退默认值', () => {
     expect(loadConfig({ XHS_GUIDE_PORT: '   ' }).port).toBe(38_765);
+  });
+
+  it('从手动配置的本地 JSON 读取模型与图库路径，相对路径按配置文件目录解析', () => {
+    const fixture = withConfig(
+      JSON.stringify({
+        llm: {
+          baseUrl: 'https://llm.example.test/v1/',
+          apiKey: 'sk-local-config-test-only',
+          model: 'vision-test-model',
+          timeoutMs: 45_000,
+        },
+        graph: { repoRoot: '../lvyou-repo' },
+      }),
+    );
+    try {
+      const config = loadConfig({ XHS_GUIDE_CONFIG_FILE: fixture.file });
+      expect(config.llm).toEqual({
+        baseUrl: 'https://llm.example.test/v1',
+        apiKey: 'sk-local-config-test-only',
+        model: 'vision-test-model',
+        timeoutMs: 45_000,
+      });
+      expect(config.graphRepoRoot).toBe(path.resolve(fixture.dir, '../lvyou-repo'));
+      expect(config.configFile).toBe(fixture.file);
+    } finally {
+      fixture.cleanup();
+    }
+  });
+
+  it('环境变量优先于本地配置文件，但配置文件路径仍保留作内部状态', () => {
+    const fixture = withConfig(
+      JSON.stringify({
+        llm: { baseUrl: 'https://file.example.test/v1', apiKey: 'file-key-test-only', model: 'file-model' },
+      }),
+    );
+    try {
+      const config = loadConfig({
+        XHS_GUIDE_CONFIG_FILE: fixture.file,
+        XHS_LLM_MODEL: 'env-model',
+      });
+      expect(config.llm?.baseUrl).toBe('https://file.example.test/v1');
+      expect(config.llm?.apiKey).toBe('file-key-test-only');
+      expect(config.llm?.model).toBe('env-model');
+    } finally {
+      fixture.cleanup();
+    }
+  });
+
+  it('本地配置不完整时不启用模型，而不是带半套配置启动', () => {
+    const fixture = withConfig(
+      JSON.stringify({ llm: { baseUrl: 'https://llm.example.test/v1', model: 'vision-test-model' } }),
+    );
+    try {
+      expect(loadConfig({ XHS_GUIDE_CONFIG_FILE: fixture.file }).llm).toBeNull();
+    } finally {
+      fixture.cleanup();
+    }
+  });
+
+  it('本地配置损坏时报路径错误，不回显文件内容', () => {
+    const fixture = withConfig('{"llm":{"apiKey":"leak-me-if-you-dare"');
+    try {
+      expect(() => loadConfig({ XHS_GUIDE_CONFIG_FILE: fixture.file })).toThrow(
+        /模型配置文件无法解析/,
+      );
+      try {
+        loadConfig({ XHS_GUIDE_CONFIG_FILE: fixture.file });
+      } catch (error) {
+        expect(error instanceof Error ? error.message : String(error)).not.toContain('leak-me-if-you-dare');
+      }
+    } finally {
+      fixture.cleanup();
+    }
+  });
+
+  it('配置摘要与健康检查素材不暴露本地模型 Key 或 Base URL', () => {
+    const fixture = withConfig(
+      JSON.stringify({
+        llm: {
+          baseUrl: 'https://private-llm.example.test/v1',
+          apiKey: 'sk-local-config-test-only',
+          model: 'vision-test-model',
+        },
+      }),
+    );
+    try {
+      const summary = configSummary(loadConfig({ XHS_GUIDE_CONFIG_FILE: fixture.file }));
+      const serialized = JSON.stringify(summary);
+      expect(serialized).not.toContain('sk-local-config-test-only');
+      expect(serialized).not.toContain('private-llm.example.test');
+      expect(summary).toMatchObject({ llmConfigured: true, llmModel: 'vision-test-model' });
+      expect(Object.keys(summary)).not.toContain('llm');
+    } finally {
+      fixture.cleanup();
+    }
   });
 });

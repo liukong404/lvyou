@@ -2,6 +2,8 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { createRuntime } from './runtime.js';
 import { createGatewayServer } from './server.js';
+import { createGraphAgentRuntime } from './graph-runtime.js';
+import { ModelConfigService } from './model-config.js';
 import { isGuideError } from './errors.js';
 import type { NoteRef, XhsSort } from './types.js';
 
@@ -145,11 +147,27 @@ export async function runCli(argv: readonly string[], io: CliIo): Promise<number
     const { service } = runtime;
     switch (command) {
       case 'serve': {
+        const graph = await createGraphAgentRuntime({
+          config: runtime.config,
+          service,
+          llm: runtime.llmRuntime,
+          cookieFor: runtime.cookieFor,
+        });
+        const modelConfig = new ModelConfigService({
+          config: runtime.config,
+          llmRuntime: runtime.llmRuntime,
+          fetchImpl: runtime.fetchImpl,
+        });
         server = createGatewayServer({
           service,
           config: runtime.config,
           token: runtime.token,
           version: await readVersion(),
+          graphFeed: graph.feed,
+          graphChat: graph.chat,
+          agent: graph.agent,
+          modelConfig,
+          userSessions: runtime.userSessions,
         });
         await new Promise<void>((resolve, reject) => {
           server!.once('error', reject);
@@ -158,7 +176,7 @@ export async function runCli(argv: readonly string[], io: CliIo): Promise<number
         io.stdout(`攻略网关已启动：http://${runtime.config.host}:${runtime.config.port}\n`);
         io.stdout(`Token：${runtime.token}\n`);
         io.stdout(`数据目录：${runtime.config.dataDir}\n`);
-        io.stdout('在 App 的“做攻略”中填写该地址与 Token。Cookie 未配置时仅链接解析与素材草稿可用。\n');
+        io.stdout('App 内置服务地址后无需用户填写；开发者模式下可在助手连接设置里配置地址、Token 与模型。\n');
         await waitForShutdown();
         await new Promise<void>((resolve) => server!.close(() => resolve()));
         return 0;

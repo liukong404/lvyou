@@ -18,9 +18,9 @@ const emit = defineEmits<{ (event: 'back'): void }>();
 function goBack(): void {
   emit('back');
   if (getCurrentPages().length > 1) {
-    uni.navigateBack({ fail: () => uni.reLaunch({ url: '/pages/footprints/index' }) });
+    uni.navigateBack({ fail: () => uni.reLaunch({ url: '/pages/explore/index' }) });
   } else {
-    uni.reLaunch({ url: '/pages/footprints/index' });
+    uni.reLaunch({ url: '/pages/explore/index' });
   }
 }
 </script>

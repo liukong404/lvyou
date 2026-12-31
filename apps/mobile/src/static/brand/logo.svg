@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="lvyou">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FDF8EF"/>
+      <stop offset="1" stop-color="#F2E7D4"/>
+    </linearGradient>
+    <linearGradient id="pin" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2C6758"/>
+      <stop offset="1" stop-color="#153A32"/>
+    </linearGradient>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#bg)"/>
+  <path d="M 512 150 C 660 150 778 268 778 414 C 778 522 712 606 640 696 C 592 758 548 816 512 876 C 476 816 432 758 384 696 C 312 606 246 522 246 414 C 246 268 364 150 512 150 Z" fill="url(#pin)"/>
+  <polyline points="404,498 520,388 636,310" fill="none" stroke="#FBF6EC" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="404" cy="498" r="26" fill="#FBF6EC"/>
+  <circle cx="520" cy="388" r="26" fill="#FBF6EC"/>
+  <circle cx="636" cy="310" r="52" fill="#FBF6EC"/>
+  <circle cx="636" cy="310" r="36" fill="#E86A44"/>
+</svg>

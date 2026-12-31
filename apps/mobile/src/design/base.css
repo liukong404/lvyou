@@ -21,8 +21,13 @@ textarea {
   color: inherit;
 }
 
-button {
+/* uni-app 在 App/WebView 端把 <button> 渲染成 <uni-button>，并自带 margin: 0 auto；
+   若只重置 button，横向 chip 会被 auto margin 均匀撑开（探索页曾整页错位）。 */
+button,
+uni-button {
   border: 0;
+  margin: 0;
+  padding: 0;
   background: transparent;
   cursor: pointer;
 }
@@ -36,8 +41,8 @@ textarea::placeholder,
   opacity: 1;
 }
 
-/* uni-app H5 把 button 渲染为 uni-button，需覆盖其默认的白底与边框。 */
-uni-app uni-button {
+/* uni-app H5/App 把 button 渲染为 uni-button，需覆盖其默认的白底、边框与自动居中。 */
+uni-button {
   margin: 0;
   padding: 0;
   background: transparent;
@@ -48,7 +53,7 @@ uni-app uni-button {
   overflow: visible;
 }
 
-uni-app uni-button::after {
+uni-button::after {
   border: none !important;
 }
 

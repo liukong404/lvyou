@@ -2,16 +2,14 @@
 import AppIcon from './AppIcon.vue';
 import type { IconName } from './AppIcon.vue';
 
-type TabKey = 'footprints' | 'trips' | 'map' | 'food' | 'guide';
+type TabKey = 'explore' | 'agent' | 'mine';
 
 const props = defineProps<{ active: TabKey }>();
 
 const items: Array<{ key: TabKey; label: string; icon: IconName; path: string }> = [
-  { key: 'footprints', label: '足迹', icon: 'footprints', path: '/pages/footprints/index' },
-  { key: 'trips', label: '行程', icon: 'calendar-days', path: '/pages/trips/index' },
-  { key: 'map', label: '地图', icon: 'map', path: '/pages/map/index' },
-  { key: 'food', label: '美食', icon: 'utensils-crossed', path: '/pages/food/index' },
-  { key: 'guide', label: '指南', icon: 'notebook-pen', path: '/pages/guide/index' },
+  { key: 'explore', label: '探索', icon: 'search', path: '/pages/explore/index' },
+  { key: 'agent', label: '助手', icon: 'message-circle', path: '/pages/agent/index' },
+  { key: 'mine', label: '我的', icon: 'user-round', path: '/pages/mine/index' },
 ];
 
 function go(key: TabKey, path: string): void {

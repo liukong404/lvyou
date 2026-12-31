@@ -14,6 +14,14 @@ const DESKTOP_HEADERS: Record<string, string> = {
   'cache-control': 'no-cache',
 };
 
+// 分享链接的公开页在部分 UA 下只返回空壳状态（无 noteDetailMap），
+// 移动端精简请求头反而能读到 noteData；作为无 Cookie 时的兜底再试一次。
+const PUBLIC_FALLBACK_HEADERS: Record<string, string> = {
+  'user-agent':
+    'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/121.0.0.0 Mobile Safari/537.36',
+  accept: 'text/html',
+};
+
 export function isAllowedXhsHost(hostname: string): boolean {
   const host = hostname.toLowerCase();
   return host === 'xiaohongshu.com' || host.endsWith('.xiaohongshu.com') || host === 'xhslink.com' || host.endsWith('.xhslink.com');
@@ -343,38 +351,47 @@ export interface PublicPageOptions {
 
 export async function fetchPublicNote(link: ResolvedNoteLink, options: PublicPageOptions = {}): Promise<XhsNote> {
   const fetchImpl = options.fetchImpl ?? fetch;
+  const load = async (headers: Record<string, string>): Promise<XhsNote> => {
+    let response: Response;
+    try {
+      response = await fetchImpl(link.url, {
+        method: 'GET',
+        redirect: 'follow',
+        headers,
+        signal: AbortSignal.timeout(options.timeoutMs ?? 15_000),
+      });
+    } catch (error) {
+      throw new GuideError('NETWORK', '读取小红书笔记页面失败，请检查网络后重试', { cause: error });
+    }
+    if (response.status === 401 || response.status === 403) {
+      throw new GuideError('UNAUTHENTICATED', '小红书拒绝访问该笔记页面，请检查链接或登录态');
+    }
+    if (!response.ok) {
+      throw new GuideError('UPSTREAM', `小红书页面返回 HTTP ${response.status}`);
+    }
+    const finalUrl = response.url;
+    if (finalUrl) {
+      try {
+        if (!isAllowedXhsHost(new URL(finalUrl).hostname)) {
+          throw new GuideError('UNSUPPORTED_URL', '页面被重定向到非小红书域名，已停止解析');
+        }
+      } catch (error) {
+        if (error instanceof GuideError) throw error;
+      }
+    }
+    const contentLength = Number(response.headers.get('content-length') ?? '0');
+    if (contentLength > MAX_HTML_BYTES) throw new GuideError('LIMIT', '笔记页面过大，已停止读取');
+    const buffer = await response.arrayBuffer();
+    if (buffer.byteLength > MAX_HTML_BYTES) throw new GuideError('LIMIT', '笔记页面过大，已停止读取');
+    return parsePublicNoteHtml(new TextDecoder('utf-8').decode(buffer), link);
+  };
+
   const headers: Record<string, string> = { ...DESKTOP_HEADERS };
   if (options.cookie) headers.cookie = options.cookie;
-  let response: Response;
   try {
-    response = await fetchImpl(link.url, {
-      method: 'GET',
-      redirect: 'follow',
-      headers,
-      signal: AbortSignal.timeout(options.timeoutMs ?? 15_000),
-    });
+    return await load(headers);
   } catch (error) {
-    throw new GuideError('NETWORK', '读取小红书笔记页面失败，请检查网络后重试', { cause: error });
+    if (options.cookie || !(error instanceof GuideError) || error.code !== 'PARSE_FAILED') throw error;
   }
-  if (response.status === 401 || response.status === 403) {
-    throw new GuideError('UNAUTHENTICATED', '小红书拒绝访问该笔记页面，请检查链接或登录态');
-  }
-  if (!response.ok) {
-    throw new GuideError('UPSTREAM', `小红书页面返回 HTTP ${response.status}`);
-  }
-  const finalUrl = response.url;
-  if (finalUrl) {
-    try {
-      if (!isAllowedXhsHost(new URL(finalUrl).hostname)) {
-        throw new GuideError('UNSUPPORTED_URL', '页面被重定向到非小红书域名，已停止解析');
-      }
-    } catch (error) {
-      if (error instanceof GuideError) throw error;
-    }
-  }
-  const contentLength = Number(response.headers.get('content-length') ?? '0');
-  if (contentLength > MAX_HTML_BYTES) throw new GuideError('LIMIT', '笔记页面过大，已停止读取');
-  const buffer = await response.arrayBuffer();
-  if (buffer.byteLength > MAX_HTML_BYTES) throw new GuideError('LIMIT', '笔记页面过大，已停止读取');
-  return parsePublicNoteHtml(new TextDecoder('utf-8').decode(buffer), link);
+  return load(PUBLIC_FALLBACK_HEADERS);
 }

@@ -1,10 +1,18 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { createServer } from 'node:http';
+import { existsSync, readFileSync } from 'node:fs';
+import path from 'node:path';
 import type { IncomingMessage, Server, ServerResponse } from 'node:http';
 import { GuideError, publicError, redactSecrets } from './errors.js';
 import { downloadImage } from './images.js';
 import type { GuideService, BuildPackRequest, AutoPlanRequest } from './service.js';
 import type { GuideConfig, NoteRef, XhsNote, XhsSort } from './types.js';
+import type { GraphChatService } from './graph-chat.js';
+import type { GraphFeedService } from './graph-feed.js';
+import type { AgentService } from './agent-runtime.js';
+import type { ModelConfigService } from './model-config.js';
+import { USER_ID_PATTERN } from './user-sessions.js';
+import type { UserSessionStore } from './user-sessions.js';
 
 const MAX_BODY_BYTES = 1024 * 1024;
 const SORTS: readonly XhsSort[] = ['general', 'latest', 'popular'];
@@ -17,6 +25,12 @@ export interface GatewayServerOptions {
   now?: () => number;
   log?: (line: string) => void;
   fetchImpl?: typeof fetch;
+  graphFeed?: GraphFeedService;
+  graphChat?: GraphChatService;
+  agent?: AgentService;
+  modelConfig?: ModelConfigService;
+  /** 每用户加密的小红书登录态。 */
+  userSessions?: UserSessionStore;
 }
 
 function json(res: ServerResponse, status: number, body: unknown): void {
@@ -123,8 +137,11 @@ function applyCors(req: IncomingMessage, res: ServerResponse, config: GuideConfi
   }
   res.setHeader('access-control-allow-origin', origin);
   res.setHeader('vary', 'Origin');
-  res.setHeader('access-control-allow-methods', 'GET,POST,DELETE,OPTIONS');
-  res.setHeader('access-control-allow-headers', 'Authorization, Content-Type, X-Lvyou-Token');
+  res.setHeader('access-control-allow-methods', 'GET,POST,PATCH,DELETE,OPTIONS');
+  res.setHeader(
+    'access-control-allow-headers',
+    'Authorization, Content-Type, X-Lvyou-Token, X-Lvyou-User',
+  );
   res.setHeader('access-control-max-age', '600');
 }
 
@@ -140,6 +157,14 @@ function tokenMatches(supplied: string, expected: string): boolean {
   const a = Buffer.from(supplied);
   const b = Buffer.from(expected);
   return a.length === b.length && timingSafeEqual(a, b);
+}
+
+function requestUserId(req: IncomingMessage): string | undefined {
+  const raw = req.headers['x-lvyou-user'];
+  const value = (Array.isArray(raw) ? raw[0] : raw)?.trim();
+  if (!value) return undefined;
+  if (!USER_ID_PATTERN.test(value)) throw new GuideError('BAD_REQUEST', '用户标识无效');
+  return value;
 }
 
 function parseNoteRefs(value: unknown): NoteRef[] {
@@ -170,6 +195,14 @@ export function createGatewayServer(options: GatewayServerOptions): Server {
   const log = options.log ?? ((line: string) => console.error(line));
   const imageTtlSeconds = Math.max(60, Math.floor(config.imageProxyTtlMs / 1000));
   const fetchImpl = options.fetchImpl ?? fetch;
+
+  /** 有用户标识时取该用户的小红书会话；没有标识返回 undefined（沿用网关默认会话）。 */
+  async function requestCookie(req: IncomingMessage): Promise<string | null | undefined> {
+    const userId = requestUserId(req);
+    if (!userId) return undefined;
+    if (!options.userSessions) throw new GuideError('CONFIG', '用户会话服务未启用');
+    return options.userSessions.getCookie(userId);
+  }
 
   function decorateNote(note: XhsNote, origin: string) {
     const decorate = (url: string | null) =>
@@ -227,14 +260,194 @@ export function createGatewayServer(options: GatewayServerOptions): Server {
       return;
     }
     if (method === 'GET' && requestUrl.pathname === '/v1/health') {
+      const graphRoot = config.graphRepoRoot;
+      const graphReady =
+        existsSync(path.join(graphRoot, 'data', 'graph', 'graph.db')) &&
+        existsSync(path.join(graphRoot, 'apps', 'mobile', 'src', 'data', 'graph-snapshot.json'));
       json(res, 200, {
         ok: true,
         version,
         session: service.sessionStatus(),
         llmConfigured: Boolean(config.llm),
         llmModel: config.llm?.model ?? null,
+        llmProvider: config.llm?.provider ?? null,
         amapConfigured: Boolean(config.amapKey),
+        graphConfigured: existsSync(path.join(graphRoot, 'tools', 'graph', 'lib.mjs')),
+        graphReady,
       });
+      return;
+    }
+    if (method === 'GET' && requestUrl.pathname === '/v1/models/providers') {
+      json(res, 200, { providers: options.modelConfig?.providers() ?? [] });
+      return;
+    }
+    if (requestUrl.pathname === '/v1/models/config' && (method === 'GET' || method === 'POST')) {
+      if (!options.modelConfig) throw new GuideError('CONFIG', '模型配置服务未启用');
+      if (method === 'GET') {
+        json(res, 200, { config: options.modelConfig.describe() });
+        return;
+      }
+      const body = await readJson(req);
+      json(res, 200, { config: await options.modelConfig.save(body) });
+      return;
+    }
+    if (method === 'POST' && requestUrl.pathname === '/v1/graph/feed') {
+      if (!options.graphFeed) throw new GuideError('CONFIG', '图库投喂服务未启用');
+      const body = await readJson(req);
+      const url = stringField(body, 'url');
+      if (!url) throw new GuideError('BAD_REQUEST', 'url 不能为空');
+      const cookie = await requestCookie(req);
+      const result =
+        cookie === undefined
+          ? await options.graphFeed.submit(url)
+          : await options.graphFeed.submit(url, { cookie });
+      if (!result.duplicate) json(res, 202, { job: result.job });
+      else if ('articleId' in result) {
+        json(res, 200, { duplicate: true, articleId: result.articleId, routeCount: result.routeCount, message: result.message });
+      } else {
+        json(res, 200, { duplicate: true, job: result.job, message: result.message });
+      }
+      return;
+    }
+    const feedJobMatch = /^\/v1\/graph\/feed\/([a-f0-9]{32})$/.exec(requestUrl.pathname);
+    if (method === 'GET' && feedJobMatch?.[1]) {
+      if (!options.graphFeed) throw new GuideError('CONFIG', '图库投喂服务未启用');
+      json(res, 200, { job: await options.graphFeed.getJob(feedJobMatch[1]) });
+      return;
+    }
+    if (method === 'POST' && requestUrl.pathname === '/v1/graph/chat') {
+      if (!options.graphChat) throw new GuideError('CONFIG', '图库对话服务未启用');
+      const body = await readJson(req);
+      const message = stringField(body, 'message');
+      if (!message) throw new GuideError('BAD_REQUEST', 'message 不能为空');
+      json(res, 200, await options.graphChat.chat(message));
+      return;
+    }
+    if (method === 'GET' && requestUrl.pathname === '/v1/graph/snapshot') {
+      const file = path.join(config.graphRepoRoot, 'apps', 'mobile', 'src', 'data', 'graph-snapshot.json');
+      if (!existsSync(file)) throw new GuideError('NOT_FOUND', '还没有图库快照，请先完成一次入库');
+      try {
+        json(res, 200, JSON.parse(readFileSync(file, 'utf8')) as unknown);
+      } catch {
+        throw new GuideError('CONFIG', '图库快照文件无法解析，请重新运行图库导出');
+      }
+      return;
+    }
+    if (
+      (method === 'GET' || method === 'POST') &&
+      requestUrl.pathname === '/v1/agent/sessions'
+    ) {
+      if (!options.agent) throw new GuideError('CONFIG', 'Agent 会话服务未启用');
+      if (method === 'GET') {
+        json(res, 200, { sessions: await options.agent.listSessions() });
+        return;
+      }
+      const body = await readJson(req);
+      const title = stringField(body, 'title');
+      json(res, 201, { session: await options.agent.createSession(title) });
+      return;
+    }
+    const agentSessionMatch = /^\/v1\/agent\/sessions\/([A-Za-z0-9_-]{8,64})(?:\/([a-z]+))?$/.exec(
+      requestUrl.pathname,
+    );
+    if (agentSessionMatch?.[1]) {
+      if (!options.agent) throw new GuideError('CONFIG', 'Agent 会话服务未启用');
+      const sessionId = agentSessionMatch[1];
+      const action = agentSessionMatch[2] ?? '';
+      const agent = options.agent;
+      if (!action && method === 'GET') {
+        json(res, 200, await agent.getSession(sessionId));
+        return;
+      }
+      if (!action && method === 'DELETE') {
+        await agent.deleteSession(sessionId);
+        json(res, 200, { ok: true });
+        return;
+      }
+      if (!action && method === 'PATCH') {
+        const body = await readJson(req);
+        const title = stringField(body, 'title');
+        if (!title) throw new GuideError('BAD_REQUEST', 'title 不能为空');
+        json(res, 200, { session: await agent.renameSession(sessionId, title) });
+        return;
+      }
+      if (action === 'rename' && (method === 'POST' || method === 'PATCH')) {
+        const body = await readJson(req);
+        const title = stringField(body, 'title');
+        if (!title) throw new GuideError('BAD_REQUEST', 'title 不能为空');
+        json(res, 200, { session: await agent.renameSession(sessionId, title) });
+        return;
+      }
+      if (action === 'messages' && method === 'POST') {
+        const body = await readJson(req);
+        const text = stringField(body, 'text');
+        if (!text) throw new GuideError('BAD_REQUEST', 'text 不能为空');
+        json(res, 202, await agent.sendMessage(sessionId, text, requestUserId(req)));
+        return;
+      }
+      if (action === 'events' && method === 'GET') {
+        const raw = requestUrl.searchParams.get('afterSeq') ?? '0';
+        const afterSeq = Number(raw);
+        if (!Number.isInteger(afterSeq) || afterSeq < 0) {
+          throw new GuideError('BAD_REQUEST', 'afterSeq 必须是非负整数');
+        }
+        json(res, 200, await agent.readEvents(sessionId, afterSeq));
+        return;
+      }
+      if (action === 'abort' && method === 'POST') {
+        const stopped = agent.abort(sessionId);
+        const session = await agent.getSession(sessionId);
+        json(res, 200, { ok: true, stopped, running: session.running });
+        return;
+      }
+      if (action === 'continue' && method === 'POST') {
+        json(res, 202, await agent.continueSession(sessionId, requestUserId(req)));
+        return;
+      }
+      if (action === 'retry' && method === 'POST') {
+        json(res, 202, await agent.retrySession(sessionId, requestUserId(req)));
+        return;
+      }
+      if (action === 'fork' && method === 'POST') {
+        json(res, 201, { session: await agent.forkSession(sessionId) });
+        return;
+      }
+    }
+    if (
+      (method === 'GET' || method === 'POST' || method === 'DELETE') &&
+      requestUrl.pathname === '/v1/xhs/session'
+    ) {
+      if (!options.userSessions) throw new GuideError('CONFIG', '用户会话服务未启用');
+      const userId = requestUserId(req);
+      if (!userId) throw new GuideError('BAD_REQUEST', '缺少用户标识');
+      if (method === 'GET') {
+        json(res, 200, { session: await options.userSessions.status(userId) });
+        return;
+      }
+      if (method === 'DELETE') {
+        json(res, 200, { session: await options.userSessions.clear(userId) });
+        return;
+      }
+      const body = await readJson(req);
+      const cookie = stringField(body, 'cookie');
+      if (!cookie) throw new GuideError('BAD_REQUEST', 'cookie 不能为空');
+      const verify = body.verify === true;
+      if (body.verify !== undefined && typeof body.verify !== 'boolean') {
+        throw new GuideError('BAD_REQUEST', 'verify 必须是布尔值');
+      }
+      // 登录态有效性必须在落盘前确认；失效 Cookie 不能把用户显示成“已登录”。
+      if (verify) await service.verifySession(cookie);
+      json(res, 200, { session: await options.userSessions.setCookie(userId, cookie) });
+      return;
+    }
+    if (method === 'POST' && requestUrl.pathname === '/v1/xhs/session/verify') {
+      if (!options.userSessions) throw new GuideError('CONFIG', '用户会话服务未启用');
+      const userId = requestUserId(req);
+      if (!userId) throw new GuideError('BAD_REQUEST', '缺少用户标识');
+      const cookie = await options.userSessions.getCookie(userId);
+      if (!cookie) throw new GuideError('UNAUTHENTICATED', '尚未登录小红书');
+      await service.verifySession(cookie);
+      json(res, 200, { ok: true, session: await options.userSessions.status(userId) });
       return;
     }
     if (method === 'GET' && requestUrl.pathname === '/v1/session') {
@@ -263,7 +476,7 @@ export function createGatewayServer(options: GatewayServerOptions): Server {
       if (!SORTS.includes(sort)) throw new GuideError('BAD_REQUEST', 'sort 只能是 general / latest / popular');
       const page = numberField(body, 'page', 1);
       const pageSize = numberField(body, 'pageSize', 20);
-      const result = await service.search(keyword, sort, page, pageSize);
+      const result = await service.search(keyword, sort, page, pageSize, await requestCookie(req));
       json(res, 200, { ...result, notes: result.notes.map((note) => decorateNote(note, origin)) });
       return;
     }
@@ -432,7 +645,13 @@ export function createGatewayServer(options: GatewayServerOptions): Server {
         const guideError = error instanceof GuideError ? error : new GuideError('UPSTREAM', '攻略网关内部错误');
         const payload = publicError(guideError);
         if (!(error instanceof GuideError)) {
-          log(`[xhs-guide] internal error: ${redactSecrets(error instanceof Error ? error.message : String(error), [token])}`);
+          log(
+            `[xhs-guide] internal error: ${redactSecrets(error instanceof Error ? error.message : String(error), [
+              token,
+              config.llm?.apiKey,
+              config.envCookie,
+            ])}`,
+          );
         }
         if (!res.headersSent) json(res, guideError.status, { error: payload });
         else res.end();

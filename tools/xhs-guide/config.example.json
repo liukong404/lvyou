@@ -1,0 +1,11 @@
+{
+  "llm": {
+    "baseUrl": "https://your-openai-compatible-endpoint.example/v1",
+    "apiKey": "请替换为你自己的模型密钥",
+    "model": "请替换为支持图片输入的模型名称",
+    "timeoutMs": 120000
+  },
+  "graph": {
+    "repoRoot": "D:/projects/lvyou"
+  }
+}

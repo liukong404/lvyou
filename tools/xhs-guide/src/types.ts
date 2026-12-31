@@ -67,6 +67,8 @@ export interface GuideLlmConfig {
   apiKey: string;
   model: string;
   timeoutMs: number;
+  /** 供应商预设 id（deepseek/minimax/mimo/...）；旧配置可能没有。 */
+  provider?: string;
 }
 
 export interface GuideConfig {
@@ -84,6 +86,12 @@ export interface GuideConfig {
   minRequestIntervalMs: number;
   cacheTtlMs: number;
   imageProxyTtlMs: number;
+  /** 手动配置的本地 JSON 文件；仅用于读取模型配置，不对外返回内容。 */
+  configFile: string | null;
+  /** 模型配置文件的固定路径（即使文件尚不存在），供 App 内保存模型配置使用。 */
+  configFilePath?: string;
+  /** 图库事实源仓库根目录；App 投喂与路线咨询写入/读取此处。 */
+  graphRepoRoot: string;
 }
 
 export interface NoteRef {
