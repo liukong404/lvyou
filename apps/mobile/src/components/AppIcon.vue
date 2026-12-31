@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { computed } from 'vue';
+// #ifdef APP-PLUS
+import { ICON_PATHS } from './icon-paths';
+// #endif
+// #ifndef APP-PLUS
 import {
   ArrowDown,
   ArrowUp,
@@ -136,10 +141,11 @@ const iconMap = {
   'wifi-off': WifiOff,
   x: X,
 } as const;
+// #endif
 
-export type IconName = keyof typeof iconMap;
+export type IconName = keyof typeof ICON_PATHS;
 
-withDefaults(
+const props = withDefaults(
   defineProps<{
     name: IconName;
     size?: number;
@@ -152,17 +158,50 @@ withDefaults(
     label: '',
   },
 );
+
+// App 端（uni-app App-Vue）不会渲染自定义组件里的原生 <svg> 标签，
+// 这里用 Lucide 的路径数据生成 SVG data URI，再通过 CSS mask 上色。
+// #ifdef APP-PLUS
+const maskStyle = computed(() => {
+  const body = ICON_PATHS[props.name];
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="${props.strokeWidth}" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
+  const uri = `url("data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}")`;
+  return {
+    width: `${props.size}px`,
+    height: `${props.size}px`,
+    backgroundColor: 'currentColor',
+    WebkitMaskImage: uri,
+    maskImage: uri,
+    WebkitMaskRepeat: 'no-repeat',
+    maskRepeat: 'no-repeat',
+    WebkitMaskPosition: 'center',
+    maskPosition: 'center',
+    WebkitMaskSize: 'contain',
+    maskSize: 'contain',
+  };
+});
+// #endif
 </script>
 
 <template>
+  <!-- #ifdef APP-PLUS -->
+  <view
+    class="app-icon app-icon-mask"
+    :style="maskStyle"
+    :aria-label="props.label || undefined"
+    :aria-hidden="props.label ? undefined : 'true'"
+  />
+  <!-- #endif -->
+  <!-- #ifndef APP-PLUS -->
   <component
-    :is="iconMap[name]"
-    :size="size"
-    :stroke-width="strokeWidth"
-    :aria-label="label || undefined"
-    :aria-hidden="label ? undefined : 'true'"
+    :is="iconMap[props.name]"
+    :size="props.size"
+    :stroke-width="props.strokeWidth"
+    :aria-label="props.label || undefined"
+    :aria-hidden="props.label ? undefined : 'true'"
     class="app-icon"
   />
+  <!-- #endif -->
 </template>
 
 <style scoped>
@@ -170,5 +209,8 @@ withDefaults(
   display: inline-block;
   flex: none;
   vertical-align: -0.15em;
+}
+.app-icon-mask {
+  background-color: currentColor;
 }
 </style>

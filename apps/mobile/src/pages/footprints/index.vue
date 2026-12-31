@@ -390,8 +390,8 @@ onBackPress(() => {
               <AppIcon name="map" :size="16" />
               <text>{{ mapView === 'province' ? mapProvinceName : '中国足迹' }}</text>
             </view>
-            <text class="map-scale">
-              {{ mapView === 'province' ? `省视图 · 已点亮 ${provinceStats?.litCityCount ?? 0} / 共 ${provinceStats?.totalCities ?? 0} 城市` : '全国视图 · 点省下钻' }}
+            <text v-if="mapView === 'province'" class="map-scale">
+              省视图 · 已点亮 {{ provinceStats?.litCityCount ?? 0 }} / {{ provinceStats?.totalCities ?? 0 }}
             </text>
           </view>
           <view v-if="mapView === 'province'" class="province-bar">
@@ -399,7 +399,6 @@ onBackPress(() => {
               <AppIcon name="chevron-left" :size="16" />
               <text>返回全国</text>
             </button>
-            <text class="province-hint">点城市名称或圆点打开城市卡片</text>
           </view>
           <view v-if="mapError" class="map-error">
             <StateView
@@ -444,7 +443,6 @@ onBackPress(() => {
               <AppIcon name="info" :size="14" />
               <text>关于地图</text>
             </button>
-            <text class="map-foot-note">全国 → 省 → 城市 · 离线</text>
           </view>
         </view>
 
@@ -530,10 +528,6 @@ onBackPress(() => {
             </button>
             <text v-if="searchResults.length === 0" class="assistive">没有匹配的城市，换个关键词试试。</text>
           </view>
-          <view v-else class="explore-hint">
-            <view class="hint-chip"><AppIcon name="heart" :size="14" /><text>一起去吃火锅</text></view>
-            <view class="hint-chip"><AppIcon name="route" :size="14" /><text>三天两夜刚刚好</text></view>
-          </view>
         </view>
       </view>
     </view>
@@ -579,10 +573,7 @@ onBackPress(() => {
             </button>
           </view>
         </view>
-        <text v-else-if="selectedCity.spotCount === 0 || selectedCity.foodCount === 0" class="assistive">
-          暂无所选分类的内容，对应入口已置灰；导入含该内容的 Trip Pack 后会出现。
-        </text>
-        <text class="sheet-footnote">统计来自该城市全部行程；点亮需存在已完成行程。地图点位不是导航数据。</text>
+        <text class="sheet-footnote">地图点位不是导航数据。</text>
       </template>
     </AppSheet>
 
@@ -600,9 +591,6 @@ onBackPress(() => {
         <view class="about-map-row"><text>简化</text><text>{{ mapManifest.simplified ? '有简化' : '未简化，原样使用官方几何' }}</text></view>
         <view class="about-map-row"><text>使用边界</text><text>{{ mapManifest.license }}</text></view>
       </view>
-      <text class="detail-text">
-        全国视图显示省级区域、已点亮与计划中城市、省级点亮计数；点省下钻到该省全部地级及以上城市。地图数据打包在应用内，不请求在线瓦片或字体。
-      </text>
       <text class="detail-source">来源：{{ mapManifest.sourceUrl }}</text>
       <text class="detail-source tabular">文件 SHA-256：{{ mapManifest.sha256 }}</text>
     </AppSheet>

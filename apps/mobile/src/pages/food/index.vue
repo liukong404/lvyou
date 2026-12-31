@@ -90,7 +90,6 @@ function resetFilters(): void {
           <view class="hero-copy">
             <text class="hero-kicker">这一趟，先吃好</text>
             <text class="hero-title">{{ pack.foods.length }} 家店与小吃</text>
-            <text class="hero-desc">把小红书上写到的店名、推荐菜和原话整理在一起，找不到人均就留空。</text>
           </view>
           <view class="hero-dish" aria-hidden="true">
             <AppIcon name="utensils-crossed" :size="44" />
@@ -153,10 +152,6 @@ function resetFilters(): void {
           />
         </view>
 
-        <view class="attribution">
-          <AppIcon name="info" :size="12" />
-          <text>只展示 Trip Pack 里的真实字段；无点赞数、作者头像与虚构评分。</text>
-        </view>
       </view>
 
       <view v-else class="page-pad">

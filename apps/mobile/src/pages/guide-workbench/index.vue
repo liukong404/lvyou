@@ -1385,7 +1385,7 @@ onMounted(() => {
 <template>
   <view class="page-shell">
     <view class="mobile-frame guide-page">
-      <AppBar title="做攻略" subtitle="从笔记到路线，先预览再保存" back />
+      <AppBar title="做攻略" back />
 
       <view class="page-pad page-stack">
         <!-- AI 自动做攻略 -->
@@ -1394,11 +1394,9 @@ onMounted(() => {
             <view class="step-icon ai-icon"><AppIcon name="sparkles" :size="18" /></view>
             <view class="head-copy">
               <text class="card-title">AI 自动做攻略</text>
-              <text class="card-desc">只下发指令，AI 自己去查小红书并整理</text>
             </view>
             <view v-if="autoResult" class="count-badge">AI 已生成</view>
           </view>
-          <text class="helper">你负责提出要求与做决定。AI 会根据城市、日期和指令检索小红书、挑选笔记，再整理成可预览、可修改的攻略草稿。</text>
           <view class="ai-context">
             <view class="ai-context-item" :class="{ missing: !selectedCity }">
               <AppIcon name="map-pin" :size="15" />
@@ -1410,7 +1408,6 @@ onMounted(() => {
               <text v-else>日期待调整</text>
             </view>
           </view>
-          <text class="field-hint">城市与日期沿用下方“规划条件”，可以先修改再回来生成。</text>
           <view class="field">
             <text class="field-label">你的要求</text>
             <textarea
@@ -1419,7 +1416,6 @@ onMounted(() => {
               :maxlength="1000"
               placeholder="例如：帮我做重庆3天2晚，少走路，想吃火锅，住解放碑附近"
             />
-            <text class="field-hint">可以写节奏、同行人、想吃什么、住在哪里；不写时 AI 按城市和日期自行判断。</text>
           </view>
           <view v-if="connected && health && !health.llmConfigured" class="warn-box">
             <AppIcon name="triangle-alert" :size="17" />
@@ -1481,7 +1477,6 @@ onMounted(() => {
                 </view>
               </view>
             </view>
-            <text class="field-hint">草稿已进入页面下方的预览，可继续调整指令后重新生成，再保存到本机。</text>
           </view>
         </view>
 
@@ -1491,7 +1486,6 @@ onMounted(() => {
             <view class="step-icon"><AppIcon name="server" :size="18" /></view>
             <view class="head-copy">
               <text class="card-title">攻略服务</text>
-              <text class="card-desc">连接后搜索笔记、生成攻略草稿</text>
             </view>
             <view v-if="connected" class="status-badge ok">
               <view class="status-dot" />
@@ -1505,7 +1499,6 @@ onMounted(() => {
           </view>
 
           <template v-if="connectionOpen">
-            <text class="helper">攻略服务是这个 App 连接的后台地址。在手机上使用时，请填写手机能够访问的地址；访问令牌可在攻略服务启动输出中查看。</text>
             <view class="field">
               <text class="field-label">服务地址</text>
               <input
@@ -1516,7 +1509,6 @@ onMounted(() => {
                 :disabled="connecting"
                 placeholder="http://127.0.0.1:38765"
               />
-              <text class="field-hint">默认地址为 http://127.0.0.1:38765，只需填到服务根地址，不要包含 /v1。</text>
             </view>
             <view class="field">
               <text class="field-label">访问令牌</text>
@@ -1584,7 +1576,6 @@ onMounted(() => {
             <view class="step-icon"><AppIcon name="user-round" :size="18" /></view>
             <view class="head-copy">
               <text class="card-title">小红书登录态</text>
-              <text class="card-desc">关键词搜索与排序需要登录</text>
             </view>
             <view class="status-badge" :class="sessionStatusTone">
               <view class="status-dot" />
@@ -1626,7 +1617,6 @@ onMounted(() => {
 
               <view v-if="sessionIsEnv" class="info-box">
                 <AppIcon name="info" :size="16" />
-                <text>登录态由攻略服务环境变量提供，无法在 App 内修改。</text>
               </view>
 
               <template v-else>
@@ -1667,7 +1657,6 @@ onMounted(() => {
                     :disabled="sessionBusyAction !== ''"
                     placeholder="粘贴包含 a1 与 web_session 的 Cookie，例如 a1=...; web_session=..."
                   />
-                  <text class="field-hint">支持多行粘贴，发送前会合并为一行。Cookie 只发给攻略服务，不保存在本机。</text>
                 </view>
                 <view class="button-row">
                   <button
@@ -1713,7 +1702,6 @@ onMounted(() => {
 
               <view v-if="!sessionLoggedIn" class="warn-box">
                 <AppIcon name="triangle-alert" :size="17" />
-                <text>关键词搜索需要同时具备 a1 与 web_session。未登录或登录态不完整时，搜索会保持禁用；仍可粘贴链接生成攻略。</text>
               </view>
             </template>
 
@@ -1730,7 +1718,6 @@ onMounted(() => {
             <view class="step-icon"><AppIcon name="compass" :size="18" /></view>
             <view class="head-copy">
               <text class="card-title">规划条件</text>
-              <text class="card-desc">告诉攻略服务目的地与日期</text>
             </view>
           </view>
 
@@ -1772,7 +1759,6 @@ onMounted(() => {
                 </button>
                 <text v-if="cityResults.length === 0" class="field-hint city-empty">没有匹配的城市，换个城市名或省份试试。</text>
               </view>
-              <text v-else class="field-hint">输入城市名或省份，从列表中选择目的地。</text>
             </template>
           </view>
 
@@ -1800,7 +1786,7 @@ onMounted(() => {
             <AppIcon name="circle-alert" :size="17" />
             <text>{{ dateError }}</text>
           </view>
-          <text v-else class="field-hint">共 {{ tripDays }} 天{{ selectedCity ? ` · ${selectedCity.name}` : '' }}。预览后仍可修改日期并重新生成。</text>
+          <text v-else class="field-hint">共 {{ tripDays }} 天{{ selectedCity ? ` · ${selectedCity.name}` : '' }}</text>
 
           <view class="field">
             <text class="field-label">攻略标题（可选）</text>
@@ -1829,7 +1815,6 @@ onMounted(() => {
             <view class="step-icon"><AppIcon name="search" :size="18" /></view>
             <view class="head-copy">
               <text class="card-title">搜索笔记</text>
-              <text class="card-desc">按关键词查找路线与美食笔记</text>
             </view>
             <view v-if="canSearch && searchTouched && searchResults.length > 0" class="count-badge">
               {{ searchResults.length }} 篇
@@ -2010,7 +1995,6 @@ onMounted(() => {
                     <text>{{ loadingMore ? '正在加载更多…' : '加载更多' }}</text>
                   </button>
                 </view>
-                <text v-else class="field-hint center">已显示全部结果，可继续勾选或调整排序。</text>
               </template>
             </template>
           </template>
@@ -2022,7 +2006,6 @@ onMounted(() => {
             <view class="step-icon"><AppIcon name="link" :size="18" /></view>
             <view class="head-copy">
               <text class="card-title">粘贴链接</text>
-              <text class="card-desc">分享文案或笔记链接均可</text>
             </view>
             <view v-if="resolvedLinks.length > 0" class="count-badge">
               {{ resolvedLinks.length }} 条可用
@@ -2055,7 +2038,6 @@ onMounted(() => {
               <text>读取笔记</text>
             </button>
           </view>
-          <text class="field-hint">链接解析不依赖小红书登录态；未登录时也能用链接生成攻略。读取后只展示链接与笔记 ID，不虚构标题或封面。</text>
 
           <view v-if="linkEntries.length > 0" class="link-list">
             <view
@@ -2107,7 +2089,6 @@ onMounted(() => {
                 @input="onLinkUrlInput(link.id, $event)"
               />
             </view>
-            <text class="field-hint">可修改链接后重新校验；只有已校验的链接会计入生成素材。</text>
           </view>
         </view>
 
@@ -2117,7 +2098,6 @@ onMounted(() => {
             <view class="step-icon"><AppIcon name="book-open" :size="18" /></view>
             <view class="head-copy">
               <text class="card-title">本地素材库</text>
-              <text class="card-desc">勾选已收录素材，或收藏新的链接</text>
             </view>
             <view v-if="libraryCatalog" class="count-badge">{{ libraryCatalog.totalNotes }} 篇</view>
           </view>
@@ -2249,9 +2229,6 @@ onMounted(() => {
                 <AppIcon name="check-circle" :size="17" />
                 <text>{{ libraryImportNotice }}</text>
               </view>
-              <text class="field-hint">
-                分类可选。加入时按 noteId 去重，已抓到的原文不会覆盖；只写入素材库的原始池和手动收藏清单，不改正式素材的质量门槛。
-              </text>
               <button
                 class="secondary-button wide focus-ring"
                 :disabled="!connected || libraryImporting || !libraryImportInput.trim()"
@@ -2363,7 +2340,6 @@ onMounted(() => {
             />
             <text>{{ generating ? '正在生成…' : draft ? '重新生成攻略草稿' : '生成攻略草稿' }}</text>
           </button>
-          <text v-if="draft" class="field-hint">修改上方条件或素材后重新生成，即可更新当前预览；已保存的行程不会被自动修改。</text>
         </view>
 
         <!-- 草稿预览 -->
@@ -2371,7 +2347,6 @@ onMounted(() => {
           <view class="section-head">
             <view class="section-title-wrap">
               <text class="section-title">草稿预览</text>
-              <text class="section-caption">核对内容后再保存到本机</text>
             </view>
             <view class="mode-badge" :class="draftView.mode === 'material' ? 'material' : 'ai'">
               <AppIcon
@@ -2386,7 +2361,6 @@ onMounted(() => {
               <AppIcon name="pencil" :size="16" />
               <text>编辑草稿</text>
             </button>
-            <text class="field-hint">可直接改地点、路线顺序、美食与时间。</text>
           </view>
 
           <view v-if="draftView.mode === 'material'" class="material-alert">
@@ -2598,10 +2572,8 @@ onMounted(() => {
               <view class="revision-icon"><AppIcon name="sparkles" :size="18" /></view>
               <view class="head-copy">
                 <text class="card-title">让 AI 修改这份草稿</text>
-                <text class="card-desc">先看修改对比，再决定是否应用到草稿</text>
               </view>
             </view>
-            <text class="revision-note">AI 只返回提案，不会直接改写本地行程。请用一句具体指令说明要改哪里，例如“第二天少走路，把夜景挪到晚上”。</text>
             <textarea
               v-model="revisionInstruction"
               class="field-textarea revision-textarea"
@@ -2667,7 +2639,6 @@ onMounted(() => {
           <view id="guide-save" class="save-card card">
             <view>
               <text class="save-title">保存到本机</text>
-              <text class="save-desc">图片会先全部下载并转为本地数据；下载失败不会改动现有行程。若本机已有同一行程，会先展示逐项差异，确认后才写入。</text>
             </view>
             <view v-if="saveSuccess" class="success-box">
               <AppIcon name="check-circle" :size="17" />
@@ -2684,7 +2655,6 @@ onMounted(() => {
               </view>
               <text class="overwrite-note">将覆盖本机同一行程。当前的“{{ tripStatusLabel(overwritePreview.status) }}”状态、打卡和备忘会保留；本轮内容修改共 {{ overwritePreview.diff.changes.length }} 项。</text>
               <TripPackDiffList :diff="overwritePreview.diff" />
-              <text class="field-hint">确认后才会下载图片并写入；保存成功时本地 revision 由 {{ overwritePreview.beforeRevision }} 变为 {{ overwritePreview.afterRevision }}。任一步失败都不会改动本机。</text>
               <view class="button-row">
                 <button class="secondary-button grow focus-ring" :disabled="saving" @click="cancelOverwrite">
                   <AppIcon name="pencil" :size="16" />
@@ -2708,7 +2678,6 @@ onMounted(() => {
               />
               <text>{{ saving ? (saveStage === 'saving' ? '正在写入本机行程…' : '正在下载图片…') : saveError ? '重试保存' : '保存到我的行程' }}</text>
             </button>
-            <text class="field-hint">想在保存前调整内容？点击上方“编辑草稿”，或让 AI 生成修改提案。</text>
           </view>
         </view>
       </view>
@@ -2716,7 +2685,6 @@ onMounted(() => {
       <AppSheet
         :open="editorOpen"
         title="编辑攻略草稿"
-        subtitle="修改先进入当前草稿，保存时才写入本机"
         @close="editorOpen = false"
       >
         <GuideDraftEditor v-if="draft" :pack="draft.pack" @change="onDraftEdited" />
@@ -2725,7 +2693,6 @@ onMounted(() => {
             <AppIcon name="check" :size="17" />
             <text>完成编辑</text>
           </button>
-          <text class="field-hint">关闭后回到草稿预览；保存前仍会进行 Trip Pack 校验。</text>
         </view>
       </AppSheet>
     </view>

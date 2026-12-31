@@ -184,7 +184,6 @@ function goHome(): void {
           <view v-if="sourceGallery.length > 0" class="source-strip">
             <view class="strip-head">
               <view class="strip-title"><AppIcon name="link" :size="16" /><text>小红书灵感来源</text></view>
-              <text class="assistive">仅作个人行程留档</text>
             </view>
             <view class="source-scroll">
               <button

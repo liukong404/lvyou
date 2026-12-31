@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import { CITY_DICTIONARY_META } from '@lvyou/core';
+import mapManifest from '../../../../../packages/map-data/map-manifest.json';
 import AppBar from '../../components/AppBar.vue';
 import AppIcon from '../../components/AppIcon.vue';
 import { buildTripPackZip, downloadBytes, parsePackFile } from '../../data/pack-io';
@@ -159,7 +160,6 @@ function clearAll(): void {
             <view class="title-icon guide-entry-icon"><AppIcon name="route" :size="19" /></view>
             <view>
               <text class="card-title">做攻略</text>
-              <text class="card-subtitle">AI 自动查小红书，或手动挑选笔记，生成路线后保存到本机</text>
             </view>
           </view>
           <view class="action-list">
@@ -167,7 +167,6 @@ function clearAll(): void {
               <view class="row-icon"><AppIcon name="sparkles" :size="19" /></view>
               <view class="row-copy">
                 <text class="row-title">打开攻略工作台</text>
-                <text class="row-subtitle">目的地、日期与一句要求即可开始</text>
               </view>
               <AppIcon name="chevron-right" :size="18" />
             </button>
@@ -179,14 +178,13 @@ function clearAll(): void {
             <view class="title-icon"><AppIcon name="database" :size="19" /></view>
             <view>
               <text class="card-title">数据与备份</text>
-              <text class="card-subtitle">Trip Pack 是交换格式，本机是事实源</text>
             </view>
           </view>
           <input id="pack-file-input" class="native-file-input" type="file" accept=".lvpack,.zip,.json,application/json,application/zip" @change="onFileChange" />
           <view class="action-list">
             <button class="row-action primary-soft focus-ring" :disabled="busy" @click="openNativeFilePicker">
               <view class="row-icon"><AppIcon name="upload" :size="19" /></view>
-              <view class="row-copy"><text class="row-title">{{ busy ? '正在读取…' : '导入 Trip Pack' }}</text><text class="row-subtitle">支持 .lvpack、.zip 或 pack.json；导入前先校验</text></view>
+              <view class="row-copy"><text class="row-title">{{ busy ? '正在读取…' : '导入 Trip Pack' }}</text><text class="row-subtitle">支持 .lvpack、.zip 或 pack.json</text></view>
               <AppIcon name="chevron-right" :size="18" />
             </button>
             <button v-if="current" class="row-action focus-ring" :disabled="exportedBusy" @click="exportCurrent">
@@ -212,18 +210,15 @@ function clearAll(): void {
             <view class="title-icon"><AppIcon name="map" :size="19" /></view>
             <view>
               <text class="card-title">地图与合规</text>
-              <text class="card-subtitle">中国足迹地图遵守离线与审图门槛</text>
             </view>
           </view>
-          <view class="info-box warning">
-            <AppIcon name="info" :size="17" />
-            <text>地图底图尚未接入：审图号、许可、边界完整性尚未完成核验，因此首页不绘制边界，也不会使用占位审图号。</text>
-          </view>
           <view class="meta-list">
-            <view class="meta-row"><text>城市字典</text><text>{{ CITY_DICTIONARY_META.cityCount }} 个内地地级及以上行政区</text></view>
+            <view class="meta-row"><text>城市字典</text><text>{{ CITY_DICTIONARY_META.cityCount }} 个</text></view>
             <view class="meta-row"><text>数据来源</text><text>{{ CITY_DICTIONARY_META.sourceName }} {{ CITY_DICTIONARY_META.sourceVersion }}</text></view>
-            <view class="meta-row"><text>坐标口径</text><text>{{ CITY_DICTIONARY_META.coordinateSystem }} · 用于城市点位</text></view>
-            <view class="meta-row"><text>地图边界</text><text>待 T25 合规核验</text></view>
+            <view class="meta-row"><text>坐标口径</text><text>{{ CITY_DICTIONARY_META.coordinateSystem }}</text></view>
+            <view class="meta-row"><text>底图</text><text>{{ mapManifest.sourceName }}</text></view>
+            <view class="meta-row"><text>审图号</text><text>{{ mapManifest.reviewNumber }}</text></view>
+            <view class="meta-row"><text>地图数据</text><text>{{ mapManifest.sourceVersion }}</text></view>
           </view>
         </view>
 
@@ -232,14 +227,10 @@ function clearAll(): void {
             <view class="title-icon"><AppIcon name="heart" :size="19" /></view>
             <view>
               <text class="card-title">关于 lvyou</text>
-              <text class="card-subtitle">给情侣和好朋友的长久旅行记录本</text>
             </view>
           </view>
-          <text class="about-copy">
-            每次旅行是一条 Trip：先看攻略、排几天怎么走，再把吃过的、拍过的、一起走过的留成足迹。核心功能离线可用，在线 Agent 放在最后，不让网络成为出发的前提。
-          </text>
           <view class="about-foot">
-            <text>版本 0.1.0 · 本地核心闭环</text>
+            <text>版本 0.1.0</text>
             <text>内容来源以小红书为主，仅个人行程整理</text>
           </view>
         </view>

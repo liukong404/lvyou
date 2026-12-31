@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import type { Poi } from '@lvyou/core';
-import { projectPoints } from '@lvyou/core';
 import AppBar from '../../components/AppBar.vue';
 import AppIcon from '../../components/AppIcon.vue';
 import AppSheet from '../../components/AppSheet.vue';
 import AppTabBar from '../../components/AppTabBar.vue';
+import OnlineTripMap from '../../components/OnlineTripMap.vue';
 import StateView from '../../components/StateView.vue';
+import { AMAP_CONFIGURED } from '../../config/map';
 import { useTravelStore } from '../../stores/travel';
 import { openExternalNavigation } from '../../services/external-nav';
 
@@ -31,53 +32,86 @@ const filteredPois = computed(() => {
   const pois = pack.value?.pois ?? [];
   return filter.value === 'all' ? pois : pois.filter((poi) => poi.cat === filter.value);
 });
-const projection = computed(() =>
-  projectPoints(
-    filteredPois.value.map((poi) => ({ lng: poi.lng ?? null, lat: poi.lat ?? null, geo: poi.geo })),
-    360,
-    300,
-    34,
-  ),
-);
+function isPlaced(poi: Poi): boolean {
+  return poi.geo !== 'unknown' && poi.lng != null && poi.lat != null;
+}
 const placedPins = computed(() =>
-  projection.value.placed
-    .map((point) => {
-      const poi = filteredPois.value[point.index];
-      return poi ? { ...point, poi } : null;
-    })
-    .filter((pin): pin is NonNullable<typeof pin> => pin !== null),
+  filteredPois.value
+    .filter(isPlaced)
+    .map((poi) => ({ poi, lng: poi.lng as number, lat: poi.lat as number })),
 );
-const unplacedPois = computed(() =>
-  projection.value.unplaced
-    .map((index) => filteredPois.value[index])
-    .filter((poi): poi is Poi => Boolean(poi)),
-);
+const unplacedPois = computed(() => filteredPois.value.filter((poi) => !isPlaced(poi)));
 const selectedSource = computed(() => {
   if (!pack.value || !selectedPoi.value) return '';
   return pack.value.sources.find((source) => source.id === selectedPoi.value?.sourceId)?.ref ?? '';
 });
-const routeSegments = computed(() => {
-  const byId = new Map(placedPins.value.map((pin) => [pin.poi.id, pin]));
-  const segments: Array<{ key: string; x1: number; y1: number; x2: number; y2: number; day: number }> = [];
+const dayOrder = computed(() => {
+  const result: Record<string, { day: number; order: number }> = {};
   for (const day of pack.value?.days ?? []) {
-    const points = day.items
-      .map((item) => byId.get(item.poiId))
-      .filter((pin): pin is NonNullable<typeof pin> => Boolean(pin));
-    for (let i = 0; i < points.length - 1; i += 1) {
-      const from = points[i]!;
-      const to = points[i + 1]!;
-      segments.push({
-        key: `${day.index}-${i}-${from.poi.id}-${to.poi.id}`,
-        x1: from.x,
-        y1: from.y,
-        x2: to.x,
-        y2: to.y,
-        day: day.index,
-      });
+    let order = 0;
+    for (const item of day.items) {
+      order += 1;
+      if (!result[item.poiId]) result[item.poiId] = { day: day.index, order };
     }
   }
-  return segments;
+  return result;
 });
+const mapMarkers = computed(() =>
+  placedPins.value.map(({ poi, lng, lat }) => {
+    const slot = dayOrder.value[poi.id];
+    return {
+      id: poi.id,
+      name: poi.name,
+      cat: poi.cat,
+      district: poi.district ?? '',
+      lng,
+      lat,
+      label: slot ? String(slot.order) : '',
+      day: slot?.day ?? 0,
+    };
+  }),
+);
+const mapRoutes = computed(() => {
+  const placed = new Map(placedPins.value.map((pin) => [pin.poi.id, pin]));
+  return (pack.value?.days ?? [])
+    .map((day) => {
+      const points: number[][] = [];
+      for (const item of day.items) {
+        const pin = placed.get(item.poiId);
+        if (pin) points.push([pin.lng, pin.lat]);
+      }
+      return { day: day.index, points };
+    })
+    .filter((route) => route.points.length >= 2);
+});
+const mapCenter = computed<number[]>(() =>
+  pack.value ? [pack.value.city.center[0], pack.value.city.center[1]] : [],
+);
+const mapConfigured = AMAP_CONFIGURED;
+const mapError = ref('');
+const mapReady = ref(false);
+const mapVersion = ref(0);
+
+function onMapReady(): void {
+  mapError.value = '';
+  mapReady.value = true;
+}
+
+function onMapError(message: string): void {
+  mapError.value = message;
+  mapReady.value = false;
+}
+
+function retryMap(): void {
+  mapError.value = '';
+  mapReady.value = false;
+  mapVersion.value += 1;
+}
+
+function onMapSelect(id: string): void {
+  const poi = filteredPois.value.find((item) => item.id === id);
+  if (poi) selectedPoi.value = poi;
+}
 
 function categoryLabel(category: Poi['cat']): string {
   return category === 'spot'
@@ -124,7 +158,7 @@ function navigate(): void {
 <template>
   <view class="page-shell">
     <view class="mobile-frame map-page">
-      <AppBar title="行程地图" :subtitle="pack ? `${pack.city.name} · ${pack.trip.title}` : '当前行程的离线示意图'" />
+      <AppBar title="行程地图" :subtitle="pack ? `${pack.city.name} · ${pack.trip.title}` : '当前行程的地图'" />
 
       <view v-if="pack && currentTrip" class="page-pad page-stack">
         <view class="map-intro">
@@ -139,60 +173,54 @@ function navigate(): void {
               {{ item.label }}
             </button>
           </view>
-          <text class="assistive">仅使用本地 GCJ-02 坐标；不请求在线瓦片。</text>
         </view>
 
         <view class="map-card card">
           <view class="map-topline">
             <view class="map-title-row">
               <AppIcon name="map" :size="17" />
-              <text>{{ pack.city.name }} · 点位示意</text>
+              <text>{{ pack.city.name }} · 地图</text>
             </view>
             <text class="map-count tabular">{{ placedPins.length }} 个已定位</text>
           </view>
           <view class="map-canvas">
-            <svg class="map-svg" viewBox="0 0 360 300" role="img" aria-label="行程地点离线示意图">
-              <defs>
-                <pattern id="grid" width="30" height="30" patternUnits="userSpaceOnUse">
-                  <path d="M 30 0 L 0 0 0 30" fill="none" stroke="currentColor" stroke-opacity="0.07" stroke-width="1" />
-                </pattern>
-              </defs>
-              <rect x="0" y="0" width="360" height="300" fill="url(#grid)" />
-              <path
-                v-for="segment in routeSegments"
-                :key="segment.key"
-                :d="`M ${segment.x1} ${segment.y1} L ${segment.x2} ${segment.y2}`"
-                class="route-line"
-                :class="`day-${((segment.day - 1) % 3) + 1}`"
+            <OnlineTripMap
+              v-if="mapConfigured"
+              :key="mapVersion"
+              :markers="mapMarkers"
+              :routes="mapRoutes"
+              :selected-id="selectedPoi?.id ?? ''"
+              :center="mapCenter"
+              height="300px"
+              @select="onMapSelect"
+              @ready="onMapReady"
+              @error="onMapError"
+            />
+            <view v-if="!mapConfigured" class="map-empty">
+              <StateView
+                kind="empty"
+                title="未配置高德地图 Key"
+                description="请在 apps/mobile/.env.local 填写 VITE_AMAP_WEB_JS_KEY 与 VITE_AMAP_SECURITY_JS_CODE 后重新构建。"
               />
-              <g
-                v-for="pin in placedPins"
-                :key="pin.poi.id"
-                class="pin-group"
-                :aria-label="`${pin.poi.name}，点击查看`"
-                @click="selectedPoi = pin.poi"
-              >
-                <circle
-                  v-if="selectedPoi?.id === pin.poi.id"
-                  :cx="pin.x"
-                  :cy="pin.y"
-                  r="17"
-                  class="pin-selected-ring"
-                />
-                <circle :cx="pin.x" :cy="pin.y" r="25" fill="transparent" />
-                <circle :cx="pin.x" :cy="pin.y" r="8" class="pin-halo" />
-                <circle :cx="pin.x" :cy="pin.y" r="5.5" class="pin-dot" :class="`pin-${pin.poi.cat}`" />
-                <text v-if="selectedPoi?.id === pin.poi.id" :x="pin.x + 14" :y="pin.y - 12" class="pin-label">
-                  {{ pin.poi.name }}
-                </text>
-              </g>
-            </svg>
-            <view class="map-compass"><AppIcon name="compass" :size="16" /><text>示意</text></view>
-            <view v-if="placedPins.length === 0" class="map-empty">
+            </view>
+            <view v-else-if="mapError" class="map-empty">
+              <StateView
+                kind="error"
+                title="地图加载失败"
+                :description="mapError"
+                action-label="重试"
+                @action="retryMap"
+              />
+            </view>
+            <view v-else-if="!mapReady" class="map-loading" aria-label="地图加载中">
+              <AppIcon name="loader-circle" :size="22" />
+              <text>正在加载地图</text>
+            </view>
+            <view v-if="mapConfigured && placedPins.length === 0 && mapReady && !mapError" class="map-empty">
               <StateView
                 kind="empty"
                 :title="filteredPois.length === 0 ? '这个筛选下还没有地点' : '这些地点缺少坐标'"
-                :description="filteredPois.length === 0 ? '换个筛选看看，或回到行程页。' : '仍可在下方清单中查看地点信息；缺少坐标的地点不会被硬画到图上。'"
+                :description="filteredPois.length === 0 ? '换个筛选看看，或回到行程页。' : '仍可在下方清单中查看地点信息。'"
               />
               <button class="primary-button focus-ring" @click="openTrip">
                 <AppIcon name="calendar-days" :size="17" />
@@ -204,7 +232,6 @@ function navigate(): void {
             <view class="legend-item"><view class="legend-dot day-1" /><text>第1天</text></view>
             <view class="legend-item"><view class="legend-dot day-2" /><text>第2天</text></view>
             <view class="legend-item"><view class="legend-dot day-3" /><text>第3天</text></view>
-            <view class="legend-tip"><AppIcon name="grip-vertical" :size="13" /><text>点击圆点看地点</text></view>
           </view>
         </view>
 
@@ -215,7 +242,6 @@ function navigate(): void {
 
         <view class="section-head">
           <text class="section-title">地点清单</text>
-          <text class="section-caption">{{ filteredPois.length }} 个地点</text>
         </view>
         <view class="poi-list">
           <button
@@ -233,7 +259,7 @@ function navigate(): void {
                 <text class="poi-cat">{{ categoryLabel(poi.cat) }}</text>
               </view>
               <text class="poi-sub">
-                {{ poi.district ?? '区域未记录' }} · {{ poi.geo === 'unknown' ? '缺少坐标' : '离线已定位' }}
+                {{ poi.district ?? '区域未记录' }} · {{ poi.geo === 'unknown' ? '缺少坐标' : '已定位' }}
               </text>
             </view>
             <AppIcon name="chevron-right" :size="18" />
@@ -245,7 +271,7 @@ function navigate(): void {
         <StateView
           kind="empty"
           title="还没有可查看的行程"
-          description="先打开一条行程，再看它的离线 POI 示意图。"
+          description="先打开一条行程，再看它的地图。"
           action-label="回到足迹"
           @action="openHome"
         />
@@ -270,7 +296,7 @@ function navigate(): void {
         </view>
         <view class="coordinate-line">
           <AppIcon name="locate-fixed" :size="15" />
-          <text v-if="selectedPoi.geo === 'unknown' || selectedPoi.lng == null || selectedPoi.lat == null">该地点未定位，不会强行画点。</text>
+          <text v-if="selectedPoi.geo === 'unknown' || selectedPoi.lng == null || selectedPoi.lat == null">该地点未定位。</text>
           <text v-else class="tabular">GCJ-02 {{ selectedPoi.lng.toFixed(5) }}, {{ selectedPoi.lat.toFixed(5) }}</text>
         </view>
         <text v-if="selectedSource" class="detail-source">来源：{{ selectedSource }}</text>
@@ -298,36 +324,20 @@ function navigate(): void {
 .map-title-row { display: flex; align-items: center; gap: 6px; font-weight: 600; font-size: var(--text-caption); }
 .map-count { color: var(--text-3); font-size: var(--text-micro); }
 .map-canvas {
-  position: relative; overflow: hidden; border-radius: var(--radius-lg);
-  background:
-    radial-gradient(circle at 15% 18%, color-mix(in srgb, var(--accent-weak) 85%, transparent), transparent 48%),
-    radial-gradient(circle at 88% 80%, color-mix(in srgb, var(--primary-weak) 70%, transparent), transparent 50%),
-    var(--surface-2);
+  position: relative; min-height: 300px; overflow: hidden; border-radius: var(--radius-lg);
+  background: var(--surface-2);
   border: 1px solid var(--border);
   color: var(--text-2);
 }
-.map-svg { display: block; width: 100%; height: auto; aspect-ratio: 360 / 300; }
-.route-line { fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-dasharray: 4 5; opacity: 0.7; }
-.route-line.day-1, .legend-dot.day-1 { stroke: var(--primary); background: var(--primary); }
-.route-line.day-2, .legend-dot.day-2 { stroke: var(--accent); background: var(--accent); }
-.route-line.day-3, .legend-dot.day-3 { stroke: var(--warning); background: var(--warning); }
-.pin-group { cursor: pointer; }
-.pin-halo { fill: var(--surface); stroke: var(--border); stroke-width: 1; }
-.pin-dot { stroke: var(--surface); stroke-width: 1.5; }
-.pin-spot { fill: var(--accent); }
-.pin-food { fill: var(--primary); }
-.pin-transit { fill: var(--warning); }
-.pin-stay { fill: var(--info); }
-.pin-other { fill: var(--text-3); }
-.pin-selected-ring { fill: none; stroke: var(--primary); stroke-width: 1.5; stroke-dasharray: 3 3; }
-.pin-label { fill: var(--text-1); font-size: 11px; font-weight: 600; paint-order: stroke; stroke: var(--surface); stroke-width: 4px; }
-.map-compass { position: absolute; top: var(--space-3); right: var(--space-3); display: flex; align-items: center; gap: 3px; padding: 4px 8px; border-radius: var(--radius-pill); background: color-mix(in srgb, var(--surface) 84%, transparent); color: var(--text-3); font-size: var(--text-micro); }
+.legend-dot.day-1 { background: var(--primary); }
+.legend-dot.day-2 { background: var(--accent); }
+.legend-dot.day-3 { background: var(--warning); }
+.map-loading { position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-2); background: color-mix(in srgb, var(--surface) 86%, transparent); color: var(--text-3); font-size: var(--text-caption); }
 .map-empty { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; background: color-mix(in srgb, var(--surface) 84%, transparent); }
 .map-empty :deep(.state) { padding-bottom: var(--space-2); }
 .map-legend { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-3); padding: var(--space-3) var(--space-1) 0; }
 .legend-item { display: flex; align-items: center; gap: 5px; color: var(--text-2); font-size: var(--text-micro); }
 .legend-dot { width: 12px; height: 2px; border-radius: var(--radius-pill); }
-.legend-tip { margin-left: auto; display: flex; align-items: center; gap: 3px; color: var(--text-3); font-size: var(--text-micro); }
 .missing-note { display: flex; align-items: flex-start; gap: var(--space-2); padding: var(--space-3); border-radius: var(--radius-md); background: var(--surface-2); color: var(--text-2); font-size: var(--text-caption); line-height: var(--leading-caption); }
 .section-head { display: flex; align-items: baseline; justify-content: space-between; }
 .section-title { font-size: var(--text-headline); line-height: var(--leading-headline); font-weight: 600; }

@@ -101,7 +101,6 @@ function goHome(): void {
             <view class="hero-progress tabular">{{ checklistDone }} / {{ checklistTotal }}</view>
           </view>
           <text class="hero-title">一起把细节准备好，剩下的交给出发。</text>
-          <text class="hero-desc">勾选和备忘只保存在本机，断网也能看、能改。</text>
         </view>
 
         <view v-if="sections.length > 0" class="sections">
@@ -142,7 +141,6 @@ function goHome(): void {
         <view class="memo-card card">
           <view class="memo-head">
             <view class="memo-title-row"><AppIcon name="pencil" :size="17" /><text class="memo-title">我的备忘</text></view>
-            <text class="assistive">{{ notes.length }} 条</text>
           </view>
           <textarea
             v-model="newNote"
@@ -153,7 +151,6 @@ function goHome(): void {
             placeholder-class="memo-placeholder"
           />
           <view class="memo-actions">
-            <text class="assistive">仅保存在当前行程，不上传。</text>
             <button class="primary-button focus-ring" :disabled="!newNote.trim()" @click="addNote">
               <AppIcon name="plus" :size="16" />
               <text>添加备忘</text>
@@ -177,7 +174,7 @@ function goHome(): void {
 
         <view class="attribution">
           <AppIcon name="info" :size="12" />
-          <text>指南内容来自 Trip Pack；勾选状态与本地备忘写在本机。</text>
+          <text>指南内容来自 Trip Pack。</text>
         </view>
       </view>
 

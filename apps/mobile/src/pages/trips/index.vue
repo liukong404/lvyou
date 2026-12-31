@@ -319,7 +319,6 @@ function navigateToPoi(): void {
         <view v-if="currentDay" class="day-head">
           <view>
             <text class="day-title">第 {{ currentDay.index }} 天</text>
-            <text class="day-subtitle">{{ currentDay.items.length }} 个安排</text>
           </view>
           <view class="day-progress">
             <AppIcon name="check-circle" :size="14" />
@@ -393,7 +392,6 @@ function navigateToPoi(): void {
           <StateView
             kind="empty"
             title="这一天还没有安排"
-            description="当前版本可以从 Trip Pack 导入内容；后续会补上 App 内新增地点。"
           />
         </view>
 
@@ -448,7 +446,7 @@ function navigateToPoi(): void {
       </template>
     </AppSheet>
 
-    <AppSheet :open="editOpen" title="编辑行程" subtitle="改标题、日期或让行程重新回到计划中" @close="editOpen = false">
+    <AppSheet :open="editOpen" title="编辑行程" @close="editOpen = false">
       <view class="form">
         <text class="field-label">行程标题</text>
         <input v-model="editTitle" class="field-input" type="text" :maxlength="80" placeholder="例如：重庆元旦3天2夜" />
