@@ -218,6 +218,22 @@ describe('本地图库快照重建', () => {
     expect(baseSnapshot.routes.重庆).toHaveLength(1);
     expect(baseSnapshot.routes.重庆![0]!.consensus).toBe(1);
   });
+
+  it('在缺少 Array.prototype.at 的旧运行时也能重建快照', () => {
+    const record: LocalArticleRecord = {
+      draft: validateLocalGraphDraft(makeDraft(), { baseIndex, localArticles: [] }),
+      addedAt: '2027-01-01T03:00:00.000Z',
+    };
+    const arrayPrototype = Array.prototype as unknown as Record<string, unknown>;
+    const originalAt = arrayPrototype.at;
+    delete arrayPrototype.at;
+    try {
+      const merged = buildMergedSnapshot(baseSnapshot, baseIndex, [record]);
+      expect(merged.generatedAt).toBe('2027-01-01T03:00:00.000Z');
+    } finally {
+      arrayPrototype.at = originalAt;
+    }
+  });
 });
 
 describe('本地图库持久化', () => {

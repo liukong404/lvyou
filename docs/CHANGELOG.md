@@ -2,6 +2,23 @@
 
 > 记录实现里程碑与文档变更；日期为 Asia/Shanghai（2026-12-30 / 2026-12-31 / 2027-01-01）。
 
+## 2027-01-01（续 4）— 0.3.4：修复旧 JSCore 不支持 Array.prototype.at 导致投喂写入图库失败
+
+### Fixed
+
+- 真机 0.3.3 投喂截图显示：短链解析、读笔记、多轮图片读取与纯文本模型抽取均已完成，失败发生在“写入图库”阶段：`n.map(...).sort(...).at is not a function`。根因是 `services/graph-local.ts` 重建本地图库快照时用 `Array.prototype.at(-1)` 取最新 `addedAt`，App 的 JSCore 运行时不支持该方法；改为 `localAddedAt[localAddedAt.length - 1]`，无本地文章时回退 `baseSnapshot.generatedAt`。
+- 新增回归用例：临时删除 `Array.prototype.at` 后执行 `buildMergedSnapshot`，确认旧运行时也能成功重建快照。
+
+### Verified
+
+- `vue-tsc --noEmit` 通过；App **14 个测试文件、74 个测试**通过。
+- `build:app`、`build:h5` 通过；新 APK 内 `app-service.js` 无 `.at(` 调用。
+- 版本 `0.3.4`（versionCode 16）；APK 109,824,272 B（2027-01-01 03:59，compiler 5.39）；品牌基底重打包签名完成。
+
+### Not verified / 已知缺口
+
+- 0.3.4 真实手机端到端投喂仍待用户验证；本次只修复“写入图库”阶段的 `.at` 兼容问题，模型/网络阶段逻辑未改变。
+
 ## 2027-01-01（续 3）— 0.3.3：投喂改为多轮图片读取 + 纯文本图库抽取
 
 ### Added / Changed

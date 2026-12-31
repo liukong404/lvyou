@@ -1005,10 +1005,9 @@ export function buildMergedSnapshot(
   stats.nodes = (stats.nodes ?? 0) + localArticles.length + localRoutes + localEntities;
   stats.edges = (stats.edges ?? 0) + localEntityEdges + localHierarchy + localRouteEdges;
   stats.claims = (stats.claims ?? 0) + localClaims;
-  const generatedAt = localArticles
-    .map((record) => record.addedAt)
-    .sort()
-    .at(-1) ?? baseSnapshot.generatedAt;
+  const localAddedAt = localArticles.map((record) => record.addedAt).sort();
+  // App 的 JSCore 不支持 Array.prototype.at，使用下标取最新时间
+  const generatedAt = localAddedAt[localAddedAt.length - 1] ?? baseSnapshot.generatedAt;
 
   return {
     generatedAt,
